@@ -1,6 +1,15 @@
 link_directories(${CMAKE_SOURCE_DIR})
 cmake_minimum_required(VERSION 3.3)
 project(game_text)
+include(CTest)
+
+enable_testing() 
+
+
+add_executable(game_test_isidali game_test_isidali.c)
+target_link_libraries(game_test_isidali libgame.a)
+add_test(test_isidali_dummy ./game_test_isidali dummy)
+
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall")
 add_executable(game_text game_text.c)
 target_link_libraries(game_text libgame.a)
@@ -13,7 +22,9 @@ add_custom_target(clean_temp_files
     COMMENT "Nettoyage des fichiers temporaires après compilation"
 )
 
+
+
 add_custom_command(TARGET game_text POST_BUILD
     COMMAND ${CMAKE_COMMAND} --build . --target clean_temp_files
-    COMMENT "Suppression des fichiers temporaires après 'make'."
+ COMMENT "Suppression des fichiers temporaires après 'make'."
 )
