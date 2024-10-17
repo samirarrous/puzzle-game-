@@ -10,6 +10,10 @@ add_executable(game_test_isidali game_test_isidali.c)
 add_executable(game_test_saarous game_test_saarous.c)
 add_executable(game_test_mamontet game_test_mamontet.c)
 target_link_libraries(game_test_isidali libgame.a)
+<<<<<<< HEAD
+=======
+target_link_libraries(game_test_saarous libgame.a)
+>>>>>>> b28ea209d7b17a1d931734a669704ba348dd4002
 add_test(test_mamontet_dummy ./game_test_mamontet dummy)
 add_test(test_isidali_dummy ./game_test_isidali dummy)
 add_test(test_saarous_dummy ./game_test_saarous dummy)
