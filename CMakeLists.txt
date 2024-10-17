@@ -13,7 +13,7 @@ target_link_libraries(game_test_isidali libgame.a)
 target_link_libraries(game_test_saarous libgame.a)
 add_test(test_mamontet_dummy ./game_test_mamontet dummy)
 add_test(test_isidali_dummy ./game_test_isidali dummy)
-add_test(test_saarous_dummy ./game_test_saarous dummy)
+add_test(test_saarous_dummy ./game_test_saarous dummy) #test
 
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall")
 add_executable(game_text game_text.c)
