@@ -1,1 +1,0 @@
-/usr/bin/cc -std=c99 -g -Wall -rdynamic CMakeFiles/game_test_mamontet.dir/game_test_mamontet.c.o -o game_test_mamontet   -L/autofs/unityaccount/cremi/saarous/Bureau/net-a28

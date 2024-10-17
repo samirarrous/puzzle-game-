@@ -491,6 +491,19 @@ ContinuousSubmit/fast:
 .PHONY : ContinuousSubmit/fast
 
 #=============================================================================
+# Target rules for targets named game_text
+
+# Build rule for target.
+game_text: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 game_text
+.PHONY : game_text
+
+# fast build rule for target.
+game_text/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/game_text.dir/build.make CMakeFiles/game_text.dir/build
+.PHONY : game_text/fast
+
+#=============================================================================
 # Target rules for targets named game_test_isidali
 
 # Build rule for target.
@@ -528,32 +541,6 @@ game_test_mamontet: cmake_check_build_system
 game_test_mamontet/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/game_test_mamontet.dir/build.make CMakeFiles/game_test_mamontet.dir/build
 .PHONY : game_test_mamontet/fast
-
-#=============================================================================
-# Target rules for targets named game_text
-
-# Build rule for target.
-game_text: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 game_text
-.PHONY : game_text
-
-# fast build rule for target.
-game_text/fast:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/game_text.dir/build.make CMakeFiles/game_text.dir/build
-.PHONY : game_text/fast
-
-#=============================================================================
-# Target rules for targets named clean_temp_files
-
-# Build rule for target.
-clean_temp_files: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 clean_temp_files
-.PHONY : clean_temp_files
-
-# fast build rule for target.
-clean_temp_files/fast:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/clean_temp_files.dir/build.make CMakeFiles/clean_temp_files.dir/build
-.PHONY : clean_temp_files/fast
 
 game_test_isidali.o: game_test_isidali.c.o
 .PHONY : game_test_isidali.o
@@ -688,7 +675,6 @@ help:
 	@echo "... NightlySubmit"
 	@echo "... NightlyTest"
 	@echo "... NightlyUpdate"
-	@echo "... clean_temp_files"
 	@echo "... game_test_isidali"
 	@echo "... game_test_mamontet"
 	@echo "... game_test_saarous"
