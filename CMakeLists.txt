@@ -9,7 +9,6 @@ enable_testing()
 add_executable(game_test_isidali game_test_isidali.c)
 add_executable(game_test_saarous game_test_saarous.c)
 add_executable(game_test_mamontet game_test_mamontet.c)
-target_link_libraries(game_test_mamontet libgame.a)
 target_link_libraries(game_test_isidali libgame.a)
 <<<<<<< HEAD
 target_link_libraries(game_test_saarous libgame.a)
