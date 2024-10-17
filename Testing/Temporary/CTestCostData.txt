@@ -1,4 +1,4 @@
-test_mamontet_dummy 2 0.00148854
-test_isidali_dummy 2 0.00511571
-test_saarous_dummy 3 0.00121284
+test_mamontet_dummy 3 0.000482965
+test_isidali_dummy 3 0.00233572
+test_saarous_dummy 4 0.000360891
 ---

@@ -1,17 +1,17 @@
-Start testing: Oct 17 16:58 CEST
+Start testing: Oct 17 17:01 CEST
 ----------------------------------------------------------
 1/3 Testing: test_mamontet_dummy
 1/3 Test: test_mamontet_dummy
 Command: "/autofs/unityaccount/cremi/saarous/Bureau/net-a28/game_test_mamontet" "dummy"
 Directory: /autofs/unityaccount/cremi/saarous/Bureau/net-a28
-"test_mamontet_dummy" start time: Oct 17 16:58 CEST
+"test_mamontet_dummy" start time: Oct 17 17:01 CEST
 Output:
 ----------------------------------------------------------
 <end of output>
 Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"test_mamontet_dummy" end time: Oct 17 16:58 CEST
+"test_mamontet_dummy" end time: Oct 17 17:01 CEST
 "test_mamontet_dummy" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -19,7 +19,7 @@ Test Passed.
 2/3 Test: test_isidali_dummy
 Command: "/autofs/unityaccount/cremi/saarous/Bureau/net-a28/game_test_isidali" "dummy"
 Directory: /autofs/unityaccount/cremi/saarous/Bureau/net-a28
-"test_isidali_dummy" start time: Oct 17 16:58 CEST
+"test_isidali_dummy" start time: Oct 17 17:01 CEST
 Output:
 ----------------------------------------------------------
 Copyright: Netme by University of Bordeaux, 2024.
@@ -27,7 +27,7 @@ Copyright: Netme by University of Bordeaux, 2024.
 Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"test_isidali_dummy" end time: Oct 17 16:58 CEST
+"test_isidali_dummy" end time: Oct 17 17:01 CEST
 "test_isidali_dummy" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -35,15 +35,15 @@ Test Passed.
 3/3 Test: test_saarous_dummy
 Command: "/autofs/unityaccount/cremi/saarous/Bureau/net-a28/game_test_saarous" "dummy"
 Directory: /autofs/unityaccount/cremi/saarous/Bureau/net-a28
-"test_saarous_dummy" start time: Oct 17 16:58 CEST
+"test_saarous_dummy" start time: Oct 17 17:01 CEST
 Output:
 ----------------------------------------------------------
 <end of output>
 Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"test_saarous_dummy" end time: Oct 17 16:58 CEST
+"test_saarous_dummy" end time: Oct 17 17:01 CEST
 "test_saarous_dummy" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-End testing: Oct 17 16:58 CEST
+End testing: Oct 17 17:01 CEST

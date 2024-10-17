@@ -8,6 +8,7 @@ CMakeFiles/game_test_mamontet.dir/game_test_mamontet.c.o: game_test_mamontet.c \
   /usr/include/stdc-predef.h \
   /usr/include/stdio.h \
   /usr/include/stdlib.h \
+  /usr/include/string.h \
   /usr/include/x86_64-linux-gnu/bits/floatn-common.h \
   /usr/include/x86_64-linux-gnu/bits/floatn.h \
   /usr/include/x86_64-linux-gnu/bits/libc-header-start.h \
@@ -35,6 +36,8 @@ CMakeFiles/game_test_mamontet.dir/game_test_mamontet.c.o: game_test_mamontet.c \
 
 /usr/lib/gcc/x86_64-linux-gnu/12/include/stddef.h:
 
+/usr/lib/gcc/x86_64-linux-gnu/12/include/stdbool.h:
+
 /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:
 
 /usr/include/stdc-predef.h:
@@ -49,8 +52,6 @@ CMakeFiles/game_test_mamontet.dir/game_test_mamontet.c.o: game_test_mamontet.c \
 
 /usr/include/x86_64-linux-gnu/bits/timesize.h:
 
-/usr/include/x86_64-linux-gnu/bits/stdlib-float.h:
-
 /usr/include/x86_64-linux-gnu/bits/long-double.h:
 
 game.h:
@@ -60,6 +61,8 @@ game.h:
 /usr/include/x86_64-linux-gnu/bits/wordsize.h:
 
 game_test_mamontet.c:
+
+/usr/include/x86_64-linux-gnu/bits/stdlib-float.h:
 
 /usr/include/x86_64-linux-gnu/sys/cdefs.h:
 
@@ -71,11 +74,11 @@ game_test_mamontet.c:
 
 /usr/include/x86_64-linux-gnu/bits/types/__fpos64_t.h:
 
-/usr/lib/gcc/x86_64-linux-gnu/12/include/stdbool.h:
-
 /usr/include/x86_64-linux-gnu/bits/time64.h:
 
 /usr/include/x86_64-linux-gnu/bits/types/__fpos_t.h:
+
+/usr/include/string.h:
 
 /usr/include/x86_64-linux-gnu/gnu/stubs-64.h:
 
