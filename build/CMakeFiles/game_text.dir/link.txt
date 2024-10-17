@@ -1,1 +1,0 @@
-/usr/bin/cc -std=c99 -g -Wall -rdynamic CMakeFiles/game_text.dir/game_text.c.o -o game_text   -L/net/cremi/saarous/Bureau/net-a28  -Wl,-rpath,/net/cremi/saarous/Bureau/net-a28 -Wl,-Bstatic -lgame -Wl,-Bdynamic

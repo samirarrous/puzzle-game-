@@ -1,0 +1,19 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "game.h"
+int test_dummy() {
+    return EXIT_SUCCESS;
+}
+int main(int argc, char *argv[]) {
+    if (argc != 2) {
+        fprintf(stderr, "Usage: %s <testname>\n", argv[0]);
+        return EXIT_FAILURE;
+    }
+
+    if (strcmp(argv[1], "dummy") == 0) {
+        return test_dummy();
+    } else {
+        fprintf(stderr, "Unknown test: %s\n", argv[1]);
+        return EXIT_FAILURE;
+    }
+}
