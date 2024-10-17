@@ -16,7 +16,7 @@ target_link_libraries(game_test_saarous libgame.a)
 target_link_libraries(game_test_mamontet libgame.a)
 target_link_libraries(game_text libgame.a)
 
-
+#test
 add_test(test_mamontet_dummy ./game_test_mamontet dummy)
 add_test(test_isidali_dummy ./game_test_isidali dummy)
 add_test(test_saarous_dummy ./game_test_saarous dummy)
