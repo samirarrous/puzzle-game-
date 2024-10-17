@@ -1,0 +1,24 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "(gdb) debug.sh",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "/autofs/unityaccount/cremi/saarous/Bureau/net-a28/build/game_test_saarous",
+            "args": [ "dummy" ],
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": true,                         
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ]
+        }
+    ]
+}
