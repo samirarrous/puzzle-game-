@@ -1,0 +1,1 @@
+/usr/bin/cc -std=c99 -g -Wall -rdynamic CMakeFiles/game_test_isidali.dir/game_test_isidali.c.o -o game_test_isidali   -L/autofs/unityaccount/cremi/saarous/Bureau/net-a28  -Wl,-rpath,/autofs/unityaccount/cremi/saarous/Bureau/net-a28 -Wl,-Bstatic -lgame -Wl,-Bdynamic
