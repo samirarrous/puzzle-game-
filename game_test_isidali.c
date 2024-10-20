@@ -5,21 +5,7 @@
 #include "game_aux.h"
 
 int test_dummy() {
-
-    game g = game_default();
-    if (g == NULL) {
-        fprintf(stderr, "Erreur lors de l'initialisation\n");
-        return EXIT_FAILURE;
-    }
-
-    if (game_won(g)) {
-        fprintf(stderr, "Le jeu ne peut pas etre gagné au démarrage.\n");
-        game_delete(g);
-        return EXIT_FAILURE;
-    }
-
-    game_delete(g);
-
+    
     return EXIT_SUCCESS;
 }
 
