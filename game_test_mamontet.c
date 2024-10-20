@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "game.h"
 int test_dummy() {
     return EXIT_SUCCESS;
 }
