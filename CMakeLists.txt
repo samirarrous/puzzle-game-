@@ -31,5 +31,6 @@ add_test(test_isidali_dummy ./game_test_isidali dummy)
 add_test(test_saarous_dummy ./game_test_saarous dummy)
 add_test(test_saarous_is_connected ./game_test_saarous is_connected)
 add_test(test_saarous_default ./game_test_saarous default)
+add_test(test_saarous_default_solution ./game_test_saarous default_solution)
 
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall")

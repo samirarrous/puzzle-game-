@@ -3,7 +3,12 @@
 #include "game.h"
 #include "game_aux.h"
 
-
+bool test_default_solution(){
+    game g = game_default_solution();
+    bool test1 = game_is_well_paired (g);
+    bool test2 = game_is_connected(g);
+    return test1 && test2;
+}
 
 bool test_is_connected(){
     game g = game_default();
@@ -61,6 +66,9 @@ int main(int argc, char* argv[]){
     }
     else if (strcmp("default", argv[1]) == 0){
         ok = test_default();
+    }
+    else if (strcmp("default_solution", argv[1]) == 0){
+        ok = test_default_solution();
     }
  
     else{
