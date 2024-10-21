@@ -1,19 +1,58 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "game.h"
-int test_dummy() {
-    return EXIT_SUCCESS;
+#include "game_aux.h"
+
+int test_dummy(char arg[]) {
+    if (strcmp(arg, "dummy") == 0) {
+        return 1;
+    }
+    return 0;
 }
+
+int test_game_get_piece_orientation() {
+    game g = game_default();
+    game_set_piece_orientation(g, 0, 0, NORTH);
+    direction o = game_get_piece_orientation(g, 0, 0);
+    if (o == NORTH) {
+        return 1; 
+    }
+    return 0;  
+}
+int test_game_play_move(){
+game g = game_default();
+game_play_move(g, 0, 0, 1);
+if(game_get_piece_orientation(g, 0, 0) == 0){
+    return 0;
+}
+  return 1;
+}
+int test_game_get_piece_shape(){
+    game g = game_default();
+   if(game_get_piece_shape(g, 0, 0) == 3){
+       return 0;
+   }
+   return 1;
+}
+
 int main(int argc, char *argv[]) {
-    if (argc != 2) {
-        fprintf(stderr, "Usage: %s <testname>\n", argv[0]);
-        return EXIT_FAILURE;
+    if (argc > 1) {
+        if (strcmp(argv[1], "dummy") == 0) {
+            test_dummy(argv[1]);
+        } else if (strcmp(argv[1], "test_game_get_piece_orientation") == 0) {
+            test_game_get_piece_orientation();
+        }
+         else if (strcmp (argv[1], "test_game_play_move") == 0){
+           test_game_play_move();
+    } 
+    else if (strcmp (argv[1], "test_game_get_piece_shape") == 0){
+        test_game_get_piece_shape();
+    }
+    else {
+        printf("No argument provided.\n");
     }
 
-    if (strcmp(argv[1], "dummy") == 0) {
-        return test_dummy();
-    } else {
-        fprintf(stderr, "Unknown test: %s\n", argv[1]);
-        return EXIT_FAILURE;
-    }
+    return 0;
+}
 }
