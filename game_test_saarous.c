@@ -7,6 +7,7 @@ bool test_default_solution(){
     game g = game_default_solution();
     bool test1 = game_is_well_paired (g);
     bool test2 = game_is_connected(g);
+    game_delete(g);
     return test1 && test2;
 }
 
