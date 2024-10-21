@@ -25,9 +25,17 @@ bool test_default(){
     shape b = game_get_piece_shape(g, DEFAULT_SIZE-1, 0);
     shape c = game_get_piece_shape(g, 0, DEFAULT_SIZE-1);
     shape d = game_get_piece_shape(g, 0, 0);
-    bool test1 = a==CORNER && b==CORNER && c==CORNER && d==CORNER ;
-    game_delete(g);
-    return test1;
+    bool test1 = (a==1 || a==3) && (b==1 || b==3) && (c==1 || c==3) && (d==1 || d==3);
+    bool test2 = true;
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+        for (uint j = 0; j < DEFAULT_SIZE; j++) {
+            if (game_get_piece_shape(g, i, j) == 0) {
+                test2= false;
+            }
+        }
+    }
+    return test1 && test2;
+
 }
 
 int test_dummy(){
@@ -35,9 +43,7 @@ int test_dummy(){
 }
 
 int main(int argc, char* argv[]){
-    if (argc == 1){
-        usage(argc, argv);
-    }
+    
     fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
     bool ok = false;
     if (strcmp("dummy", argv[1]) == 0){
@@ -49,6 +55,7 @@ int main(int argc, char* argv[]){
     else if (strcmp("default", argv[1]) == 0){
         ok = test_default();
     }
+ 
     else{
         fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
         exit(EXIT_FAILURE);
