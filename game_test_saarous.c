@@ -34,7 +34,14 @@ bool test_default(){
             }
         }
     }
-    return test1 && test2;
+    bool test3 = !game_is_connected(g);
+    game g1 = game_default();
+    game g2 = game_default();
+    bool test4 = game_equal(g1, g2, true);
+    game_delete(g);
+    game_delete(g1);
+    game_delete(g2);
+    return test1 && test2 && test3 && test4;
 
 }
 
