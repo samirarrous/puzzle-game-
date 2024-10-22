@@ -1,7 +1,25 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "game.h"
 #include "game_aux.h"
+
+bool test_has_half_edge(){
+    
+}
+
+bool test_get_ajacent_square(){
+    game g = game_default();
+    uint pi_next, pj_next;
+    bool test1 = game_get_ajacent_square(g, 0, 0, EAST, &pi_next, &pj_next);
+    bool test2 = game_get_ajacent_square(g, 0, 0, SOUTH, &pi_next, &pj_next);
+    bool test3 = !game_get_ajacent_square(g, 0, 0, NORTH, &pi_next, &pj_next);
+    bool test4 = !game_get_ajacent_square(g, 0, 0, WEST, &pi_next, &pj_next);
+    game_delete(g);
+    return test1 && test2 && test3 && test4;
+}
+
+
 
 bool test_check_edge(){
     game g = game_default_solution();
@@ -66,10 +84,11 @@ bool test_default(){
     game g1 = game_default();
     game g2 = game_default();
     bool test4 = game_equal(g1, g2, true);
+    bool test5 = (DEFAULT_SIZE==5);
     game_delete(g);
     game_delete(g1);
     game_delete(g2);
-    return test1 && test2 && test3 && test4;
+    return test1 && test2 && test3 && test4 && test5;
 
 }
 
@@ -98,6 +117,9 @@ int main(int argc, char* argv[]){
     }
     else if (strcmp("check_edge", argv[1]) == 0){
         ok = test_check_edge();
+    }
+    else if (strcmp("get_ajacent_square", argv[1]) == 0){
+        ok = test_get_ajacent_square();
     }
     else{
         fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
