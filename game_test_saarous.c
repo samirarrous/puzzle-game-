@@ -5,7 +5,11 @@
 #include "game_aux.h"
 
 bool test_has_half_edge(){
-    
+    game g = game_default();
+    bool test1= game_has_half_edge(g, 0, 0, WEST);
+    bool test2= !game_has_half_edge(g, 0, 0, EAST);
+    game_delete(g);  	
+    return test1 && test2;
 }
 
 bool test_get_ajacent_square(){
@@ -120,6 +124,9 @@ int main(int argc, char* argv[]){
     }
     else if (strcmp("get_ajacent_square", argv[1]) == 0){
         ok = test_get_ajacent_square();
+    }
+     else if (strcmp("has_half_edge", argv[1]) == 0){
+        ok = test_has_half_edge();
     }
     else{
         fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
