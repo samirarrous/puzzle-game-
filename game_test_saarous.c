@@ -3,6 +3,19 @@
 #include "game.h"
 #include "game_aux.h"
 
+bool test_check_edge(){
+    game g = game_default_solution();
+    edge_status x = game_check_edge(g, 0, 0, EAST);
+    edge_status y = game_check_edge(g, 0, 0, SOUTH);
+    bool test1 = (x != MISMATCH) && (y != MISMATCH);
+    game_play_move(g, 0, 0, 1);
+    x = game_check_edge(g, 0, 0, EAST);
+    y = game_check_edge(g, 0, 0, SOUTH);
+    bool test2 = (x == MISMATCH) || (y == MISMATCH);
+    game_delete(g);
+    return test1 && test2;
+} 
+
 bool test_is_well_paired(){
     game g = game_default_solution();
     bool test1 = game_is_well_paired (g);
@@ -83,7 +96,9 @@ int main(int argc, char* argv[]){
     else if (strcmp("is_well_paired", argv[1]) == 0){
         ok = test_is_well_paired();
     }
- 
+    else if (strcmp("check_edge", argv[1]) == 0){
+        ok = test_check_edge();
+    }
     else{
         fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
         exit(EXIT_FAILURE);

@@ -33,5 +33,7 @@ add_test(test_saarous_is_connected ./game_test_saarous is_connected)
 add_test(test_saarous_default ./game_test_saarous default)
 add_test(test_saarous_default_solution ./game_test_saarous default_solution)
 add_test(test_saarous_is_well_peired ./game_test_saarous is_well_paired)
+add_test(test_saarous_check_edge ./game_test_saarous check_edge)
+
 
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall")
