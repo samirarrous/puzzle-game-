@@ -4,6 +4,8 @@
 #include "game.h"
 #include "game_aux.h"
 
+
+//Tests ci-dessous:
 int test_dummy() {
     
     return EXIT_SUCCESS;
