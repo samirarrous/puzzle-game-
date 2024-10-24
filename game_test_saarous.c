@@ -4,6 +4,36 @@
 #include "game.h"
 #include "game_aux.h"
 
+
+bool check_default(game g) {
+    return 
+    game_get_piece_shape(g, 0, 0) == 3 && game_get_piece_orientation(g, 0, 0) == WEST && 
+    game_get_piece_shape(g, 0, 1) == 1 && game_get_piece_orientation(g, 0, 1) == NORTH &&  
+    game_get_piece_shape(g, 0, 2) == 1 && game_get_piece_orientation(g, 0, 2) == WEST &&   
+    game_get_piece_shape(g, 0, 3) == 3 && game_get_piece_orientation(g, 0, 3) == NORTH &&   
+    game_get_piece_shape(g, 0, 4) == 1 && game_get_piece_orientation(g, 0, 4) == SOUTH &&  
+    game_get_piece_shape(g, 1, 0) == 4 && game_get_piece_orientation(g, 1, 0) == SOUTH &&  
+    game_get_piece_shape(g, 1, 1) == 4 && game_get_piece_orientation(g, 1, 1) == WEST &&   
+    game_get_piece_shape(g, 1, 2) == 4 && game_get_piece_orientation(g, 1, 2) == NORTH &&  
+    game_get_piece_shape(g, 1, 3) == 4 && game_get_piece_orientation(g, 1, 3) == EAST &&   
+    game_get_piece_shape(g, 1, 4) == 4 && game_get_piece_orientation(g, 1, 4) == EAST &&   
+    game_get_piece_shape(g, 2, 0) == 1 && game_get_piece_orientation(g, 2, 0) == EAST &&   
+    game_get_piece_shape(g, 2, 1) == 1 && game_get_piece_orientation(g, 2, 1) == NORTH &&   
+    game_get_piece_shape(g, 2, 2) == 4 && game_get_piece_orientation(g, 2, 2) == WEST &&   
+    game_get_piece_shape(g, 2, 3) == 1 && game_get_piece_orientation(g, 2, 3) == WEST &&    
+    game_get_piece_shape(g, 2, 4) == 2 && game_get_piece_orientation(g, 2, 4) == EAST &&   
+    game_get_piece_shape(g, 3, 0) == 1 && game_get_piece_orientation(g, 3, 0) == SOUTH &&  
+    game_get_piece_shape(g, 3, 1) == 4 && game_get_piece_orientation(g, 3, 1) == SOUTH &&  
+    game_get_piece_shape(g, 3, 2) == 4 && game_get_piece_orientation(g, 3, 2) == NORTH &&  
+    game_get_piece_shape(g, 3, 3) == 3 && game_get_piece_orientation(g, 3, 3) == WEST &&   
+    game_get_piece_shape(g, 3, 4) == 2 && game_get_piece_orientation(g, 3, 4) == NORTH &&  
+    game_get_piece_shape(g, 4, 0) == 1 && game_get_piece_orientation(g, 4, 0) == EAST &&   
+    game_get_piece_shape(g, 4, 1) == 4 && game_get_piece_orientation(g, 4, 1) == WEST &&   
+    game_get_piece_shape(g, 4, 2) == 1 && game_get_piece_orientation(g, 4, 2) == SOUTH &&  
+    game_get_piece_shape(g, 4, 3) == 1 && game_get_piece_orientation(g, 4, 3) == EAST &&   
+    game_get_piece_shape(g, 4, 4) == 1 && game_get_piece_orientation(g, 4, 4) == SOUTH;   
+   
+}
 bool test_has_half_edge(){
     game g = game_default();
     bool test1= game_has_half_edge(g, 0, 0, WEST);
@@ -51,8 +81,9 @@ bool test_default_solution(){
     game g = game_default_solution();
     bool test1 = game_is_well_paired (g);
     bool test2 = game_is_connected(g);
+    bool test3 = (g!=NULL);
     game_delete(g);
-    return test1 && test2;
+    return test1 && test2 && test3;
 }
 
 bool test_is_connected(){
@@ -71,28 +102,16 @@ bool test_is_connected(){
 
 bool test_default(){
     game g = game_default();
-    shape a = game_get_piece_shape(g, DEFAULT_SIZE-1, DEFAULT_SIZE-1);
-    shape b = game_get_piece_shape(g, DEFAULT_SIZE-1, 0);
-    shape c = game_get_piece_shape(g, 0, DEFAULT_SIZE-1);
-    shape d = game_get_piece_shape(g, 0, 0);
-    bool test1 = (a==1 || a==3) && (b==1 || b==3) && (c==1 || c==3) && (d==1 || d==3);
-    bool test2 = true;
-    for (uint i = 0; i < DEFAULT_SIZE; i++) {
-        for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            if (game_get_piece_shape(g, i, j) == 0) {
-                test2= false;
-            }
-        }
-    }
-    bool test3 = !game_is_connected(g);
+    bool test1 = (g!=NULL);
+    bool test2 = check_default(g);
     game g1 = game_default();
     game g2 = game_default();
-    bool test4 = game_equal(g1, g2, true);
-    bool test5 = (DEFAULT_SIZE==5);
+    bool test3 = game_equal(g1, g2, true);
+    bool test4 = (DEFAULT_SIZE==5);
     game_delete(g);
     game_delete(g1);
     game_delete(g2);
-    return test1 && test2 && test3 && test4 && test5;
+    return test1 && test2 && test3 && test4;
 
 }
 
