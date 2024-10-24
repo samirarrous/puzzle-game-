@@ -26,6 +26,13 @@ add_test(test_mamontet_game_print ./game_test_mamontet test_game_print)
 add_test(test_mamontet_game_play_move ./game_test_mamontet test_game_play_move)
 
 add_test(test_isidali_dummy ./game_test_isidali dummy)
+add_test(test_isidali_game_new_empty ./game_test_isidali game_new_empty)
+add_test(test_isidali_game_copy ./game_test_isidali game_copy)
+add_test(test_isidali_game_new ./game_test_isidali game_new)
+add_test(test_isidali_game_equal ./game_test_isidali game_equal)
+add_test(test_isidali_game_delete ./game_test_isidali game_delete)
+add_test(test_isidali_game_set_piece_shape ./game_test_isidali game_set_piece_shape)
+add_test(test_isidali_game_set_piece_orientation ./game_test_isidali game_set_piece_orientation)
 
 
 add_test(test_saarous_dummy ./game_test_saarous dummy)
