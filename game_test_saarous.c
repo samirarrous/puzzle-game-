@@ -34,6 +34,36 @@ bool check_default(game g) {
     game_get_piece_shape(g, 4, 4) == 1 && game_get_piece_orientation(g, 4, 4) == SOUTH;   
    
 }
+
+bool check_default_shape(game g) {
+    return 
+    game_get_piece_shape(g, 0, 0) == 3 && 
+    game_get_piece_shape(g, 0, 1) == 1 &&  
+    game_get_piece_shape(g, 0, 2) == 1 &&  
+    game_get_piece_shape(g, 0, 3) == 3 &&  
+    game_get_piece_shape(g, 0, 4) == 1 &&  
+    game_get_piece_shape(g, 1, 0) == 4 &&  
+    game_get_piece_shape(g, 1, 1) == 4 &&  
+    game_get_piece_shape(g, 1, 2) == 4 &&  
+    game_get_piece_shape(g, 1, 3) == 4 &&  
+    game_get_piece_shape(g, 1, 4) == 4 &&  
+    game_get_piece_shape(g, 2, 0) == 1 &&  
+    game_get_piece_shape(g, 2, 1) == 1 &&  
+    game_get_piece_shape(g, 2, 2) == 4 &&  
+    game_get_piece_shape(g, 2, 3) == 1 &&  
+    game_get_piece_shape(g, 2, 4) == 2 &&  
+    game_get_piece_shape(g, 3, 0) == 1 &&  
+    game_get_piece_shape(g, 3, 1) == 4 &&  
+    game_get_piece_shape(g, 3, 2) == 4 &&  
+    game_get_piece_shape(g, 3, 3) == 3 &&  
+    game_get_piece_shape(g, 3, 4) == 2 &&  
+    game_get_piece_shape(g, 4, 0) == 1 &&  
+    game_get_piece_shape(g, 4, 1) == 4 &&  
+    game_get_piece_shape(g, 4, 2) == 1 &&  
+    game_get_piece_shape(g, 4, 3) == 1 &&  
+    game_get_piece_shape(g, 4, 4) == 1;
+}
+
 bool test_has_half_edge(){
     game g = game_default();
     bool test1= game_has_half_edge(g, 0, 0, WEST);
@@ -82,6 +112,7 @@ bool test_default_solution(){
     bool test1 = game_is_well_paired (g);
     bool test2 = game_is_connected(g);
     bool test3 = (g!=NULL);
+    bool test4 = check_default_shape(g);
     game_delete(g);
     return test1 && test2 && test3;
 }
