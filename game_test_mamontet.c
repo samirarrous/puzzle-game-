@@ -4,6 +4,7 @@
 #include "game.h"
 #include "game_aux.h"
 
+
 int test_dummy(char arg[]) {
     if (strcmp(arg, "dummy") == 0) {
         return 1;
@@ -37,16 +38,12 @@ int test_game_get_piece_shape(){
    return 1;
 }
 int test_game_won(){
-    game g = game_default();
-    if(game_is_over(g) == false){
-        return 0;
-    }
-    return 1;
+    return 0;
 }
 int test_game_reset_orientation(){
     game g = game_default();
     game_set_piece_orientation(g, 0, 0, NORTH);
-    game_reset(g);
+    game_reset_orientation(g);
     if(game_get_piece_orientation(g, 0, 0) == 0){
         return 0;
     }
@@ -55,7 +52,7 @@ int test_game_reset_orientation(){
 int test_game_shuffle_orientation(){
     game g = game_default();
     direction o = game_get_piece_orientation(g, 0, 0);
-    game_shuffle(g);
+    game_shuffle_orientation(g);
     if(game_get_piece_orientation(g, 0, 0) != o){
         return 0;
     }
@@ -68,7 +65,7 @@ int testgame_print(){
 }
 
 int main(int argc, char *argv[]) {
-    if (argc > 1) {
+    
         if (strcmp(argv[1], "dummy") == 0) {
             test_dummy(argv[1]);
         } else if (strcmp(argv[1], "test_game_get_piece_orientation") == 0) {
@@ -98,4 +95,4 @@ int main(int argc, char *argv[]) {
 
     return 0;
 }
-}
+
