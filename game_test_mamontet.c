@@ -119,7 +119,7 @@ int main(int argc, char *argv[]) {
         test_game_shuffle_orientation();
     }
     else if(strcmp(argv[1], "test_game_print") == 0){
-        testgame_print();
+        test_game_print();
     }
     else {
         printf("No argument provided.\n");
