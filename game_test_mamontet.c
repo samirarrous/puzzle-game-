@@ -13,53 +13,85 @@ int test_dummy(char arg[]) {
 }
 
 int test_game_get_piece_orientation() {
-    game g = game_default();
-    game_set_piece_orientation(g, 0, 0, NORTH);
-    direction o = game_get_piece_orientation(g, 0, 0);
-    if (o == NORTH) {
-        return 1; 
+    game g = game_default(); 
+    for(int i = 0; i < DEFAULT_SIZE; i++){
+        for (int j = 0; j < DEFAULT_SIZE; j++){ 
+        game_play_move(g, j, i, 1);
+        if(game_get_piece_orientation(g, j, i) != 1){
+            return 1;
+        } 
     }
-    return 0;  
+    }
+    return 0; 
 }
 int test_game_play_move(){
-game g = game_default();
-direction o = game_get_piece_orientation(g, 0, 0);
-game_play_move(g, 0, 0, 1);
-if(game_get_piece_orientation(g, 0, 0) == (o + 1) % 4){
+    game g = game_new_empty();
+    for(int i = 0; i < DEFAULT_SIZE; i++){
+        for(int j = 0; j < DEFAULT_SIZE; j++){
+             game_set_piece_orientation(g, j, i, NORTH);
+             game_play_move(g, j, i, 1);
+                if(game_get_piece_orientation(g, j, i) != EAST){
+                    return 1;
+                }
+        }
+
+      }
+    return 0;
+}  
+
+int test_game_get_piece_shape(){
+    game g = game_new_empty();
+    for(int i = 0; i < DEFAULT_SIZE; i++){
+        for(int j = 0; j < DEFAULT_SIZE; j++){
+            game_set_piece_shape(g, j, i, CORNER);
+            if(game_get_piece_shape(g, j, i) != CORNER){
+                return 1;
+            }
+        }
+    }
     return 0;
 }
-  return 1;
-}
-int test_game_get_piece_shape(){
-    game g = game_default();
-   if(game_get_piece_shape(g, 0, 0) == 3){
-       return 0;
-   }
-   return 1;
-}
 int test_game_won(){
+    game g = game_default_solution();
+    game_print(g);
+    if(game_won(g) == false){
+        return 1;
+    }
     return 0;
 }
 int test_game_reset_orientation(){
-    game g = game_default();
-    game_set_piece_orientation(g, 0, 0, NORTH);
-    game_reset_orientation(g);
-    if(game_get_piece_orientation(g, 0, 0) == 0){
-        return 0;
-    }
-    return 1;
+    game g =game_new_empty();
+    for (int i = 0; i < DEFAULT_SIZE; i++){
+        for(int j = 0; j < DEFAULT_SIZE; j++){
+            game_set_piece_orientation(g, j, i, NORTH);
+            game_play_move(g, j, i, 1);
+            game_reset_orientation(g);
+            if(game_get_piece_orientation(g, j, i) != NORTH){
+                return 1;
+            }
+        }
+    } 
+    return 0;
 }
 int test_game_shuffle_orientation(){
-    game g = game_default();
-    direction o = game_get_piece_orientation(g, 0, 0);
-    game_shuffle_orientation(g);
-    if(game_get_piece_orientation(g, 0, 0) != o){
-        return 0;
+    game g = game_new_empty();
+    for(int i = 0; i < DEFAULT_SIZE; i++){
+        for(int j = 0; j < DEFAULT_SIZE; j++){
+            game_set_piece_orientation(g, j, i, NORTH);
+        }
     }
-    return 1;
+    game_shuffle_orientation(g);
+    for(int i = 0; i < DEFAULT_SIZE; i++){
+        for(int j = 0; j < DEFAULT_SIZE; j++){
+            if(game_get_piece_orientation(g, j, i) == NORTH){
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
-int testgame_print(){
-    game g = game_default();
+int test_game_print(){
+    game g = game_new_empty();
     game_print(g);
     return 0;
 }
@@ -86,8 +118,8 @@ int main(int argc, char *argv[]) {
     else if(strcmp(argv[1], "test_game_shuffle_orientation") == 0){
         test_game_shuffle_orientation();
     }
-    else if(strcmp(argv[1], "testgame_print") == 0){
-        testgame_print();
+    else if(strcmp(argv[1], "test_game_print") == 0){
+        test_game_print();
     }
     else {
         printf("No argument provided.\n");
