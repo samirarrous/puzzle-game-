@@ -102,23 +102,32 @@ int test_game_equal() {
         return EXIT_FAILURE;
     }
 
-    bool equal = true;
-    for (unsigned int i = 0; i < DEFAULT_SIZE && equal; i++) {
-        for (unsigned int j = 0; j < DEFAULT_SIZE && equal; j++) {
+    bool test1 = true;
+    for (unsigned int i = 0; i < DEFAULT_SIZE && test1; i++) {
+        for (unsigned int j = 0; j < DEFAULT_SIZE && test1; j++) {
             if (game_get_piece_shape(g1, i, j) != game_get_piece_shape(g2, i, j) ||
                 game_get_piece_orientation(g1, i, j) != game_get_piece_orientation(g2, i, j)) {
-                equal = false;
+                test1 = false;
             }
         }
     }
-    if (!equal) {
+    if (!test1) {
         game_delete(g1);
         game_delete(g2);
+        return EXIT_FAILURE;
+    }
+    orientations[0] = NORTH;
+    game g3 = game_new(shapes, orientations);
+
+    bool test2 = (game_get_piece_orientation(g1, 0, 0) != game_get_piece_orientation(g3, 0, 0));
+    if(!test2){
+        game_delete(g3);
         return EXIT_FAILURE;
     }
 
     game_delete(g1);
     game_delete(g2);
+    game_delete(g3);
   
 
     return EXIT_SUCCESS;
