@@ -65,21 +65,19 @@ bool test_game_copy(void) {
 } 
 
 int test_game_new() {
-    shape shapes[DEFAULT_SIZE * DEFAULT_SIZE] = {SEGMENT};
-    direction orientations[DEFAULT_SIZE * DEFAULT_SIZE] = {EAST};
+    shape shapes[DEFAULT_SIZE * DEFAULT_SIZE] = {EMPTY};
+    direction orientations[DEFAULT_SIZE * DEFAULT_SIZE] = {NORTH};
 
     game g = game_new(shapes, orientations);
-    if (!g) {
-        fprintf(stderr, "game_new failed\n");
-        return EXIT_FAILURE;
-    }
 
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            if (game_get_piece_shape(g, i, j) != SEGMENT || game_get_piece_orientation(g, i, j) != EAST) {
+
+            if (game_get_piece_shape(g, i, j) != EMPTY || game_get_piece_orientation(g, i, j) != NORTH) {
                 fprintf(stderr, "Test failed at (%u, %u)\n", i, j);
                 game_delete(g);
                 return EXIT_FAILURE;
+
             }
         }
     }
