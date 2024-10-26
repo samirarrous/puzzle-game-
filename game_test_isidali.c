@@ -47,8 +47,9 @@ bool test_game_copy(void) {
     }
     bool test1= (game_get_piece_shape(copie, 0, 3) == game_get_piece_shape(modele1, 0, 3)) &&
                           (game_get_piece_shape(copie, 2, 4) == game_get_piece_shape(modele1, 2, 4));
-
-    bool test2 = game_equal(modele1,copie, false);
+//On change une pièce dans modele1, et on vérifie si ça  change également sur copie : 
+    game_set_piece_shape(modele1, 0, 3, 3);
+    bool test2 = (game_get_piece_shape(copie, 0, 3) != game_get_piece_shape(modele1, 0, 3));
 
     game_delete(modele1);
     game_delete(copie);
