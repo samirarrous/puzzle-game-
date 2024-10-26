@@ -57,6 +57,10 @@ int test_game_won(){
     if(game_won(g) == false){
         return 1;
     }
+    g= game_default();
+    if(game_won(g) == true){
+        return 1;
+    }
     return 0;
 }
 int test_game_reset_orientation(){
