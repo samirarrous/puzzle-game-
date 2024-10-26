@@ -114,7 +114,7 @@ bool test_default_solution(){
     bool test3 = (g!=NULL);
     bool test4 = check_default_shape(g);
     game_delete(g);
-    return test1 && test2 && test3;
+    return test1 && test2 && test3 && test4;
 }
 
 bool test_is_connected(){
@@ -123,10 +123,13 @@ bool test_is_connected(){
     game_delete(g);
     g = game_default_solution() ;
     bool test2 = game_is_connected(g) ;
-    game_delete(g);
-    g = game_new_empty();
-    game_play_move(g, 0, 0, 1);
-    bool test3 = game_is_connected(g); 
+    game_set_piece_shape(g , 3 , 3 ,1);
+    game_set_piece_orientation(g , 3 , 3, WEST);
+    game_set_piece_shape(g , 3 , 4, 1);
+    game_set_piece_orientation(g , 3, 4, NORTH);
+    game_set_piece_orientation(g , 4, 3, EAST);
+    game_set_piece_orientation(g , 4, 4, WEST);
+    bool test3 = !game_is_connected(g); 
     game_delete(g);
     return test1 && test2 && test3;
 }
