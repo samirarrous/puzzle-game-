@@ -140,7 +140,7 @@ bool test_default(){
     bool test2 = check_default(g);
     game g1 = game_default();
     game g2 = game_default();
-    bool test3 = game_equal(g1, g2, true);
+    bool test3 = game_equal(g1, g2, false);
     bool test4 = (DEFAULT_SIZE==5);
     game_delete(g);
     game_delete(g1);
