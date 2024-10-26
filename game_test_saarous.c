@@ -101,9 +101,11 @@ bool test_check_edge(){
 bool test_is_well_paired(){
     game g = game_default_solution();
     bool test1 = game_is_well_paired (g);
+    game_play_move(g, 0, 0, 1);
+    bool test3 = !game_is_well_paired(g);
     g = game_default();
     bool test2 = !game_is_well_paired(g);
-    return test1 && test2;
+    return test1 && test2 && test3;
 }
 
 
