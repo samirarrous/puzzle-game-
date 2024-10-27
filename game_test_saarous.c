@@ -73,14 +73,47 @@ bool test_has_half_edge(){
 }
 
 bool test_get_ajacent_square(){
+    bool test1 = true;
     game g = game_default();
-    uint pi_next, pj_next;
-    bool test1 = game_get_ajacent_square(g, 0, 0, EAST, &pi_next, &pj_next);
-    bool test2 = game_get_ajacent_square(g, 0, 0, SOUTH, &pi_next, &pj_next);
-    bool test3 = !game_get_ajacent_square(g, 0, 0, NORTH, &pi_next, &pj_next);
-    bool test4 = !game_get_ajacent_square(g, 0, 0, WEST, &pi_next, &pj_next);
-    game_delete(g);
-    return test1 && test2 && test3 && test4;
+    uint i = 0;
+    uint j = 0;
+    for ((i=0) ; i < DEFAULT_SIZE; i++){
+        if (!game_get_ajacent_square(g, 0, 0, NORTH, &i, &j)) {
+            test1 = false;
+        }
+ 
+    }
+    bool test2=true;
+    i = 0;
+    j = 0;
+    for ((i=0) ; i < DEFAULT_SIZE; i++) {
+        if (!game_get_ajacent_square(g, 0, 0, WEST, &i, &j)) {
+            test2=false;
+         }
+
+ }
+
+    bool test3 = true;
+    i = DEFAULT_SIZE;
+    j = 0;
+    while (i > 0) {
+        if (!game_get_ajacent_square(g, 0, 0, SOUTH, &i, &j)) {
+ 
+            test3 = false;
+        }
+        i--;
+    }
+    bool test4 = true;
+    i = 0;
+    j = DEFAULT_SIZE;
+    while (j > 0) {
+        if (!game_get_ajacent_square(g, 0, 0, EAST, &i, &j)) {
+            test4=false;
+        }
+    j--;
+    }
+game_delete(g);
+return test1 && test2 && test3 && test4;
 }
 
 
