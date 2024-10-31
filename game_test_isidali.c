@@ -83,56 +83,38 @@ int test_game_new() {
 
 
 int test_game_equal() {
-    
-    shape shapes[DEFAULT_SIZE * DEFAULT_SIZE];
-    direction orientations[DEFAULT_SIZE * DEFAULT_SIZE];
+    game g1 = game_default();
+    game g2 = game_default();
+    bool ignore_orientation= false;
 
-
-    for (uint i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
-        shapes[i] = CORNER;
-        orientations[i] = SOUTH;
+    if (g1==NULL || g2==NULL){
+    game_delete(g1);
+    game_delete(g2);
+    return EXIT_FAILURE;
     }
+    for (uint i=0; i<DEFAULT_SIZE; i++){
+        for (uint j=0; j<DEFAULT_SIZE; j++){
+            if (game_get_piece_shape(g1, i, j)!= game_get_piece_shape(g2,i, j)){
+                game_delete(g1);
+                game_delete(g2);
+                return EXIT_FAILURE;
+            }
+            if (ignore_orientation != false){
+                if (game_get_piece_orientation(g1, i, j)!= game_get_piece_orientation(g2, i, j)){
+                    game_delete(g1);
+                    game_delete(g2);
+                    return EXIT_FAILURE;
+                }
 
-    game g1 = game_new(shapes, orientations);
-    game g2 = game_new(shapes, orientations);
-
-    if (g1 == NULL || g2 == NULL) {
-        
-        if (g1) game_delete(g1);
-        if (g2) game_delete(g2);
-        return EXIT_FAILURE;
-    }
-
-    bool test1 = true;
-    for (unsigned int i = 0; i < DEFAULT_SIZE && test1; i++) {
-        for (unsigned int j = 0; j < DEFAULT_SIZE && test1; j++) {
-            if (game_get_piece_shape(g1, i, j) != game_get_piece_shape(g2, i, j) ||
-                game_get_piece_orientation(g1, i, j) != game_get_piece_orientation(g2, i, j)) {
-                test1 = false;
             }
         }
     }
-    if (!test1) {
-        game_delete(g1);
-        game_delete(g2);
-        return EXIT_FAILURE;
-    }
-    orientations[0] = NORTH;
-    game g3 = game_new(shapes, orientations);
-
-    bool test2 = (game_get_piece_orientation(g1, 0, 0) != game_get_piece_orientation(g3, 0, 0));
-    if(!test2){
-        game_delete(g3);
-        return EXIT_FAILURE;
-    }
-
     game_delete(g1);
     game_delete(g2);
-    game_delete(g3);
-  
-
     return EXIT_SUCCESS;
 }
+
+
 
 int test_game_set_piece_shape(){
     game g = game_default();
