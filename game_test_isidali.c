@@ -92,6 +92,17 @@ int test_game_equal() {
     game_delete(g2);
     return EXIT_FAILURE;
     }
+    if (game_equal(g1, g2, false)==false){
+        game_delete(g1);
+        game_delete(g2);
+        return EXIT_FAILURE;
+    }
+    if(game_equal(g1,g2,true)==false){
+        game_delete(g1);
+        game_delete(g2);
+        return EXIT_FAILURE;
+    }
+    
     for (uint i=0; i<DEFAULT_SIZE; i++){
         for (uint j=0; j<DEFAULT_SIZE; j++){
             if (game_get_piece_shape(g1, i, j)!= game_get_piece_shape(g2,i, j)){
