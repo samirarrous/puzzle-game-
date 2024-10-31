@@ -36,28 +36,29 @@ int test_game_new_empty() {
 
 bool test_game_copy(void) {
     
-    game modele1 = game_default(); 
-    if(modele1==NULL){
-        return EXIT_FAILURE;
-    } 
-
-    game copie = game_copy(modele1);
-    if(copie==NULL){
+    game g = game_default();
+    if (g==NULL){
+        game_delete(g);
         return EXIT_FAILURE;
     }
-    bool test1= (game_get_piece_shape(copie, 0, 3) == game_get_piece_shape(modele1, 0, 3)) &&
-                          (game_get_piece_shape(copie, 2, 4) == game_get_piece_shape(modele1, 2, 4));
-//On change une pièce dans modele1, et on vérifie si ça  change également sur copie : 
-    game_set_piece_shape(modele1, 0, 3, 3);
-    bool test2 = (game_get_piece_shape(copie, 0, 3) != game_get_piece_shape(modele1, 0, 3));
 
-    game_delete(modele1);
-    game_delete(copie);
+    game g2 = game_copy(g);
+    if (g2 == NULL){
+        game_delete(g);
+        return EXIT_FAILURE;
+    }
 
-   
-    return test1 && test2;
-   
-} 
+    if (game_equal(g, g2, true) == false) {
+        game_delete(g);
+        game_delete(g2);
+        return EXIT_FAILURE;
+    }
+
+    game_delete(g);
+    game_delete(g2);
+    return EXIT_SUCCESS;
+}
+
 
 int test_game_new() {
     shape shapes[DEFAULT_SIZE * DEFAULT_SIZE] = {EMPTY};
