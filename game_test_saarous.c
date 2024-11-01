@@ -137,7 +137,7 @@ bool test_is_connected(){
     game_set_piece_orientation(g , 4, 4, WEST);
     bool test3 = !game_is_connected(g); 
     game_delete(g);
-    return test1 && test2 ;
+    return test1 && test2 && test3;
 }
 
 bool test_default(){
