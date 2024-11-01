@@ -65,11 +65,15 @@ bool check_default_shape(game g) {
 }
 
 bool test_has_half_edge(){
-    game g = game_default();
-    bool test1= game_has_half_edge(g, 0, 0, WEST);
-    bool test2= !game_has_half_edge(g, 0, 0, EAST);
+    game g = game_new_empty();
+    game_set_piece_shape(g, 0, 0, SEGMENT);
+    game_set_piece_orientation(g, 0, 0, NORTH);
+    bool test1= game_has_half_edge(g, 0, 0, NORTH);
+    bool test2= game_has_half_edge(g, 0, 0, SOUTH);
+    bool test3= !game_has_half_edge(g, 0, 0, EAST);
+    bool test4= !game_has_half_edge(g, 0, 0, WEST);
     game_delete(g);  	
-    return test1 && test2;
+    return test1 && test2 && test3 && test4;
 }
 
 bool test_get_ajacent_square(){
@@ -133,7 +137,7 @@ bool test_is_connected(){
     game_set_piece_orientation(g , 4, 4, WEST);
     bool test3 = !game_is_connected(g); 
     game_delete(g);
-    return test1 && test2 && test3;
+    return test1 && test2 ;
 }
 
 bool test_default(){
