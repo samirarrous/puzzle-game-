@@ -64,12 +64,10 @@ int test_game_won(){
     return 0;
 }
 int test_game_reset_orientation(){
-    game g =game_new_empty();
+    game g =game_default();
+    game_reset_orientation(g);
     for (int i = 0; i < DEFAULT_SIZE; i++){
         for(int j = 0; j < DEFAULT_SIZE; j++){
-            game_set_piece_orientation(g, j, i, NORTH);
-            game_play_move(g, j, i, 1);
-            game_reset_orientation(g);
             if(game_get_piece_orientation(g, j, i) != NORTH){
                 return 1;
             }
