@@ -13,17 +13,42 @@ int test_dummy(char arg[]) {
 }
 
 int test_game_get_piece_orientation() {
-    game g = game_default(); 
-    for(int i = 0; i < DEFAULT_SIZE; i++){
-        for (int j = 0; j < DEFAULT_SIZE; j++){ 
-        game_play_move(g, j, i, 1);
-        if(game_get_piece_orientation(g, j, i) != 1){
-            return 1;
-        } 
+    game g = game_default();
+    for (int i = 0; i < DEFAULT_SIZE; i++) {
+        for (int j = 0; j < DEFAULT_SIZE; j++) {
+            game_set_piece_orientation(g, i, j, NORTH);
+            if (game_get_piece_orientation(g, i, j) != NORTH) {
+                return 1;
+            }
+        }
     }
+    for (int i = 0; i < DEFAULT_SIZE; i++) {
+        for (int j = 0; j < DEFAULT_SIZE; j++) {
+            game_set_piece_orientation(g, i, j, EAST);
+            if (game_get_piece_orientation(g, i, j) != EAST) {
+                return 1;
+            }
+        }
     }
-    return 0; 
+    for (int i = 0; i < DEFAULT_SIZE; i++) {
+        for (int j = 0; j < DEFAULT_SIZE; j++) {
+            game_set_piece_orientation(g, i, j, SOUTH);
+            if (game_get_piece_orientation(g, i, j) != SOUTH) {
+                return 1;
+            }
+        }
+    }
+    for (int i = 0; i < DEFAULT_SIZE; i++) {
+        for (int j = 0; j < DEFAULT_SIZE; j++) {
+            game_set_piece_orientation(g, i, j, WEST);
+            if (game_get_piece_orientation(g, i, j) != WEST) {
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
+
 int test_game_play_move(){
     game g = game_new_empty();
     for(int i = 0; i < DEFAULT_SIZE; i++){
@@ -40,7 +65,7 @@ int test_game_play_move(){
 }  
 
 int test_game_get_piece_shape(){
-    game g = game_new_empty();
+    game g = game_default();
     for(int i = 0; i < DEFAULT_SIZE; i++){
         for(int j = 0; j < DEFAULT_SIZE; j++){
             game_set_piece_shape(g, j, i, CORNER);
@@ -95,34 +120,37 @@ int test_game_print(){
 }
 
 int main(int argc, char *argv[]) {
-    
-        if (strcmp(argv[1], "dummy") == 0) {
-            test_dummy(argv[1]);
-        } else if (strcmp(argv[1], "test_game_get_piece_orientation") == 0) {
-            test_game_get_piece_orientation();
-        }
-         else if (strcmp (argv[1], "test_game_play_move") == 0){
-           test_game_play_move();
-    } 
-    else if (strcmp (argv[1], "test_game_get_piece_shape") == 0){
-        test_game_get_piece_shape();
-    }
-    else if(strcmp(argv[1], "test_game_won") == 0){
-        test_game_won();
-    }
-    else if(strcmp(argv[1], "test_game_reset_orientation") == 0){
-        test_game_reset_orientation();
-    }
-    else if(strcmp(argv[1], "test_game_shuffle_orientation") == 0){
-        test_game_shuffle_orientation();
-    }
-    else if(strcmp(argv[1], "test_game_print") == 0){
-        test_game_print();
-    }
-    else {
-        printf("No argument provided.\n");
+    fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
+    bool ok = false;
+
+    if (strcmp(argv[1], "dummy") == 0) {
+        ok = test_dummy(argv[1]);
+    } else if (strcmp(argv[1], "test_game_get_piece_orientation") == 0) {
+        ok = test_game_get_piece_orientation() == 0;
+    } else if (strcmp(argv[1], "test_game_play_move") == 0) {
+        ok = test_game_play_move() == 0;
+    } else if (strcmp(argv[1], "test_game_get_piece_shape") == 0) {
+        ok = test_game_get_piece_shape() == 0;
+    } else if (strcmp(argv[1], "test_game_won") == 0) {
+        ok = test_game_won() == 0;
+    } else if (strcmp(argv[1], "test_game_reset_orientation") == 0) {
+        ok = test_game_reset_orientation() == 0;
+    } else if (strcmp(argv[1], "test_game_shuffle_orientation") == 0) {
+        ok = test_game_shuffle_orientation() == 0;
+    } else if (strcmp(argv[1], "test_game_print") == 0) {
+        ok = test_game_print() == 0;
+    } else {
+        fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
+        exit(EXIT_FAILURE);
     }
 
-    
+    if (ok) {
+        fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argv[1]);
+        return EXIT_SUCCESS;
+    } else {
+        fprintf(stderr, "Test \"%s\" finished: FAILURE\n", argv[1]);
+        return EXIT_FAILURE;
+    }
 }
+
 

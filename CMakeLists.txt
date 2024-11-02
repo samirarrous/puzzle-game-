@@ -17,7 +17,7 @@ target_link_libraries(game_test_mamontet libgame.a)
 target_link_libraries(game_text libgame.a)
 
 add_test(test_mamontet_dummy ./game_test_mamontet dummy)
-add_test(test_mamontet_get_piece_orrientation ./game_test_mamontet test_game_get_piece_orrientation)
+add_test(test_mamontet_get_piece_orientation ./game_test_mamontet test_game_get_piece_orientation)
 add_test(test_mamontet_play_move ./game_test_mamontet test_game_play_move)
 add_test(test_mamontet_get_piece_shape ./game_test_mamontet test_game_get_piece_shape)
 add_test(test_mamontet_game_won ./game_test_mamontet test_game_won)
