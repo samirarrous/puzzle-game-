@@ -78,11 +78,15 @@ int test_game_reset_orientation(){
 int test_game_shuffle_orientation(){
     game g = game_default();
     game c = game_copy(g);
+    if(g==NULL || g ==NULL){
+        return 1;
+    }
     game_shuffle_orientation(g);
-    if(!game_equal(g,c,false)){
+    if(game_equal(g,c,false)){
                 return 1;
             }
     return 0;
+
 }
 int test_game_print(){
     game g = game_new_empty();
