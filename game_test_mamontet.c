@@ -123,6 +123,6 @@ int main(int argc, char *argv[]) {
         printf("No argument provided.\n");
     }
 
-    return 0;
+    
 }
 
