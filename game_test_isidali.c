@@ -83,10 +83,9 @@ int test_game_new() {
 
 
 int test_game_equal() {
-
-    game g1 = game_default();
-    game g2 = game_default();
-    bool ignore_orientation= false;
+    cgame g1 = game_default();
+    cgame g2 = game_default();
+    bool ignore_orientation;
 
     if (g1==NULL || g2==NULL){
     game_delete(g1);
@@ -200,7 +199,7 @@ int main(int argc, char *argv[]) {
         return test_game_new();
     }
     if(strcmp(argv[1], "game_equal")==0) {
-        return test_game_equal();
+        return test_game_equal() ;
     }
     if(strcmp(argv[1], "game_delete")==0) {
         return test_game_delete();
