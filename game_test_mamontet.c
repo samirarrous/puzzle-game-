@@ -120,6 +120,7 @@ int test_game_shuffle_orientation() {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
             if (game_get_piece_orientation(g, i, j) != old_orientations[i][j]) {
                 isNewOrientation= true;
+                break;
             }
         }
     }
