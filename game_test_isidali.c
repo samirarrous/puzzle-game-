@@ -85,7 +85,7 @@ int test_game_new() {
 int test_game_equal() {
     cgame g1 = game_default();
     cgame g2 = game_default();
-    bool ignore_orientation;
+    bool ignore_orientation=true;
 
     if (g1==NULL || g2==NULL){
     game_delete(g1);
