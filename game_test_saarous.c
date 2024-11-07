@@ -109,7 +109,16 @@ bool test_is_well_paired(){
     bool test3 = !game_is_well_paired(g);
     g = game_default();
     bool test2 = !game_is_well_paired(g);
-    return test1 && test2 && test3;
+    g = game_default_solution() ;
+    game_set_piece_shape(g , 3 , 3 ,1);
+    game_set_piece_orientation(g , 3 , 3, WEST);
+    game_set_piece_shape(g , 3 , 4, 1);
+    game_set_piece_orientation(g , 3, 4, NORTH);
+    game_set_piece_orientation(g , 4, 3, EAST);
+    game_set_piece_orientation(g , 4, 4, WEST);
+    bool test4 = game_is_well_paired(g); 
+    game_delete(g);
+    return test1 && test2 && test3 && test4;
 }
 
 
