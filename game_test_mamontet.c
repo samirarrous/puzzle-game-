@@ -4,7 +4,7 @@
 #include "game.h"
 #include "game_aux.h"
 
-
+//test
 int test_dummy(char arg[]) {
     if (strcmp(arg, "dummy") == 0) {
         return 1;
