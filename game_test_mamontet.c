@@ -101,38 +101,21 @@ int test_game_reset_orientation(){
     return 0;
 }
 int test_game_shuffle_orientation() {
-    game g = game_default();
-    if (g == NULL) {
-        return EXIT_FAILURE;
-    }
-    direction old_orientations[DEFAULT_SIZE][DEFAULT_SIZE];
-    for (uint i = 0; i < DEFAULT_SIZE; i++) {
-        for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            old_orientations[i][j] = game_get_piece_orientation(g, i, j);
-        }
-    }
+    
+    game g1= game_default();
+    game g2 = game_copy(g1);
 
-    game_shuffle_orientation(g);
-
-   
-    bool isNewOrientation = false;
-    for (uint i = 0; i < DEFAULT_SIZE && !isNewOrientation; i++) {
-        for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            if (game_get_piece_orientation(g, i, j) != old_orientations[i][j]) {
-                isNewOrientation= true;
-                break;
-            }
-        }
+    if(g1==NULL || g2 ==NULL){
+        return false; 
     }
-
-    game_delete(g);
-
-    if (isNewOrientation) {
-        return EXIT_SUCCESS;
-    } else {
-        return EXIT_FAILURE;
+    game_shuffle_orientation(g1); 
+    if(game_equal(g1,g2,false)){
+        return 1; 
     }
+    return 0;     
 }
+
+
 int test_game_print(){
     game g = game_new_empty();
     game_print(g);
