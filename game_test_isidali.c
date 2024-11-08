@@ -12,7 +12,7 @@ int test_dummy() {
     return EXIT_SUCCESS;
 }
 
-bool test_game_new_empty() {
+int test_game_new_empty() {
     
     game g = game_new_empty();
     if (g == NULL) {
