@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <assert.h>
 #include "game.h"
 #include "game_aux.h"
 
@@ -11,31 +12,30 @@ int test_dummy() {
     return EXIT_SUCCESS;
 }
 
-int test_game_new_empty() {
+bool test_game_new_empty() {
     
     game g = game_new_empty();
     if (g == NULL) {
         return EXIT_FAILURE;
     }
+    assert(g);
 
    
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            if (game_get_piece_shape(g, i, j) != EMPTY ||game_get_piece_orientation(g, i, j) != NORTH) {
+            shape shape = game_get_piece_shape(g, i, j);
+            direction orientation = game_get_piece_orientation(g, i, j);
+            if (shape!=EMPTY || orientation!= NORTH){
                 game_delete(g);
                 return EXIT_FAILURE;
             }
-        
-     }
+        }
     }
-
-
     game_delete(g);
-
-    
-    printf("test_game_new_empty passed successfully with no errors.\n");
     return EXIT_SUCCESS;
+        
 }
+
 bool test_game_copy(void) {
     
     game g = game_default();
