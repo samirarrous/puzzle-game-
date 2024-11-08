@@ -4,9 +4,6 @@
 #include "game.h"
 #include "game_aux.h"
 
-int game_get_size(const game g) {
-    return g->size;
-}
 
 //Tests ci-dessous:
 int test_dummy() {
@@ -15,36 +12,69 @@ int test_dummy() {
 }
 
 int test_game_new_empty() {
-
+    
     game g = game_new_empty();
     if (g == NULL) {
-        fprintf(stderr, "game is NULL\n");
         return EXIT_FAILURE;
-    
     }
 
-    int size = game_get_size(g);
-    if (size != DEFAULT_SIZE) {
-        fprintf(stderr, "Error: Expected size %d, but got %d\n", DEFAULT_SIZE, size);
+   
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+        for (uint j = 0; j < DEFAULT_SIZE; j++) {
+            if (game_get_piece_shape(g, i, j) != EMPTY) {
+                game_delete(g);
+                return EXIT_FAILURE;
+            }
+           
+            if (game_get_piece_orientation(g, i, j) != NORTH){
+                game_delete(g);
+                return EXIT_FAILURE;
+            }
+        }
+    }
+    if (game_get_piece_shape(g, 0, 0) != EMPTY || game_get_piece_orientation(g, 0, 0) != NORTH) {
+        game_delete(g);
+        return EXIT_FAILURE;
+    }
+    if (game_get_piece_shape(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) != EMPTY || 
+        game_get_piece_orientation(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) != NORTH) {
         game_delete(g);
         return EXIT_FAILURE;
     }
 
-    for (uint i = 0; i < DEFAULT_SIZE; i++) {
-        for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            if (game_get_piece_shape(g, i, j) != 0 && game_get_piece_orientation(g, i, j) != NORTH){
-                fprintf(stderr, "Test failed: game isn't empty.\n");
-                game_delete(g);
-                return EXIT_FAILURE;
-               
+   
+    const int repetitions = 100;
+    for (int k = 0; k < repetitions; k++) {
+        game temp_game = game_new_empty();
+        if (temp_game == NULL) {
+        
+            game_delete(g);
+            return EXIT_FAILURE;
+        }
+
+      
+        for (uint i = 0; i < DEFAULT_SIZE; i++) {
+            for (uint j = 0; j < DEFAULT_SIZE; j++) {
+                if (game_get_piece_shape(temp_game, i, j) != EMPTY || 
+                    game_get_piece_orientation(temp_game, i, j) != NORTH) {
+                    game_delete(temp_game);
+                    game_delete(g);
+                    return EXIT_FAILURE;
+                }
             }
         }
-    }
+
         
+        game_delete(temp_game);
+    }
+
+
     game_delete(g);
+
+    
+    printf("test_game_new_empty passed successfully with no errors.\n");
     return EXIT_SUCCESS;
 }
-
 bool test_game_copy(void) {
     
     game g = game_default();
@@ -94,8 +124,8 @@ int test_game_new() {
 
 
 int test_game_equal() {
-    cgame g1 = game_default();
-    cgame g2 = game_default();
+    game g1 = game_default();
+    game g2 = game_default();
     bool ignore_orientation=true;
 
     if (g1==NULL || g2==NULL){
