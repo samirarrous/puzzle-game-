@@ -4,6 +4,9 @@
 #include "game.h"
 #include "game_aux.h"
 
+int game_get_size(const game g) {
+    return g->size;
+}
 
 //Tests ci-dessous:
 int test_dummy() {
@@ -16,6 +19,14 @@ int test_game_new_empty() {
     game g = game_new_empty();
     if (g == NULL) {
         fprintf(stderr, "game is NULL\n");
+        return EXIT_FAILURE;
+    
+    }
+
+    int size = game_get_size(g);
+    if (size != DEFAULT_SIZE) {
+        fprintf(stderr, "Error: Expected size %d, but got %d\n", DEFAULT_SIZE, size);
+        game_delete(g);
         return EXIT_FAILURE;
     }
 
