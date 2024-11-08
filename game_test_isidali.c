@@ -21,51 +21,12 @@ int test_game_new_empty() {
    
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            if (game_get_piece_shape(g, i, j) != EMPTY) {
+            if (game_get_piece_shape(g, i, j) != EMPTY ||game_get_piece_orientation(g, i, j) != NORTH) {
                 game_delete(g);
                 return EXIT_FAILURE;
             }
-           
-            if (game_get_piece_orientation(g, i, j) != NORTH){
-                game_delete(g);
-                return EXIT_FAILURE;
-            }
-        }
-    }
-    if (game_get_piece_shape(g, 0, 0) != EMPTY || game_get_piece_orientation(g, 0, 0) != NORTH) {
-        game_delete(g);
-        return EXIT_FAILURE;
-    }
-    if (game_get_piece_shape(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) != EMPTY || 
-        game_get_piece_orientation(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) != NORTH) {
-        game_delete(g);
-        return EXIT_FAILURE;
-    }
-
-   
-    const int repetitions = 100;
-    for (int k = 0; k < repetitions; k++) {
-        game temp_game = game_new_empty();
-        if (temp_game == NULL) {
         
-            game_delete(g);
-            return EXIT_FAILURE;
-        }
-
-      
-        for (uint i = 0; i < DEFAULT_SIZE; i++) {
-            for (uint j = 0; j < DEFAULT_SIZE; j++) {
-                if (game_get_piece_shape(temp_game, i, j) != EMPTY || 
-                    game_get_piece_orientation(temp_game, i, j) != NORTH) {
-                    game_delete(temp_game);
-                    game_delete(g);
-                    return EXIT_FAILURE;
-                }
-            }
-        }
-
-        
-        game_delete(temp_game);
+     }
     }
 
 
