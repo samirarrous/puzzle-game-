@@ -8,7 +8,7 @@
 int test_dummy(char arg[]) {
     if (strcmp(arg, "dummy") == 0) {
         return 1;
-    }
+  }
     return 0;
 }
 
@@ -76,18 +76,64 @@ int test_game_get_piece_shape(){
     }
     return 0;
 }
-int test_game_won(){
-    game g = game_default_solution();
-    game_print(g);
-    if(game_won(g) == false){
-        return 1;
+int test_game_won() {
+    game new_game = game_new_empty();
+    
+    if (!game_won(new_game)) {
+        fprintf(stderr, "Error: empty game board should automatically be a winning state.\n");
+        game_delete(new_game);
+        return EXIT_FAILURE;
     }
-    g= game_default();
-    if(game_won(g) == true){
-        return 1;
+
+    if (game_won(game_default()) || !game_won(game_default_solution())) {
+        fprintf(stderr, "Error: Default game or its solution state is incorrect.\n");
+        game_delete(new_game);
+        return EXIT_FAILURE;
     }
-    return 0;
+
+    game_set_piece_shape(new_game, 2, 2, CORNER);
+    if (game_won(new_game)) {
+        fprintf(stderr, "Error: A board with a single piece should not be a winning state.\n");
+        game_delete(new_game);
+        return EXIT_FAILURE;
+    }
+
+    game_set_piece_shape(new_game, 2, 3, CORNER);
+    game_set_piece_orientation(new_game, 2, 3, WEST);
+    game_set_piece_shape(new_game, 1, 2, CORNER);
+    game_set_piece_orientation(new_game, 1, 2, EAST);
+    game_set_piece_shape(new_game, 1, 3, CORNER);
+    game_set_piece_orientation(new_game, 1, 3, SOUTH);
+
+    if (!game_won(new_game)) {
+        fprintf(stderr, "Error: A small connected cluster of pieces should qualify as a win.\n");
+        game_delete(new_game);
+        return EXIT_FAILURE;
+    }
+
+    game_set_piece_shape(new_game, 1, 3, TEE);
+    if (game_won(new_game)) {
+        fprintf(stderr, "Error: A misaligned cluster should not result in a win.\n");
+        game_delete(new_game);
+        return EXIT_FAILURE;
+    }
+
+    game_set_piece_shape(new_game, 1, 3, CORNER);
+    game_set_piece_shape(new_game, 3, 0, SEGMENT);
+    game_set_piece_shape(new_game, 2, 0, ENDPOINT);
+    game_set_piece_orientation(new_game, 2, 0, SOUTH);
+
+    if (game_won(new_game)) {
+        fprintf(stderr, "Error: Separate correctly aligned clusters should not be treated as a win.\n");
+        game_delete(new_game);
+        return EXIT_FAILURE;
+    }
+
+    game_delete(new_game);
+    printf("All game_won tests completed successfully.\n");
+    return EXIT_SUCCESS;
 }
+
 int test_game_reset_orientation(){
     game g =game_default();
     game_reset_orientation(g);
@@ -104,11 +150,13 @@ int test_game_shuffle_orientation() {
     
     game g1= game_default();
     game g2 = game_copy(g1);
+    game_print(g1);
 
     if(g1==NULL || g2 ==NULL){
         return false; 
     }
     game_shuffle_orientation(g1); 
+    game_print(g1);
     if(game_equal(g1,g2,false)){
         return 1; 
     }
