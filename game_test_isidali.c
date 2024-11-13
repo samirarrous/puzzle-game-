@@ -35,7 +35,17 @@ int test_game_new_empty() {
     return EXIT_SUCCESS;
         
 }
-
+int test_game_empty_bis(){
+    game g = game_new_empty();
+    for(int i=0;i<DEFAULT_SIZE;i++){
+        for(int j=0;j<DEFAULT_SIZE;i++){
+        if(game_get_piece_shape(g,i,j)!=EMPTY||game_get_piece_orientation(g,i,j)!=NORTH){
+            return EXIT_FAILURE; 
+        }
+        }
+    }
+    return EXIT_SUCCESS;
+}
 bool test_game_copy(void) {
     
     game g = game_default();
@@ -189,7 +199,6 @@ int main(int argc, char *argv[]) {
     if (strcmp(argv[1], "dummy") == 0) {
         return test_dummy();
     }
-
     if (strcmp(argv[1], "game_new_empty") == 0) {
         return test_game_new_empty();
     }
