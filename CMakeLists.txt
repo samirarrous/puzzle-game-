@@ -9,9 +9,9 @@ set(CMAKE_C_FLAGS "-std=c99 -g -Wall")
 add_library(game STATIC game.c game_aux.c)
 
 add_executable(game_text game_text.c game.c game_aux.c)
-add_executable(game_test_isidali game_test_isidali.c)
-add_executable(game_test_saarous game_test_saarous.c)
-add_executable(game_test_mamontet game_test_mamontet.c)
+add_executable(game_test_isidali game_test_isidali.c game.c game_aux.c)
+add_executable(game_test_saarous game_test_saarous.c game.c game_aux.c)
+add_executable(game_test_mamontet game_test_mamontet.c game.c game_aux.c)
 
 target_link_libraries(game_test_isidali game)
 target_link_libraries(game_test_saarous game)
