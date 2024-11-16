@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "game_struct.h"
+#include "game_aux.h"
 #include "game.h"
 game game_default(void){
 
@@ -18,6 +19,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,uint* pi_next,
 bool game_has_half_edge(cgame g, uint i, uint j, direction d){
     //empty
 }
+
 edge_status game_check_edge(cgame g, uint i, uint j, direction d){
     //empty
 }
