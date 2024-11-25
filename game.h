@@ -187,9 +187,7 @@ bool game_won(cgame g);
  * @pre @p g must be a valid pointer toward a game structure.
  **/
 void game_reset_orientation(game g);
-
-/**
- * @brief Shuffles all the piece orientations.
+/*
  * @param g the game
  * @pre @p g must be a valid pointer toward a game structure.
  */

@@ -1,7 +1,8 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include "game_struct.h"
-#include "game.h"
+#include "game_aux.h"
+
 void game_print(cgame g){
     for (int i = 0; i < DEFAULT_SIZE; i++){
         for(int j = 0; j < DEFAULT_SIZE; j++){
