@@ -13,10 +13,6 @@ typedef struct game_s{
     direction **direction;
     edge_status **edge;
 }game_s ;
-typedef unsigned int uint;
-typedef struct game_s* game;
-typedef const struct game_s* cgame;
-
 
 
 #endif
