@@ -105,7 +105,7 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
 
 void game_delete(game g) {
     if (g == NULL) {
-        fprintf(stderr, "error, pointer is null\n");
+        fprintf(stderr,"error, pointer is null\n");
         exit (EXIT_FAILURE);
     }
     for (int i = 0; i < DEFAULT_SIZE; i++) {
