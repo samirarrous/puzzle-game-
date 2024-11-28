@@ -51,14 +51,18 @@ game game_new_empty(void) {
 }
 
 game game_new(shape* shapes, direction* orientations) {
-    if (shapes == NULL || orientations==NULL) {
-        fprintf(stderr, "error, pointer is not valid\n");
+    if (shapes == NULL || orientations == NULL) {
+        fprintf(stderr, "Error: Null pointer \n");
         exit(EXIT_FAILURE);
     }
     game g = game_new_empty();
+    if (g == NULL) {
+        fprintf(stderr, "Error: Memory allocation failed\n");
+        exit(EXIT_FAILURE);
+    }
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            int ind= i*DEFAULT_SIZE+j;
+            int ind = i * DEFAULT_SIZE + j;
             g->shape[i][j] = shapes[ind];
             g->direction[i][j] = orientations[ind];
         }
