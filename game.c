@@ -64,8 +64,8 @@ game game_new(shape* shapes, direction* orientations) {
     g->shape = malloc(DEFAULT_SIZE * sizeof(shape));
     for (int i = 0; i < DEFAULT_SIZE; i++) {
         for (int j = 0; j < DEFAULT_SIZE; j++) {
-            g->shape[i][j] = shapes[rand() % NB_SHAPES];
-            g->direction[i][j] = orientations[rand() % NB_DIRS];
+            g->shape[i][j] = NULL;
+            g->direction[i][j] = NULL;
         }
     }
     return g;
