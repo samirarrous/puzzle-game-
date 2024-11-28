@@ -26,8 +26,8 @@ game game_new_empty(void) {
 
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
 
-        g->shape[i] = malloc(DEFAULT_SIZE * sizeof(shape*));
-        g->direction[i] = malloc(DEFAULT_SIZE * sizeof(direction*));
+        g->shape[i] = malloc(DEFAULT_SIZE * sizeof(shape));
+        g->direction[i] = malloc(DEFAULT_SIZE * sizeof(direction));
         if (g->shape[i] == NULL || g->direction[i] == NULL) {
             fprintf(stderr, "Memory allocation error\n");
             for (uint k = 0; k < i; k++) {
@@ -55,39 +55,32 @@ game game_new(shape* shapes, direction* orientations) {
         fprintf(stderr, "error, pointer is not valid\n");
         exit(EXIT_FAILURE);
     }
-    game g = malloc(sizeof(struct game_s));
-    if (g == NULL) {
-        fprintf(stderr, "Memory allocation error\n");
-        exit(EXIT_FAILURE);
-    }
-    g->direction = malloc(DEFAULT_SIZE * sizeof(direction));
-    g->shape = malloc(DEFAULT_SIZE * sizeof(shape));
-    for (int i = 0; i < DEFAULT_SIZE; i++) {
-        for (int j = 0; j < DEFAULT_SIZE; j++) {
-            g->shape[i][j] = NULL;
-            g->direction[i][j] = NULL;
+    game g = game_new_empty();
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+        for (uint j = 0; j < DEFAULT_SIZE; j++) {
+            int ind= i*DEFAULT_SIZE+j;
+            g->shape[i][j] = shapes[ind];
+            g->direction[i][j] = orientations[ind];
         }
     }
+
     return g;
 }
 
 game game_copy(cgame g) {
     if (g == NULL) {
-        fprintf(stderr, "error, pointer is not valid\n");
+        fprintf(stderr, "Error: NULL pointer provided to game_copy\n");
         exit(EXIT_FAILURE);
     }
-    game copy = malloc(sizeof(struct game_s));
-    if (copy == NULL) {
-        fprintf(stderr, "Memory allocation error\n");
-        exit(EXIT_FAILURE);
-    }
-    for (int i = 0; i < DEFAULT_SIZE; i++) {
-        copy->shape[i] = g->shape[i];
-        copy->direction[i] = g->direction[i];
+    game copy = game_new_empty();
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+        for (uint j = 0; j < DEFAULT_SIZE; j++) {
+            game_set_piece_shape(copy, i, j, game_get_piece_shape(g, i, j));
+            game_set_piece_orientation(copy, i, j, game_get_piece_orientation(g, i, j));
+        }
     }
     return copy;
 }
-
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
     if (g1 == NULL || g2==NULL) {
         fprintf(stderr, "error, pointer is not valid\n");
@@ -166,18 +159,11 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
         fprintf(stderr, "error, pointer is not valid\n");
         exit(EXIT_FAILURE);
     }
-    if (nb_quarter_turns == 0) {
-        exit(EXIT_FAILURE);
-    }
-    if (nb_quarter_turns < 0) {
-        nb_quarter_turns = -nb_quarter_turns;
-        for (int k = 0; k < nb_quarter_turns; k++) {
-            g->direction[i][j] = (g->direction[i][j] + 1) % NB_DIRS;
-        }
-    } else {
-        for (int k = 0; k < nb_quarter_turns; k++) {
-            g->direction[i][j] = (g->direction[i][j] - 1) % NB_DIRS;
-        }
+    if (nb_quarter_turns == 1) {
+        g->direction[i][j] = (g->direction[i][j] + 1) % NB_DIRS;
+        
+    } else if (nb_quarter_turns == -1){
+        g->direction[i][j] = (g->direction[i][j] + NB_DIRS - 1) % NB_DIRS;
     }
 }
 
