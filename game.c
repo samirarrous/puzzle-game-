@@ -11,7 +11,7 @@ game game_new_empty(void) {
         return NULL;
     }
     g->shape = malloc(DEFAULT_SIZE * sizeof(shape *));
-    if (g->shape == NULL || g->direction==NULL) {
+    if (g->shape == NULL ) {
         fprintf(stderr, "Memory allocation error\n");
         free(g);
         exit(EXIT_FAILURE);
@@ -26,8 +26,8 @@ game game_new_empty(void) {
 
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
 
-        g->shape[i] = malloc(DEFAULT_SIZE * sizeof(shape));
-        g->direction[i] = malloc(DEFAULT_SIZE * sizeof(direction));
+        g->shape[i] = malloc(DEFAULT_SIZE * sizeof(shape*));
+        g->direction[i] = malloc(DEFAULT_SIZE * sizeof(direction*));
         if (g->shape[i] == NULL || g->direction[i] == NULL) {
             fprintf(stderr, "Memory allocation error\n");
             for (uint k = 0; k < i; k++) {
@@ -210,6 +210,10 @@ void game_reset_orientation(game g) {
 }
 
 void game_shuffle_orientation(game g) {
+    if (g == NULL) {
+        fprintf(stderr, "error, pointer is not valid\n");
+        exit(EXIT_FAILURE);
+    }
     for (int i = 0; i < DEFAULT_SIZE; i++) {
         for (int j = 0; j < DEFAULT_SIZE; j++) {
             g->direction[i][j] = rand() % NB_DIRS;
