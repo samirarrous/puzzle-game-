@@ -55,21 +55,28 @@ game game_new(shape* shapes, direction* orientations) {
         fprintf(stderr, "Error: Null pointer \n");
         exit(EXIT_FAILURE);
     }
-    game g = game_new_empty();
-    if (g == NULL) {
-        fprintf(stderr, "Error: Memory allocation failed\n");
-        exit(EXIT_FAILURE);
-    }
-    for (uint i = 0; i < DEFAULT_SIZE; i++) {
-        for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            int ind = i * DEFAULT_SIZE + j;
-            g->shape[i][j] = shapes[ind];
-            g->direction[i][j] = orientations[ind];
+    game g = game_new_empty();    
+    for (int i = 0; i < DEFAULT_SIZE; i++) {
+        for (int j = 0; j < DEFAULT_SIZE; j++) {
+            int index = i * DEFAULT_SIZE + j;
+
+            if (shapes != NULL) {
+                g->shape[i][j] = shapes[index];
+            } else {
+                g->shape[i][j] = EMPTY; 
+            }
+
+            if (orientations != NULL) {
+                g->direction[i][j] = orientations[index];
+            } else {
+                g->direction[i][j] = NORTH;
+            }
         }
     }
 
     return g;
 }
+
 
 game game_copy(cgame g) {
     if (g == NULL) {
