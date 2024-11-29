@@ -128,10 +128,31 @@ game game_default_solution(void){
 }
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,uint* pi_next, uint* pj_next){
+    if (g==NULL|| g->height<=0|| g->width<=0||i>=g->height || j>=g->width){
+        return false;
+    }
+        if (d == NORTH) {
+        *pi_next = i > 0 ? i - 1 : i;
+        *pj_next = j;
+        } else if (d == SOUTH) {
+        *pi_next = i < g->height - 1 ? i + 1 : i;
+        *pj_next = j;
+        } else if (d == WEST) {
+        *pi_next = i;
+        *pj_next = j > 0 ? j - 1 : j;
+        } else if (d == EAST) {
+        *pi_next = i;
+        *pj_next = j < g->width - 1 ? j + 1 : j;
+        } else {
+        return false;
+        }
+}
+
+bool game_has_half_edge(cgame g, uint i, uint j, direction d){
     return true;
 }
 
-bool game_has_half_edge(cgame g, uint i, uint j, direction d){return true;}
+
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d){return 1;}
 
