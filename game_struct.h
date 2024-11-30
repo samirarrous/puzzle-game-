@@ -1,18 +1,16 @@
 #ifndef GAME_STRUCT_H
 #define GAME_STRUCT_H
-#include <stdbool.h> 
-#include <stdint.h> 
-#include "game_aux.h"
+#include <stdbool.h>
+#include <stdint.h>
+
 #include "game.h"
-#define 	DEFAULT_SIZE   5
+#include "game_aux.h"
+#define DEFAULT_SIZE 5
 
-typedef struct game_s{
-    shape **shape;
-    direction **direction;
-    edge_status **edge;
-}game_s ;
-
+typedef struct game_s {
+  shape **shape;
+  direction **direction;
+  edge_status **edge;
+} game_s;
 
 #endif
-
-
