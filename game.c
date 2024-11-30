@@ -51,50 +51,47 @@ game game_new_empty(void) {
 }
 
 game game_new(shape* shapes, direction* orientations) {
-    if (shapes == NULL || orientations == NULL) {
-        fprintf(stderr, "Error: Null pointer\n");
-        exit(EXIT_FAILURE);
-    }
-
     game g = (game)malloc(sizeof(struct game_s));
+
     if (g == NULL) {
-        fprintf(stderr, "Error: Memory allocation failed\n");
+        fprintf(stderr, "Error: Cannot allocate memory for game structure\n");
         exit(EXIT_FAILURE);
     }
 
-    g->shape = (shape**)malloc(DEFAULT_SIZE * sizeof(shape*));
-    g->direction = (direction**)malloc(DEFAULT_SIZE * sizeof(direction*));
+    g->direction = (direction*)malloc(DEFAULT_SIZE * sizeof(direction*));
+    g->shape = (shape*)malloc(DEFAULT_SIZE * sizeof(shape*));
 
-    if (g->shape == NULL || g->direction == NULL) {
-        fprintf(stderr, "Error: Cannot allocate memory \n");
-        free(g);
+    if (g->direction == NULL || g->shape == NULL) {
+        fprintf(stderr, "Error: Cannot allocate memory for board matrices\n");
         exit(EXIT_FAILURE);
     }
-
     for (int i = 0; i < DEFAULT_SIZE; i++) {
-        g->shape[i] = (shape*)malloc(DEFAULT_SIZE * sizeof(shape));
         g->direction[i] = (direction*)malloc(DEFAULT_SIZE * sizeof(direction));
+        g->shape[i] = (shape*)malloc(DEFAULT_SIZE * sizeof(shape));
 
-        if (g->shape[i] == NULL || g->direction[i] == NULL) {
-            fprintf(stderr, "Error: Cannot allocate");
-            for (int k = 0; k < i; k++) {
-                free(g->shape[k]);
-                free(g->direction[k]);
-            }
-            free(g->shape);
-            free(g->direction);
-            free(g);
+        if (g->direction[i] == NULL || g->shape[i] == NULL) {
+            fprintf(stderr, "Error: Cannot allocate memory \n");
             exit(EXIT_FAILURE);
         }
     }
-
     for (int i = 0; i < DEFAULT_SIZE; i++) {
         for (int j = 0; j < DEFAULT_SIZE; j++) {
-            int ind = i * DEFAULT_SIZE + j;
-            g->shape[i][j] = shapes[ind];
-            g->direction[i][j] = orientations[ind];
+            int index = i * DEFAULT_SIZE + j;
+
+            if (shapes != NULL) {
+                g->shape[i][j] = shapes[index];
+            } else {
+                g->shape[i][j] = EMPTY; 
+            }
+
+            if (orientations != NULL) {
+                g->direction[i][j] = orientations[index];
+            } else {
+                g->direction[i][j] = NORTH;
+            }
         }
     }
+
     return g;
 }
 
