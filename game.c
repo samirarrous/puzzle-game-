@@ -52,17 +52,14 @@ game game_new_empty(void) {
 
 game game_new(shape* shapes, direction* orientations) {
     game g = (game)malloc(sizeof(struct game_s));
-
     if (g == NULL) {
-        fprintf(stderr, "Error: Cannot allocate memory for game structure\n");
+        fprintf(stderr, "Memory allocation error \n");
         exit(EXIT_FAILURE);
     }
-
     g->direction = (direction*)malloc(DEFAULT_SIZE * sizeof(direction*));
     g->shape = (shape*)malloc(DEFAULT_SIZE * sizeof(shape*));
-
     if (g->direction == NULL || g->shape == NULL) {
-        fprintf(stderr, "Error: Cannot allocate memory for board matrices\n");
+        fprintf(stderr, "Memory allocation error\n");
         exit(EXIT_FAILURE);
     }
     for (int i = 0; i < DEFAULT_SIZE; i++) {
@@ -70,28 +67,17 @@ game game_new(shape* shapes, direction* orientations) {
         g->shape[i] = (shape*)malloc(DEFAULT_SIZE * sizeof(shape));
 
         if (g->direction[i] == NULL || g->shape[i] == NULL) {
-            fprintf(stderr, "Error: Cannot allocate memory \n");
+            fprintf(stderr, "Memory allocation error\n");
             exit(EXIT_FAILURE);
         }
     }
     for (int i = 0; i < DEFAULT_SIZE; i++) {
         for (int j = 0; j < DEFAULT_SIZE; j++) {
             int index = i * DEFAULT_SIZE + j;
-
-            if (shapes != NULL) {
                 g->shape[i][j] = shapes[index];
-            } else {
-                g->shape[i][j] = EMPTY; 
-            }
-
-            if (orientations != NULL) {
                 g->direction[i][j] = orientations[index];
-            } else {
-                g->direction[i][j] = NORTH;
-            }
         }
     }
-
     return g;
 }
 
