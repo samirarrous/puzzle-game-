@@ -74,10 +74,15 @@ game game_new(shape* shapes, direction* orientations) {
     for (int i = 0; i < DEFAULT_SIZE; i++) {
         for (int j = 0; j < DEFAULT_SIZE; j++) {
             int index = i * DEFAULT_SIZE + j;
+            if (shapes != NULL){
                 g->shape[i][j] = shapes[index];
+            }
+            if (orientations != NULL) {
                 g->direction[i][j] = orientations[index];
+            }
         }
     }
+
     return g;
 }
 
