@@ -266,4 +266,86 @@ bool game_is_well_paired(cgame g) {
   return true;
 }
 
-bool game_is_connected(cgame g) { return true; }
+static bool is_valid_piece(cgame g, uint row, uint col) {
+    return game_get_piece_shape(g, row, col) != EMPTY;
+}
+
+
+
+bool game_is_connected(cgame g) {
+    if (g == NULL) {
+        return false;
+    }
+
+    uint rows = DEFAULT_SIZE;
+    uint cols = DEFAULT_SIZE;
+
+    bool *visited = calloc(rows * cols, sizeof(bool));
+    if (visited == NULL) {
+        return false;
+    }
+    
+    uint start_row = rows, start_col = cols;
+    for (uint row = 0; row < rows; row++) {
+        for (uint col = 0; col < cols; col++) {
+            if (is_valid_piece(g, row, col)) {
+                start_row = row;
+                start_col = col;
+                break;
+            }
+        }
+        if (start_row != rows) break;
+    }
+
+    if (start_row == rows) {
+        free(visited);
+        return true;
+    }
+
+
+    uint *queue = malloc(rows * cols * 2 * sizeof(uint)); 
+    if (queue == NULL) {
+        free(visited);
+        return false;
+    }
+    uint front = 0, rear = 0;
+
+
+    queue[rear++] = start_row;
+    queue[rear++] = start_col;
+    visited[start_row * cols + start_col] = true;
+
+    while (front < rear) {
+        uint current_row = queue[front++];
+        uint current_col = queue[front++];
+
+        
+        for (direction d = NORTH; d < NB_DIRS; d++) {
+            uint next_row, next_col;
+            if (game_get_ajacent_square(g, current_row, current_col, d, &next_row, &next_col) &&
+                !visited[next_row * cols + next_col] &&
+                is_valid_piece(g, next_row, next_col)) {
+                queue[rear++] = next_row;
+                queue[rear++] = next_col;
+                visited[next_row * cols + next_col] = true;
+            }
+        }
+    }
+
+    free(queue);
+
+    bool connected = true;
+    for (uint row = 0; row < rows; row++) {
+        for (uint col = 0; col < cols; col++) {
+            if (is_valid_piece(g, row, col) && !visited[row * cols + col]) {
+                connected = false;
+                break;
+            }
+        }
+        if (!connected) break;
+    }
+
+    free(visited);
+    return connected;
+}
+
