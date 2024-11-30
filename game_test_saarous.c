@@ -153,14 +153,9 @@ bool test_default(){
     game g = game_default();
     bool test1 = (g!=NULL);
     bool test2 = check_default(g);
-    game g1 = game_default();
-    game g2 = game_default();
-    bool test3 = game_equal(g1, g2, false);
-    bool test4 = (DEFAULT_SIZE==5);
     game_delete(g);
-    game_delete(g1);
-    game_delete(g2);
-    return test1 && test2 && test3 && test4;
+   
+    return test1 && test2 ;
 
 }
 

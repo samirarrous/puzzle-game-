@@ -4,14 +4,59 @@
 #include "game_struct.h"
 #include "game_aux.h"
 
-void game_print(cgame g){
-    for (int i = 0; i < DEFAULT_SIZE; i++){
-        for(int j = 0; j < DEFAULT_SIZE; j++){
-            printf("%d",game_get_piece_shape(g, j, i));
-        }
-        printf("\n");
+char* piece_to_char(shape s, direction d) {
+    if (s == EMPTY) {
+        return " ";
+    } else if (s == ENDPOINT) {
+        if (d == NORTH) return "^";
+        else if (d == EAST) return ">";
+        else if (d == SOUTH) return "v";
+        else if (d == WEST) return "<";
+    } else if (s == SEGMENT) {
+        if (d == NORTH || d == SOUTH) return "|";
+        else if (d == EAST || d == WEST) return "-";
+    } else if (s == CORNER) {
+        if (d == NORTH) return "└";
+        else if (d == EAST) return "┌";
+        else if (d == SOUTH) return "┐";
+        else if (d == WEST) return "┘";
+    } else if (s == TEE) {
+        if (d == NORTH) return "┴";
+        else if (d == EAST) return "├";
+        else if (d == SOUTH) return "┬";
+        else if (d == WEST) return "┤";
     }
+    return "?"; //cas d'erreur 
 }
+
+void game_print(cgame g) {
+    printf("   ");
+    for (int x = 0; x < DEFAULT_SIZE; x++) {
+        printf("%d ", x);
+    }
+    printf("\n   ");
+    for (int x = 0; x < DEFAULT_SIZE; x++) {
+        printf("--");
+    }
+    printf("-\n");
+    for (int y = 0; y < DEFAULT_SIZE; y++) {
+
+        printf("%d |", y);
+        for (int x = 0; x < DEFAULT_SIZE; x++) {
+            shape s = game_get_piece_shape(g, x, y); 
+            direction d = game_get_piece_orientation(g, x, y); 
+            printf("%s ", piece_to_char(s, d));
+        }
+        printf("|\n");
+    }
+    printf("   ");
+    for (int x = 0; x < DEFAULT_SIZE; x++) {
+        printf("--");
+    }
+    printf("-\n");
+}
+
+
 game game_default(void) {
     game g = game_new_empty();
     if (g==NULL){
@@ -127,25 +172,35 @@ game game_default_solution(void){
     return g;
 }
 
-bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,uint* pi_next, uint* pj_next){
-    if (g==NULL|| g->height<=0|| g->width<=0||i>=g->height || j>=g->width){
+bool game_get_ajacent_square(cgame g, uint i, uint j, direction d, uint* pi_next, uint* pj_next) {
+    if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE || pi_next == NULL || pj_next == NULL) {
         return false;
     }
-        if (d == NORTH) {
-        *pi_next = i > 0 ? i - 1 : i;
-        *pj_next = j;
-        } else if (d == SOUTH) {
-        *pi_next = i < g->height - 1 ? i + 1 : i;
-        *pj_next = j;
-        } else if (d == WEST) {
-        *pi_next = i;
-        *pj_next = j > 0 ? j - 1 : j;
-        } else if (d == EAST) {
-        *pi_next = i;
-        *pj_next = j < g->width - 1 ? j + 1 : j;
-        } else {
+
+    if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
         return false;
-        }
+    }
+
+    uint next_i = i, next_j = j;
+
+    if (d == NORTH) {
+        if (i > 0) next_i = i - 1;
+    } else if (d == SOUTH) {
+        if (i < DEFAULT_SIZE - 1) next_i = i + 1;
+    } else if (d == WEST) {
+        if (j > 0) next_j = j - 1;
+    } else if (d == EAST) {
+        if (j < DEFAULT_SIZE - 1) next_j = j + 1;
+    } else {
+        return false;
+    }
+    if (next_i < DEFAULT_SIZE && next_j < DEFAULT_SIZE) {
+        *pi_next = next_i;
+        *pj_next = next_j;
+        return true;
+    }
+
+    return false;
 }
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d){

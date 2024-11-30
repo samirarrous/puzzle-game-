@@ -7,8 +7,6 @@
 #define 	DEFAULT_SIZE   5
 
 typedef struct game_s{
-    uint width;
-    uint height;
     shape **shape;
     direction **direction;
     edge_status **edge;
