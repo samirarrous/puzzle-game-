@@ -186,41 +186,84 @@ game game_default_solution(void) {
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint* pi_next, uint* pj_next) {
-  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE || pi_next == NULL ||
-      pj_next == NULL) {
+  if (g == NULL || pi_next == NULL || pj_next == NULL) {
     return false;
   }
-
-  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
-    return false;
-  }
-
-  uint next_i = i, next_j = j;
+  *pi_next = i;
+  *pj_next = j;
 
   if (d == NORTH) {
-    if (i > 0) next_i = i - 1;
+    if (i == 0) return false;
+    (*pi_next)--;
   } else if (d == SOUTH) {
-    if (i < DEFAULT_SIZE - 1) next_i = i + 1;
+    if (i >= DEFAULT_SIZE - 1) return false;
+    (*pi_next)++;
   } else if (d == WEST) {
-    if (j > 0) next_j = j - 1;
+    if (j == 0) return false;
+    (*pj_next)--;
   } else if (d == EAST) {
-    if (j < DEFAULT_SIZE - 1) next_j = j + 1;
+    if (j >= DEFAULT_SIZE - 1) return false;
+    (*pj_next)++;
   } else {
     return false;
   }
-  if (next_i < DEFAULT_SIZE && next_j < DEFAULT_SIZE) {
-    *pi_next = next_i;
-    *pj_next = next_j;
-    return true;
+
+  return true;
+}
+bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
+  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+    return false;
+  }
+
+  if (g->shape[i][j] == EMPTY) {
+    return false;
+  } else if (g->shape[i][j] == SEGMENT) {
+    return (d == g->direction[i][j] || (d == (g->direction[i][j] + 2) % 4));
+  } else if (g->shape[i][j] == ENDPOINT) {
+    return (d == g->direction[i][j]);
+  } else if (g->shape[i][j] == CORNER) {
+    return (d == g->direction[i][j] || d == (g->direction[i][j] + 1) % 4);
+  } else if (g->shape[i][j] == TEE) {
+    return (d != (g->direction[i][j] + 2) % 4);
   }
 
   return false;
 }
 
-bool game_has_half_edge(cgame g, uint i, uint j, direction d) { return true; }
 
-edge_status game_check_edge(cgame g, uint i, uint j, direction d) { return 1; }
+edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
+  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+    return NOEDGE;
+  }
+  uint i_next, j_next;
+  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next) ||
+      g->shape[i][j] == EMPTY || g->shape[i_next][j_next] == EMPTY) {
+    return NOEDGE;
+  }
 
-bool game_is_well_paired(cgame g) { return true; }
+  bool halfedge = game_has_half_edge(g, i, j, d);
+  bool halfedge1 = game_has_half_edge(g, i_next, j_next, (d + 2) % 4);
+
+  if (halfedge && halfedge1) {
+    return MATCH;
+  } else if (halfedge || halfedge1) {
+    return MISMATCH;
+  } else {
+    return NOEDGE;
+  }
+}
+
+bool game_is_well_paired(cgame g) {
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      for (direction d = 0; d < 4; d++) {
+        if (game_check_edge(g, i, j, d) == MISMATCH ) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
 
 bool game_is_connected(cgame g) { return true; }

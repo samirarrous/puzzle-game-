@@ -130,9 +130,9 @@ bool test_is_well_paired() {
   g = game_default();
   bool test2 = !game_is_well_paired(g);
   g = game_default_solution();
-  game_set_piece_shape(g, 3, 3, 1);
+  game_set_piece_shape(g, 3, 3, SEGMENT);
   game_set_piece_orientation(g, 3, 3, WEST);
-  game_set_piece_shape(g, 3, 4, 1);
+  game_set_piece_shape(g, 3, 4, SEGMENT);
   game_set_piece_orientation(g, 3, 4, NORTH);
   game_set_piece_orientation(g, 4, 3, EAST);
   game_set_piece_orientation(g, 4, 4, WEST);
@@ -140,6 +140,7 @@ bool test_is_well_paired() {
   game_delete(g);
   return test1 && test2 && test3 && test4;
 }
+
 
 bool test_default_solution() {
   game g = game_default_solution();
