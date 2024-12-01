@@ -107,7 +107,7 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
     fprintf(stderr, "error, pointer is not valid\n");
     exit(EXIT_FAILURE);
   }
-  if (ignore_orientation) {
+   if (ignore_orientation) {
     for (int i = 0; i < DEFAULT_SIZE; i++) {
       if (g1->shape[i] != g2->shape[i]) {
         return false;
