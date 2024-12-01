@@ -61,6 +61,7 @@ game game_new(shape* shapes, direction* orientations) {
   g->shape = malloc(DEFAULT_SIZE * sizeof(shape*));
   if (g->direction == NULL || g->shape == NULL) {
     fprintf(stderr, "Memory allocation error\n");
+    free(g);
     exit(EXIT_FAILURE);
   }
   for (int i = 0; i < DEFAULT_SIZE; i++) {
