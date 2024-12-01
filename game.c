@@ -83,7 +83,8 @@ game game_new(shape* shapes, direction* orientations) {
       }
     }
   }
-
+  free(shapes);
+  free(orientations);
   return g;
 }
 
