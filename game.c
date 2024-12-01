@@ -61,6 +61,7 @@ game game_new(shape* shapes, direction* orientations) {
   g->shape = malloc(DEFAULT_SIZE * sizeof(shape*));
   if (g->direction == NULL || g->shape == NULL) {
     fprintf(stderr, "Memory allocation error\n");
+    free(g);
     exit(EXIT_FAILURE);
   }
   for (int i = 0; i < DEFAULT_SIZE; i++) {
@@ -75,12 +76,8 @@ game game_new(shape* shapes, direction* orientations) {
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       int index = i * DEFAULT_SIZE + j;
-      if (shapes != NULL) {
-        g->shape[i][j] = shapes[index];
-      }
-      if (orientations != NULL) {
-        g->direction[i][j] = orientations[index];
-      }
+      g->shape[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
+      g->direction[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
     }
   }
 

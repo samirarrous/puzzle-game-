@@ -10,7 +10,6 @@
 typedef struct game_s {
   shape **shape;
   direction **direction;
-  edge_status **edge;
 } game_s;
 
 #endif
