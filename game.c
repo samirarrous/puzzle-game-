@@ -52,24 +52,42 @@ game game_new_empty(void) {
 }
 
 game game_new(shape* shapes, direction* orientations) {
+  if (shapes == NULL|| orientations==NULL ){
+    fprintf(stderr, "Memory allocation error \n");
+    exit(EXIT_FAILURE);
+  }
+  
   game g = (game)malloc(sizeof(struct game_s));
   if (g == NULL) {
     fprintf(stderr, "Memory allocation error \n");
     exit(EXIT_FAILURE);
   }
-  g->direction = malloc(DEFAULT_SIZE * sizeof(direction*));
   g->shape = malloc(DEFAULT_SIZE * sizeof(shape*));
-  if (g->direction == NULL || g->shape == NULL) {
+  if (g->shape == NULL) {
     fprintf(stderr, "Memory allocation error\n");
+    free(g);
     exit(EXIT_FAILURE);
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    g->direction[i] = malloc(DEFAULT_SIZE * sizeof(direction));
+  g->direction = malloc(DEFAULT_SIZE * sizeof(direction*));
+  if (g->direction == NULL) {
+    fprintf(stderr, "Memory allocation error\n");
+    free(g->shape);
+    free(g);
+    exit(EXIT_FAILURE);
+  }
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
     g->shape[i] = malloc(DEFAULT_SIZE * sizeof(shape));
-
-    if (g->direction[i] == NULL || g->shape[i] == NULL) {
+    g->direction[i] = malloc(DEFAULT_SIZE * sizeof(direction));
+    if (g->shape[i] == NULL || g->direction[i] == NULL) {
       fprintf(stderr, "Memory allocation error\n");
-      exit(EXIT_FAILURE);
+      for (uint k = 0; k < i; k++) {
+        free(g->shape[k]);
+        free(g->direction[k]);
+      }
+      free(g->shape);
+      free(g->direction);
+      free(g);
+      return NULL;
     }
   }
   for (int i = 0; i < DEFAULT_SIZE; i++) {
