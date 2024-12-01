@@ -52,11 +52,11 @@ game game_new_empty(void) {
 }
 
 game game_new(shape* shapes, direction* orientations) {
-  if (shapes == NULL || orientations == NULL) {
+  if (shapes == NULL|| orientations==NULL ){
     fprintf(stderr, "Memory allocation error \n");
     exit(EXIT_FAILURE);
   }
-
+  
   game g = (game)malloc(sizeof(struct game_s));
   if (g == NULL) {
     fprintf(stderr, "Memory allocation error \n");
@@ -81,9 +81,6 @@ game game_new(shape* shapes, direction* orientations) {
 
     if (g->direction[i] == NULL || g->shape[i] == NULL) {
       fprintf(stderr, "Memory allocation error\n");
-      free(g->shape);
-      free(g->direction);
-      free(g);
       exit(EXIT_FAILURE);
     }
   }
