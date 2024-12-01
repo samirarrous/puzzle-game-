@@ -230,7 +230,6 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   return false;
 }
 
-
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     return NOEDGE;
@@ -257,7 +256,7 @@ bool game_is_well_paired(cgame g) {
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
       for (direction d = 0; d < 4; d++) {
-        if (game_check_edge(g, i, j, d) == MISMATCH ) {
+        if (game_check_edge(g, i, j, d) == MISMATCH) {
           return false;
         }
       }
@@ -267,85 +266,80 @@ bool game_is_well_paired(cgame g) {
 }
 
 static bool is_valid_piece(cgame g, uint row, uint col) {
-    return game_get_piece_shape(g, row, col) != EMPTY;
+  return game_get_piece_shape(g, row, col) != EMPTY;
 }
-
-
 
 bool game_is_connected(cgame g) {
-    if (g == NULL) {
-        return false;
+  if (g == NULL) {
+    return false;
+  }
+
+  uint rows = DEFAULT_SIZE;
+  uint cols = DEFAULT_SIZE;
+
+  bool* visited = calloc(rows * cols, sizeof(bool));
+  if (visited == NULL) {
+    return false;
+  }
+
+  uint start_row = rows, start_col = cols;
+  for (uint row = 0; row < rows; row++) {
+    for (uint col = 0; col < cols; col++) {
+      if (is_valid_piece(g, row, col)) {
+        start_row = row;
+        start_col = col;
+        break;
+      }
     }
+    if (start_row != rows) break;
+  }
 
-    uint rows = DEFAULT_SIZE;
-    uint cols = DEFAULT_SIZE;
-
-    bool *visited = calloc(rows * cols, sizeof(bool));
-    if (visited == NULL) {
-        return false;
-    }
-    
-    uint start_row = rows, start_col = cols;
-    for (uint row = 0; row < rows; row++) {
-        for (uint col = 0; col < cols; col++) {
-            if (is_valid_piece(g, row, col)) {
-                start_row = row;
-                start_col = col;
-                break;
-            }
-        }
-        if (start_row != rows) break;
-    }
-
-    if (start_row == rows) {
-        free(visited);
-        return true;
-    }
-
-
-    uint *queue = malloc(rows * cols * 2 * sizeof(uint)); 
-    if (queue == NULL) {
-        free(visited);
-        return false;
-    }
-    uint front = 0, rear = 0;
-
-
-    queue[rear++] = start_row;
-    queue[rear++] = start_col;
-    visited[start_row * cols + start_col] = true;
-
-    while (front < rear) {
-        uint current_row = queue[front++];
-        uint current_col = queue[front++];
-
-        
-        for (direction d = NORTH; d < NB_DIRS; d++) {
-            uint next_row, next_col;
-            if (game_get_ajacent_square(g, current_row, current_col, d, &next_row, &next_col) &&
-                !visited[next_row * cols + next_col] &&
-                is_valid_piece(g, next_row, next_col)) {
-                queue[rear++] = next_row;
-                queue[rear++] = next_col;
-                visited[next_row * cols + next_col] = true;
-            }
-        }
-    }
-
-    free(queue);
-
-    bool connected = true;
-    for (uint row = 0; row < rows; row++) {
-        for (uint col = 0; col < cols; col++) {
-            if (is_valid_piece(g, row, col) && !visited[row * cols + col]) {
-                connected = false;
-                break;
-            }
-        }
-        if (!connected) break;
-    }
-
+  if (start_row == rows) {
     free(visited);
-    return connected;
-}
+    return true;
+  }
 
+  uint* queue = malloc(rows * cols * 2 * sizeof(uint));
+  if (queue == NULL) {
+    free(visited);
+    return false;
+  }
+  uint front = 0, rear = 0;
+
+  queue[rear++] = start_row;
+  queue[rear++] = start_col;
+  visited[start_row * cols + start_col] = true;
+
+  while (front < rear) {
+    uint current_row = queue[front++];
+    uint current_col = queue[front++];
+
+    for (direction d = NORTH; d < NB_DIRS; d++) {
+      uint next_row, next_col;
+      if (game_get_ajacent_square(g, current_row, current_col, d, &next_row,
+                                  &next_col) &&
+          !visited[next_row * cols + next_col] &&
+          is_valid_piece(g, next_row, next_col)) {
+        queue[rear++] = next_row;
+        queue[rear++] = next_col;
+        visited[next_row * cols + next_col] = true;
+      }
+    }
+  }
+
+  free(queue);
+
+  bool connected = true;
+  for (uint row = 0; row < rows; row++) {
+    for (uint col = 0; col < cols; col++) {
+      if (is_valid_piece(g, row, col) && !visited[row * cols + col]) {
+        connected = false;
+        break;
+      }
+    }
+    if (!connected) break;
+  }
+
+  free(visited);
+  return connected;
+}

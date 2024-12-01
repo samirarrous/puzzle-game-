@@ -141,7 +141,6 @@ bool test_is_well_paired() {
   return test1 && test2 && test3 && test4;
 }
 
-
 bool test_default_solution() {
   game g = game_default_solution();
   bool test1 = game_is_well_paired(g);
