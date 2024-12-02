@@ -174,7 +174,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     fprintf(stderr, "error, pointer is not valid\n");
     exit(EXIT_FAILURE);
   }
-  if (i >= game_default || j >= DEFAULT_SIZE) {
+  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     fprintf(stderr, "error, wrong inputs\n");
     exit(EXIT_FAILURE);
   }
