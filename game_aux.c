@@ -235,7 +235,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   }
 
   uint i_next, j_next;
-  if (!game_get_adjacent_square(g, i, j, d, &i_next, &j_next)) {
+  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
     return NOEDGE;
   }
 
