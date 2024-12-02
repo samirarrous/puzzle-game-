@@ -235,18 +235,24 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     return NOEDGE;
   }
+
   uint i_next, j_next;
-  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next) ||
-      g->shape[i][j] == EMPTY || g->shape[i_next][j_next] == EMPTY) {
+  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
     return NOEDGE;
   }
 
-  bool halfedge = game_has_half_edge(g, i, j, d);
-  bool halfedge1 = game_has_half_edge(g, i_next, j_next, (d + 2) % 4);
+  if (game_get_piece_shape(g, i, j) == EMPTY ||
+      game_get_piece_shape(g, i_next, j_next) == EMPTY) {
+    return NOEDGE;
+  }
 
-  if (halfedge && halfedge1) {
+  bool has_half_edge = game_has_half_edge(g, i, j, d);
+  bool has_opposite_half_edge =
+      game_has_half_edge(g, i_next, j_next, (d + 2) % 4);
+
+  if (has_half_edge && has_opposite_half_edge) {
     return MATCH;
-  } else if (halfedge || halfedge1) {
+  } else if (has_half_edge || has_opposite_half_edge) {
     return MISMATCH;
   } else {
     return NOEDGE;
