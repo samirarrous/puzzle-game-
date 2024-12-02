@@ -233,13 +233,17 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     return NOEDGE;
   }
-
-  uint i_next, j_next;
-  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
-    return NOEDGE;
+  uint i_next = i, j_next = j;
+  if (d == NORTH) {
+    i_next = i - 1;
+  } else if (d == SOUTH) {
+    i_next = i + 1;
+  } else if (d == EAST) {
+    j_next = j + 1;
+  } else if (d == WEST) {
+    j_next = j - 1;
   }
-
-  if (g->shape[i][j] == EMPTY || g->shape[i_next][j_next] == EMPTY) {
+  if (i_next >= DEFAULT_SIZE || j_next >= DEFAULT_SIZE || g->shape[i][j] == EMPTY || g->shape[i_next][j_next] == EMPTY) {
     return NOEDGE;
   }
 
