@@ -282,41 +282,38 @@ bool game_is_connected(cgame g) {
     return false;
   }
 
-  uint rows = DEFAULT_SIZE;
-  uint cols = DEFAULT_SIZE;
-
-  bool* visited = calloc(rows * cols, sizeof(bool));
+  bool* visited = calloc(DEFAULT_SIZE * DEFAULT_SIZE, sizeof(bool));
   if (visited == NULL) {
     return false;
   }
 
-  uint start_row = rows, start_col = cols;
-  for (uint row = 0; row < rows; row++) {
-    for (uint col = 0; col < cols; col++) {
+  uint start_row = DEFAULT_SIZE, start_col = DEFAULT_SIZE;
+  for (uint row = 0; row < DEFAULT_SIZE; row++) {
+    for (uint col = 0; col < DEFAULT_SIZE; col++) {
       if (is_valid_piece(g, row, col)) {
         start_row = row;
         start_col = col;
         break;
       }
     }
-    if (start_row != rows) break;
+    if (start_row != DEFAULT_SIZE) break;
   }
 
-  if (start_row == rows) {
+  if (start_row == DEFAULT_SIZE) {
     free(visited);
     return true;
   }
 
-  uint* queue = malloc(rows * cols * 2 * sizeof(uint));
+  uint* queue = malloc(DEFAULT_SIZE * DEFAULT_SIZE * 2 * sizeof(uint));
   if (queue == NULL) {
     free(visited);
     return false;
   }
-  uint front = 0, rear = 0;
 
+  uint front = 0, rear = 0;
   queue[rear++] = start_row;
   queue[rear++] = start_col;
-  visited[start_row * cols + start_col] = true;
+  visited[start_row * DEFAULT_SIZE + start_col] = true;
 
   while (front < rear) {
     uint current_row = queue[front++];
@@ -326,28 +323,26 @@ bool game_is_connected(cgame g) {
       uint next_row, next_col;
       if (game_get_ajacent_square(g, current_row, current_col, d, &next_row,
                                   &next_col) &&
-          !visited[next_row * cols + next_col] &&
+          !visited[next_row * DEFAULT_SIZE + next_col] &&
           is_valid_piece(g, next_row, next_col)) {
         queue[rear++] = next_row;
         queue[rear++] = next_col;
-        visited[next_row * cols + next_col] = true;
+        visited[next_row * DEFAULT_SIZE + next_col] = true;
       }
     }
   }
 
   free(queue);
 
-  bool connected = true;
-  for (uint row = 0; row < rows; row++) {
-    for (uint col = 0; col < cols; col++) {
-      if (is_valid_piece(g, row, col) && !visited[row * cols + col]) {
-        connected = false;
-        break;
+  for (uint row = 0; row < DEFAULT_SIZE; row++) {
+    for (uint col = 0; col < DEFAULT_SIZE; col++) {
+      if (is_valid_piece(g, row, col) && !visited[row * DEFAULT_SIZE + col]) {
+        free(visited);
+        return false;
       }
     }
-    if (!connected) break;
   }
 
   free(visited);
-  return connected;
+  return true;
 }
