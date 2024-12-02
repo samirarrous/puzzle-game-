@@ -229,21 +229,13 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 
   return false;
 }
+
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     return NOEDGE;
   }
-  uint i_next = i, j_next = j;
-  if (d == NORTH) {
-    i_next = i - 1;
-  } else if (d == SOUTH) {
-    i_next = i + 1;
-  } else if (d == EAST) {
-    j_next = j + 1;
-  } else if (d == WEST) {
-    j_next = j - 1;
-  }
-  if (i_next >= DEFAULT_SIZE || j_next >= DEFAULT_SIZE ||
+  uint i_next, j_next;
+  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next) ||
       g->shape[i][j] == EMPTY || g->shape[i_next][j_next] == EMPTY) {
     return NOEDGE;
   }
@@ -283,8 +275,10 @@ bool game_is_connected(cgame g) {
     exit(EXIT_FAILURE);
   }
 
-  bool visited[DEFAULT_SIZE][DEFAULT_SIZE] = {false};
+  bool visited[DEFAULT_SIZE][DEFAULT_SIZE];
+  memset(visited, false, sizeof(visited));  // Initialise tout à false
 
+  // Trouve une première pièce non vide pour commencer la recherche
   uint start_i = 0, start_j = 0;
   bool found_start = false;
   for (uint i = 0; i < DEFAULT_SIZE && !found_start; i++) {
@@ -297,34 +291,46 @@ bool game_is_connected(cgame g) {
     }
   }
 
+  // Si aucune pièce non vide n'est trouvée, le jeu est connecté (vide)
   if (!found_start) {
     return true;
   }
 
+  // Lance la recherche en profondeur depuis la pièce de départ
   dfs(g, visited, start_i, start_j);
 
+  // Vérifie que toutes les pièces non vides ont été visitées
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {
-        return false;
+        return false;  // Une pièce non vide n'est pas connectée
       }
     }
   }
-
-  return true;
+  return true;  // Toutes les pièces sont connectées
 }
 
-void dfs(cgame g, bool visited[DEFAULT_SIZE][DEFAULT_SIZE], uint i, uint j) {
-  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE || visited[i][j] || game_get_piece_shape(g, i, j) == EMPTY) {
-    return;
+bool game_is_well_paired(cgame g) {
+  if (g == NULL) {
+    fprintf(stderr, "ERROR: INVALID POINTER\n");
+    return false;
   }
-
-  visited[i][j] = true;
-
-  for (direction d = NORTH; d < NB_DIRS; d++) {
-    uint next_i, next_j;
-    if (game_get_ajacent_square(g, i, j, d, &next_i, &next_j)) {
-      dfs(g, visited, next_i, next_j);
+  if (!game_is_connected(g)) {
+    fprintf(stderr, "ERROR: INVALID POINTER\n");
+    return false;
+  }
+  uint pi_next;
+  uint pj_next;
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      for (int d = 0; d < NB_DIRS; d++) {
+        if (game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next)) {
+          if (game_check_edge(g, i, j, d) == MISMATCH) {
+            return false;
+          }
+        }
+      }
     }
   }
+  return true;
 }
