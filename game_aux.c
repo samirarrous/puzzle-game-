@@ -243,10 +243,10 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   } else if (d == WEST) {
     j_next = j - 1;
   }
-  if (i_next >= DEFAULT_SIZE || j_next >= DEFAULT_SIZE || g->shape[i][j] == EMPTY || g->shape[i_next][j_next] == EMPTY) {
+  if (i_next >= DEFAULT_SIZE || j_next >= DEFAULT_SIZE ||
+      g->shape[i][j] == EMPTY || g->shape[i_next][j_next] == EMPTY) {
     return NOEDGE;
   }
-
   bool halfedge = game_has_half_edge(g, i, j, d);
   bool halfedge1 = game_has_half_edge(g, i_next, j_next, (d + 2) % 4);
 
