@@ -265,82 +265,47 @@ bool game_is_well_paired(cgame g) {
   }
   return true;
 }
-static void dfs(cgame g, bool visited[DEFAULT_SIZE][DEFAULT_SIZE], uint i,
-                uint j) {
-  // Marque la case actuelle comme visitée
-  visited[i][j] = true;
-
-  // Parcourt toutes les directions
-  for (direction d = 0; d < NB_DIRS; d++) {
-    // Vérifie si une demi-arête existe dans cette direction
-    if (game_has_half_edge(g, i, j, d)) {
-      // Calcul des coordonnées de la case adjacente
-      uint i_next = i, j_next = j;
-      switch (d) {
-        case NORTH:
-          i_next = i - 1;
-          break;
-        case EAST:
-          j_next = j + 1;
-          break;
-        case SOUTH:
-          i_next = i + 1;
-          break;
-        case WEST:
-          j_next = j - 1;
-          break;
-        default:
-          fprintf(stderr, "ERROR: INVALID DIRECTION\n");
-          exit(EXIT_FAILURE);
-      }
-
-      // Vérifie si la case adjacente est valide et non encore visitée
-      if (i_next < DEFAULT_SIZE && j_next < DEFAULT_SIZE &&
-          !visited[i_next][j_next] &&
-          game_has_half_edge(g, i_next, j_next, (d + 2) % NB_DIRS)) {
-        dfs(g, visited, i_next, j_next);
-      }
-    }
-  }
-}
 
 bool game_is_connected(cgame g) {
-  if (g == NULL) {
-    fprintf(stderr, "ERROR: INVALID POINTER\n");
-    exit(EXIT_FAILURE);
-  }
-
-  bool visited[DEFAULT_SIZE][DEFAULT_SIZE];
-  memset(visited, false, sizeof(visited));  // Initialise tout à false
-
-  // Trouve une première pièce non vide pour commencer la recherche
+  if (g == NULL) exit(EXIT_FAILURE);
+  bool visited[DEFAULT_SIZE][DEFAULT_SIZE] = {false};
   uint start_i = 0, start_j = 0;
-  bool found_start = false;
-  for (uint i = 0; i < DEFAULT_SIZE && !found_start; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE && !found_start; j++) {
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         start_i = i;
         start_j = j;
-        found_start = true;
+        i = DEFAULT_SIZE;  // Sortir des deux boucles
+        break;
       }
     }
   }
 
-  // Si aucune pièce non vide n'est trouvée, le jeu est connecté (vide)
-  if (!found_start) {
-    return true;
-  }
+  if (game_get_piece_shape(g, start_i, start_j) == EMPTY) return true;
 
-  // Lance la recherche en profondeur depuis la pièce de départ
-  dfs(g, visited, start_i, start_j);
+  uint stack[DEFAULT_SIZE * DEFAULT_SIZE][2], top = 0;
+  stack[top][0] = start_i, stack[top][1] = start_j, top++;
+  visited[start_i][start_j] = true;
 
-  // Vérifie que toutes les pièces non vides ont été visitées
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {
-        return false;  // Une pièce non vide n'est pas connectée
+  while (top > 0) {
+    uint i = stack[--top][0], j = stack[top][1];
+    for (direction d = 0; d < NB_DIRS; d++) {
+      uint ni = i + (d == SOUTH ? 1 : d == NORTH ? -1 : 0);
+      uint nj = j + (d == EAST ? 1 : d == WEST ? -1 : 0);
+      if (ni < DEFAULT_SIZE && nj < DEFAULT_SIZE &&
+          game_get_piece_shape(g, ni, nj) != EMPTY && !visited[ni][nj] &&
+          game_has_half_edge(g, i, j, d) &&
+          game_has_half_edge(g, ni, nj, (d + 2) % NB_DIRS)) {
+        stack[top][0] = ni, stack[top][1] = nj, top++;
+        visited[ni][nj] = true;
       }
     }
   }
-  return true;  // Toutes les pièces sont connectées
+
+  for (uint i = 0; i < DEFAULT_SIZE; i++)
+    for (uint j = 0; j < DEFAULT_SIZE; j++)
+      if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j])
+        return false;
+
+  return true;
 }
