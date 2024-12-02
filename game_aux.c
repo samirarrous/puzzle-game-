@@ -229,14 +229,17 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 
   return false;
 }
-
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     return NOEDGE;
   }
+
   uint i_next, j_next;
-  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next) ||
-      g->shape[i][j] == EMPTY || g->shape[i_next][j_next] == EMPTY) {
+  if (!game_get_adjacent_square(g, i, j, d, &i_next, &j_next)) {
+    return NOEDGE;
+  }
+
+  if (g->shape[i][j] == EMPTY || g->shape[i_next][j_next] == EMPTY) {
     return NOEDGE;
   }
 
