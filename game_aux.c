@@ -233,7 +233,7 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
-    exit(EXIT_FAILURE);
+    return NOEDGE;
   }
 
   int i_next = i, j_next = j;
