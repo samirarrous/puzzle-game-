@@ -252,10 +252,8 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 
   if (halfedge && halfedge1) {
     return MATCH;
-  } else if (halfedge || halfedge1) {
-    return MISMATCH;
   } else {
-    return NOEDGE;
+    return MISMATCH;
   }
 }
 
