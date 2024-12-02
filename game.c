@@ -101,21 +101,16 @@ game game_copy(cgame g) {
 }
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
   if (g1 == NULL || g2 == NULL) {
-    fprintf(stderr, "error, pointer is not valid\n");
+    fprintf(stderr, "Error: one or both game pointers are NULL.\n");
     exit(EXIT_FAILURE);
   }
-  if (ignore_orientation) {
-    for (int i = 0; i < DEFAULT_SIZE; i++) {
-      if (g1->shape[i] != g2->shape[i]) {
-        return false;
-      }
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    if (g1->shape[i] != g2->shape[i]) {
+      return false;
     }
-  } else {
-    for (int i = 0; i < DEFAULT_SIZE; i++) {
-      if (g1->shape[i] != g2->shape[i] ||
-          g1->direction[i] != g2->direction[i]) {
-        return false;
-      }
+
+    if (!ignore_orientation && g1->direction[i] != g2->direction[i]) {
+      return false;
     }
   }
   return true;
