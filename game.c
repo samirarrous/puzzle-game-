@@ -105,12 +105,14 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
     exit(EXIT_FAILURE);
   }
   for (int i = 0; i < DEFAULT_SIZE; i++) {
-    if (g1->shape[i] != g2->shape[i]) {
-      return false;
-    }
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
+      if (g1->shape[i][j] != g2->shape[i][j]) {
+        return false;
+      }
 
-    if (!ignore_orientation && g1->direction[i] != g2->direction[i]) {
-      return false;
+      if (!ignore_orientation && g1->direction[i][j] != g2->direction[i][j]) {
+        return false;
+      }
     }
   }
   return true;
