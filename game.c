@@ -187,12 +187,8 @@ bool game_won(cgame g) {
     fprintf(stderr, "error, pointer is not valid\n");
     exit(EXIT_FAILURE);
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
-      if (g->direction[i][j] != 0) {
-        return false;
-      }
-    }
+  if (!game_is_connected(g) || !game_is_well_paired(g)) {
+    return false;
   }
   return true;
 }
