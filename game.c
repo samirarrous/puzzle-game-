@@ -174,14 +174,14 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     fprintf(stderr, "error, pointer is not valid\n");
     exit(EXIT_FAILURE);
   }
-  if (nb_quarter_turns == 1) {
-    g->direction[i][j] = (g->direction[i][j] + 1) % NB_DIRS;
-
-  } else if (nb_quarter_turns == -1) {
-    g->direction[i][j] = (g->direction[i][j] + NB_DIRS - 1) % NB_DIRS;
+  if (i >= game_default || j >= DEFAULT_SIZE) {
+    fprintf(stderr, "error, wrong inputs\n");
+    exit(EXIT_FAILURE);
   }
+  int new_orientation = g->direction[i][j] + nb_quarter_turns;
+  new_orientation = (new_orientation % NB_DIRS + NB_DIRS) % NB_DIRS;
+  g->direction[i][j] = new_orientation;
 }
-
 bool game_won(cgame g) {
   if (g == NULL) {
     fprintf(stderr, "error, pointer is not valid\n");
