@@ -267,18 +267,39 @@ bool game_is_well_paired(cgame g) {
 }
 static void dfs(cgame g, bool visited[DEFAULT_SIZE][DEFAULT_SIZE], uint i,
                 uint j) {
-  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE || visited[i][j] ||
-      game_get_piece_shape(g, i, j) == EMPTY) {
-    return;  // Arrête si la case est hors limites, déjà visitée ou vide
-  }
-
+  // Marque la case actuelle comme visitée
   visited[i][j] = true;
 
-  // Explore les cases adjacentes
-  for (direction d = 0; d < 4; d++) {
-    uint next_i, next_j;
-    if (game_get_ajacent_square(g, i, j, d, &next_i, &next_j)) {
-      dfs(g, visited, next_i, next_j);
+  // Parcourt toutes les directions
+  for (direction d = 0; d < NB_DIRS; d++) {
+    // Vérifie si une demi-arête existe dans cette direction
+    if (game_has_half_edge(g, i, j, d)) {
+      // Calcul des coordonnées de la case adjacente
+      uint i_next = i, j_next = j;
+      switch (d) {
+        case NORTH:
+          i_next = i - 1;
+          break;
+        case EAST:
+          j_next = j + 1;
+          break;
+        case SOUTH:
+          i_next = i + 1;
+          break;
+        case WEST:
+          j_next = j - 1;
+          break;
+        default:
+          fprintf(stderr, "ERROR: INVALID DIRECTION\n");
+          exit(EXIT_FAILURE);
+      }
+
+      // Vérifie si la case adjacente est valide et non encore visitée
+      if (i_next < DEFAULT_SIZE && j_next < DEFAULT_SIZE &&
+          !visited[i_next][j_next] &&
+          game_has_half_edge(g, i_next, j_next, (d + 2) % NB_DIRS)) {
+        dfs(g, visited, i_next, j_next);
+      }
     }
   }
 }
