@@ -279,70 +279,52 @@ static bool is_valid_piece(cgame g, uint row, uint col) {
 
 bool game_is_connected(cgame g) {
   if (g == NULL) {
-    return false;
+    fprintf(stderr, "ERROR: INVALID POINTER\n");
+    exit(EXIT_FAILURE);
   }
 
-  bool* visited = calloc(DEFAULT_SIZE * DEFAULT_SIZE, sizeof(bool));
-  if (visited == NULL) {
-    return false;
-  }
+  bool visited[DEFAULT_SIZE][DEFAULT_SIZE] = {false};
 
-  uint start_row = DEFAULT_SIZE, start_col = DEFAULT_SIZE;
-  for (uint row = 0; row < DEFAULT_SIZE; row++) {
-    for (uint col = 0; col < DEFAULT_SIZE; col++) {
-      if (is_valid_piece(g, row, col)) {
-        start_row = row;
-        start_col = col;
-        break;
+  uint start_i = 0, start_j = 0;
+  bool found_start = false;
+  for (uint i = 0; i < DEFAULT_SIZE && !found_start; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE && !found_start; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY) {
+        start_i = i;
+        start_j = j;
+        found_start = true;
       }
     }
-    if (start_row != DEFAULT_SIZE) break;
   }
 
-  if (start_row == DEFAULT_SIZE) {
-    free(visited);
+  if (!found_start) {
     return true;
   }
 
-  uint* queue = malloc(DEFAULT_SIZE * DEFAULT_SIZE * 2 * sizeof(uint));
-  if (queue == NULL) {
-    free(visited);
-    return false;
-  }
+  dfs(g, visited, start_i, start_j);
 
-  uint front = 0, rear = 0;
-  queue[rear++] = start_row;
-  queue[rear++] = start_col;
-  visited[start_row * DEFAULT_SIZE + start_col] = true;
-
-  while (front < rear) {
-    uint current_row = queue[front++];
-    uint current_col = queue[front++];
-
-    for (direction d = NORTH; d < NB_DIRS; d++) {
-      uint next_row, next_col;
-      if (game_get_ajacent_square(g, current_row, current_col, d, &next_row,
-                                  &next_col) &&
-          !visited[next_row * DEFAULT_SIZE + next_col] &&
-          is_valid_piece(g, next_row, next_col)) {
-        queue[rear++] = next_row;
-        queue[rear++] = next_col;
-        visited[next_row * DEFAULT_SIZE + next_col] = true;
-      }
-    }
-  }
-
-  free(queue);
-
-  for (uint row = 0; row < DEFAULT_SIZE; row++) {
-    for (uint col = 0; col < DEFAULT_SIZE; col++) {
-      if (is_valid_piece(g, row, col) && !visited[row * DEFAULT_SIZE + col]) {
-        free(visited);
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {
         return false;
       }
     }
   }
 
-  free(visited);
   return true;
+}
+
+void dfs(cgame g, bool visited[DEFAULT_SIZE][DEFAULT_SIZE], uint i, uint j) {
+  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE || visited[i][j] || game_get_piece_shape(g, i, j) == EMPTY) {
+    return;
+  }
+
+  visited[i][j] = true;
+
+  for (direction d = NORTH; d < NB_DIRS; d++) {
+    uint next_i, next_j;
+    if (game_get_ajacent_square(g, i, j, d, &next_i, &next_j)) {
+      dfs(g, visited, next_i, next_j);
+    }
+  }
 }
