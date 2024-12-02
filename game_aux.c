@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "game_struct.h"
 
@@ -264,9 +265,22 @@ bool game_is_well_paired(cgame g) {
   }
   return true;
 }
+static void dfs(cgame g, bool visited[DEFAULT_SIZE][DEFAULT_SIZE], uint i,
+                uint j) {
+  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE || visited[i][j] ||
+      game_get_piece_shape(g, i, j) == EMPTY) {
+    return;  // Arrête si la case est hors limites, déjà visitée ou vide
+  }
 
-static bool is_valid_piece(cgame g, uint row, uint col) {
-  return game_get_piece_shape(g, row, col) != EMPTY;
+  visited[i][j] = true;
+
+  // Explore les cases adjacentes
+  for (direction d = 0; d < 4; d++) {
+    uint next_i, next_j;
+    if (game_get_ajacent_square(g, i, j, d, &next_i, &next_j)) {
+      dfs(g, visited, next_i, next_j);
+    }
+  }
 }
 
 bool game_is_connected(cgame g) {
@@ -308,29 +322,4 @@ bool game_is_connected(cgame g) {
     }
   }
   return true;  // Toutes les pièces sont connectées
-}
-
-bool game_is_well_paired(cgame g) {
-  if (g == NULL) {
-    fprintf(stderr, "ERROR: INVALID POINTER\n");
-    return false;
-  }
-  if (!game_is_connected(g)) {
-    fprintf(stderr, "ERROR: INVALID POINTER\n");
-    return false;
-  }
-  uint pi_next;
-  uint pj_next;
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      for (int d = 0; d < NB_DIRS; d++) {
-        if (game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next)) {
-          if (game_check_edge(g, i, j, d) == MISMATCH) {
-            return false;
-          }
-        }
-      }
-    }
-  }
-  return true;
 }
