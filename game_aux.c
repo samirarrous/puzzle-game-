@@ -43,7 +43,7 @@ char* piece_to_char(shape s, direction d) {
     else if (d == WEST)
       return "┤";
   }
-  return "?";  // cas d'erreur
+  return "?";  
 }
 
 void game_print(cgame g) {
@@ -236,36 +236,28 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
     exit(EXIT_FAILURE);
   }
 
-  int i_next = i, j_next = j;
-  if (d == NORTH) {
-    if (i == 0) return MISMATCH;
-    i_next = i - 1;
-  } else if (d == EAST) {
-    if (j == DEFAULT_SIZE - 1) return MISMATCH;
-    j_next = j + 1;
-  } else if (d == SOUTH) {
-    if (i == DEFAULT_SIZE - 1) return MISMATCH;
-    i_next = i + 1;
-  } else if (d == WEST) {
-    if (j == 0) return MISMATCH;
-    j_next = j - 1;
-  } else {
+  uint i_next = i, j_next = j;
+  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
     return NOEDGE;
   }
 
-  if (g->shape[i][j] == EMPTY || g->shape[i_next][j_next] == EMPTY) {
+  if (game_get_piece_shape(g, i, j) == EMPTY ||
+      game_get_piece_shape(g, i_next, j_next) == EMPTY) {
     return NOEDGE;
   }
 
-  bool halfedge = game_has_half_edge(g, i, j, d);
-  bool halfedge1 = game_has_half_edge(g, i_next, j_next, (d + 2) % 4);
+  bool halfedge1 = game_has_half_edge(g, i, j, d);
+  bool halfedge2 = game_has_half_edge(g, i_next, j_next, (d + 2) % NB_DIRS);
 
-  if (halfedge && halfedge1) {
+  if (halfedge1 && halfedge2) {
     return MATCH;
-  } else {
+  } else if (halfedge1 || halfedge2) {
     return MISMATCH;
+  } else {
+    return NOEDGE;
   }
 }
+
 bool game_is_well_paired(cgame g) {
   if (g == NULL) {
     fprintf(stderr, "ERROR: INVALID POINTER\n");
@@ -314,7 +306,7 @@ bool game_is_connected(cgame g) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         start_i = i;
         start_j = j;
-        i = DEFAULT_SIZE;  // Sortir des deux boucles
+        i = DEFAULT_SIZE;  
         break;
       }
     }
