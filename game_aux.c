@@ -269,13 +269,38 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
     return NOEDGE;
   }
 }
-
 bool game_is_well_paired(cgame g) {
+  if (g == NULL) {
+    fprintf(stderr, "ERROR: INVALID POINTER\n");
+    exit(EXIT_FAILURE);
+  }
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      for (direction d = 0; d < 4; d++) {
-        if (game_check_edge(g, i, j, d) == MISMATCH) {
-          return false;
+      for (int d = 0; d < NB_DIRS; d++) {
+        if (game_has_half_edge(g, i, j, d)) {
+          uint iNext = i, jNext = j;
+
+          if (d == NORTH) {
+            iNext = i - 1;
+          } else if (d == EAST) {
+            jNext = j + 1;
+          } else if (d == SOUTH) {
+            iNext = i + 1;
+          } else if (d == WEST) {
+            jNext = j - 1;
+          } else {
+            fprintf(stderr, "ERROR: INVALID DIRECTION\n");
+            exit(EXIT_FAILURE);
+          }
+
+          if (iNext >= DEFAULT_SIZE || jNext >= DEFAULT_SIZE) {
+            return false;
+          }
+
+          direction dOppose = (d + 2) % NB_DIRS;
+          if (!game_has_half_edge(g, iNext, jNext, dOppose)) {
+            return false;
+          }
         }
       }
     }
