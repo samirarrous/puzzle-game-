@@ -254,7 +254,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   }
 
   if (g->shape[i][j] == EMPTY || g->shape[i_next][j_next] == EMPTY) {
-    return MISMATCH;
+    return NOEDGE;
   }
 
   bool halfedge = game_has_half_edge(g, i, j, d);
