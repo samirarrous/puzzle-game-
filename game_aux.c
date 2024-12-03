@@ -232,50 +232,42 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  // Vérification des préconditions
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
-    return NOEDGE;
+    exit(EXIT_FAILURE);
   }
 
-  // Calculer les coordonnées de la case adjacente selon la direction
-  uint i_next = i, j_next = j;
+  int i_next = i, j_next = j;
   if (d == NORTH) {
-    if (i == 0) return NOEDGE;
+    if (i == 0) return MISMATCH;
     i_next = i - 1;
-  } else if (d == SOUTH) {
-    if (i >= DEFAULT_SIZE - 1) return NOEDGE;
-    i_next = i + 1;
   } else if (d == EAST) {
-    if (j >= DEFAULT_SIZE - 1) return NOEDGE;
+    if (j == DEFAULT_SIZE - 1) return MISMATCH;
     j_next = j + 1;
+  } else if (d == SOUTH) {
+    if (i == DEFAULT_SIZE - 1) return MISMATCH;
+    i_next = i + 1;
   } else if (d == WEST) {
-    if (j == 0) return NOEDGE;
+    if (j == 0) return MISMATCH;
     j_next = j - 1;
   } else {
-    return NOEDGE;  // Direction invalide
-  }
-
-  // Vérifier si les cases adjacentes contiennent des pièces
-  if (game_get_piece_shape(g, i, j) == EMPTY ||
-      game_get_piece_shape(g, i_next, j_next) == EMPTY) {
     return NOEDGE;
   }
 
-  // Vérifier les demi-arêtes des deux cases
-  bool halfedge_current = game_has_half_edge(g, i, j, d);
-  bool halfedge_adjacent =
-      game_has_half_edge(g, i_next, j_next, (d + 2) % NB_DIRS);
+  if (g->shape[i][j] == EMPTY || g->shape[i_next][j_next] == EMPTY) {
+    return MISMATCH;
+  }
 
-  // Déterminer le statut de l'arête
-  if (halfedge_current && halfedge_adjacent) {
-    return MATCH;  // Les deux demi-arêtes se correspondent
-  } else if (halfedge_current || halfedge_adjacent) {
-    return MISMATCH;  // Une seule demi-arête est présente
+  bool halfedge = game_has_half_edge(g, i, j, d);
+  bool halfedge1 = game_has_half_edge(g, i_next, j_next, (d + 2) % 4);
+
+  if (halfedge && halfedge1) {
+    return MATCH;
+  } else if (halfedge || halfedge1) {
+    return MISMATCH;
   } else {
-    return NOEDGE;  // Aucune demi-arête
+    return NOEDGE;
   }
 }
-
 bool game_is_well_paired(cgame g) {
   if (g == NULL) {
     fprintf(stderr, "ERROR: INVALID POINTER\n");
