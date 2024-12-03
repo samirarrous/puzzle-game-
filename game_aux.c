@@ -43,7 +43,7 @@ char* piece_to_char(shape s, direction d) {
     else if (d == WEST)
       return "┤";
   }
-  return "?";  
+  return "?";
 }
 
 void game_print(cgame g) {
@@ -237,8 +237,26 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   }
 
   uint i_next = i, j_next = j;
-  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
-    return NOEDGE;
+
+  switch (d) {
+    case NORTH:
+      if (i == 0) return NOEDGE;
+      i_next = i - 1;
+      break;
+    case SOUTH:
+      if (i >= DEFAULT_SIZE - 1) return NOEDGE;
+      i_next = i + 1;
+      break;
+    case WEST:
+      if (j == 0) return NOEDGE;
+      j_next = j - 1;
+      break;
+    case EAST:
+      if (j >= DEFAULT_SIZE - 1) return NOEDGE;
+      j_next = j + 1;
+      break;
+    default:
+      return NOEDGE;
   }
 
   if (game_get_piece_shape(g, i, j) == EMPTY ||
@@ -306,7 +324,7 @@ bool game_is_connected(cgame g) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         start_i = i;
         start_j = j;
-        i = DEFAULT_SIZE;  
+        i = DEFAULT_SIZE;
         break;
       }
     }
