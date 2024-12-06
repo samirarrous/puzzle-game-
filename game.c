@@ -1,9 +1,8 @@
 #include "game.h"
-
+#include "game_aux.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-
 #include "game_struct.h"
 
 game game_new_empty(void) {
@@ -212,7 +211,7 @@ void game_shuffle_orientation(game g) {
   }
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
-      g->direction[i][j] = rand() % NB_DIRS;
+      g->direction[i][j] = (direction)(rand() % 4);
     }
   }
 }
