@@ -1,8 +1,10 @@
 #include "game.h"
-#include "game_aux.h"
+
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+#include "game_aux.h"
 #include "game_struct.h"
 
 game game_new_empty(void) {

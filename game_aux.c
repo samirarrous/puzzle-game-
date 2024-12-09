@@ -230,44 +230,58 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 
   return false;
 }
-
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (g == NULL) {
-    fprintf(stderr, "ERROR: INVALID POINTER\n");
+  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     exit(EXIT_FAILURE);
   }
 
-  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
-    fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
-    exit(EXIT_FAILURE);
+  bool alpha, beta;
+
+  switch (d) {
+    case NORTH:
+      alpha = game_has_half_edge(g, i, j, NORTH);
+      if (i == 0) {
+        return alpha ? MISMATCH : NOEDGE;
+      }
+      beta = game_has_half_edge(g, i - 1, j, SOUTH);
+      break;
+
+    case SOUTH:
+      alpha = game_has_half_edge(g, i, j, SOUTH);
+      if (i == DEFAULT_SIZE - 1) {
+        return alpha ? MISMATCH : NOEDGE;
+      }
+      beta = game_has_half_edge(g, i + 1, j, NORTH);
+      break;
+
+    case WEST:
+      alpha = game_has_half_edge(g, i, j, WEST);
+      if (j == 0) {
+        return alpha ? MISMATCH : NOEDGE;
+      }
+      beta = game_has_half_edge(g, i, j - 1, EAST);
+      break;
+
+    case EAST:
+      alpha = game_has_half_edge(g, i, j, EAST);
+      if (j == DEFAULT_SIZE - 1) {
+        return alpha ? MISMATCH : NOEDGE;
+      }
+      beta = game_has_half_edge(g, i, j + 1, WEST);
+      break;
+
+    default:
+      return NOEDGE;
   }
 
-  int d_row[] = {-1, 0, 1, 0}; 
-  int d_col[] = {0, 1, 0, -1}; 
-  uint i_next = i + d_row[d];
-  uint j_next = j + d_col[d];
-
-  if (i_next >= DEFAULT_SIZE || j_next >= DEFAULT_SIZE || i < 0 || j < 0) {
-    return NOEDGE;
-  }
-
-  if (game_get_piece_shape(g, i, j) == EMPTY ||
-      game_get_piece_shape(g, i_next, j_next) == EMPTY) {
-    return NOEDGE;
-  }
-
-  bool halfedge1 = game_has_half_edge(g, i, j, d);
-  bool halfedge2 = game_has_half_edge(g, i_next, j_next, (d + 2) % NB_DIRS);
-
-  if (halfedge1 && halfedge2) {
+  if (alpha && beta) {
     return MATCH;
-  } else if (halfedge1 || halfedge2) {
+  } else if (alpha || beta) {
     return MISMATCH;
   } else {
     return NOEDGE;
   }
 }
-
 
 bool game_is_well_paired(cgame g) {
   if (g == NULL) {
