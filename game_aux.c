@@ -234,47 +234,47 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     exit(EXIT_FAILURE);
   }
-  bool alpha, beta;
+  bool hashalf1, hashalf2;
   switch (d) {
     case NORTH:
-      alpha = game_has_half_edge(g, i, j, NORTH);
+      hashalf1 = game_has_half_edge(g, i, j, NORTH);
       if (i == 0) {
-        return alpha ? MISMATCH : NOEDGE;
+        return hashalf1 ? MISMATCH : NOEDGE;
       }
-      beta = game_has_half_edge(g, i - 1, j, SOUTH);
+      hashalf2 = game_has_half_edge(g, i - 1, j, SOUTH);
       break;
 
     case SOUTH:
-      alpha = game_has_half_edge(g, i, j, SOUTH);
+      hashalf1 = game_has_half_edge(g, i, j, SOUTH);
       if (i == DEFAULT_SIZE - 1) {
-        return alpha ? MISMATCH : NOEDGE;
+        return hashalf1 ? MISMATCH : NOEDGE;
       }
-      beta = game_has_half_edge(g, i + 1, j, NORTH);
+      hashalf2 = game_has_half_edge(g, i + 1, j, NORTH);
       break;
 
     case WEST:
-      alpha = game_has_half_edge(g, i, j, WEST);
+      hashalf1 = game_has_half_edge(g, i, j, WEST);
       if (j == 0) {
-        return alpha ? MISMATCH : NOEDGE;
+        return hashalf1 ? MISMATCH : NOEDGE;
       }
-      beta = game_has_half_edge(g, i, j - 1, EAST);
+      hashalf2 = game_has_half_edge(g, i, j - 1, EAST);
       break;
 
     case EAST:
-      alpha = game_has_half_edge(g, i, j, EAST);
+      hashalf1 = game_has_half_edge(g, i, j, EAST);
       if (j == DEFAULT_SIZE - 1) {
-        return alpha ? MISMATCH : NOEDGE;
+        return hashalf1 ? MISMATCH : NOEDGE;
       }
-      beta = game_has_half_edge(g, i, j + 1, WEST);
+      hashalf2 = game_has_half_edge(g, i, j + 1, WEST);
       break;
 
     default:
       return NOEDGE;
   }
 
-  if (alpha && beta) {
+  if (hashalf1 && hashalf2) {
     return MATCH;
-  } else if (alpha || beta) {
+  } else if (hashalf1 || hashalf2) {
     return MISMATCH;
   } else {
     return NOEDGE;
