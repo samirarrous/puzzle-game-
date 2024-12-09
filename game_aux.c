@@ -241,13 +241,16 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
     fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
     exit(EXIT_FAILURE);
   }
+
   int d_row[] = {-1, 0, 1, 0}; 
   int d_col[] = {0, 1, 0, -1}; 
   uint i_next = i + d_row[d];
   uint j_next = j + d_col[d];
+
   if (i_next >= DEFAULT_SIZE || j_next >= DEFAULT_SIZE || i < 0 || j < 0) {
     return NOEDGE;
   }
+
   if (game_get_piece_shape(g, i, j) == EMPTY ||
       game_get_piece_shape(g, i_next, j_next) == EMPTY) {
     return NOEDGE;
