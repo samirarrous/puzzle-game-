@@ -234,9 +234,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     exit(EXIT_FAILURE);
   }
-
   bool alpha, beta;
-
   switch (d) {
     case NORTH:
       alpha = game_has_half_edge(g, i, j, NORTH);
