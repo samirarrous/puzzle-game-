@@ -232,33 +232,22 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+  if (g == NULL) {
+    fprintf(stderr, "ERROR: INVALID POINTER\n");
     exit(EXIT_FAILURE);
   }
 
-  uint i_next = i, j_next = j;
-
-  switch (d) {
-    case NORTH:
-      if (i == 0) return NOEDGE;
-      i_next = i - 1;
-      break;
-    case SOUTH:
-      if (i >= DEFAULT_SIZE - 1) return NOEDGE;
-      i_next = i + 1;
-      break;
-    case WEST:
-      if (j == 0) return NOEDGE;
-      j_next = j - 1;
-      break;
-    case EAST:
-      if (j >= DEFAULT_SIZE - 1) return NOEDGE;
-      j_next = j + 1;
-      break;
-    default:
-      return NOEDGE;
+  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+    fprintf(stderr, "ERROR: INDEX OUT OF RANGE\n");
+    exit(EXIT_FAILURE);
   }
-
+  int d_row[] = {-1, 0, 1, 0}; 
+  int d_col[] = {0, 1, 0, -1}; 
+  uint i_next = i + d_row[d];
+  uint j_next = j + d_col[d];
+  if (i_next >= DEFAULT_SIZE || j_next >= DEFAULT_SIZE || i < 0 || j < 0) {
+    return NOEDGE;
+  }
   if (game_get_piece_shape(g, i, j) == EMPTY ||
       game_get_piece_shape(g, i_next, j_next) == EMPTY) {
     return NOEDGE;
@@ -275,6 +264,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
     return NOEDGE;
   }
 }
+
 
 bool game_is_well_paired(cgame g) {
   if (g == NULL) {
