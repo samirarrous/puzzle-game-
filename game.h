@@ -29,6 +29,7 @@ typedef enum {
   SEGMENT,   /**< segment shape '|' */
   CORNER,    /**< corner shape '└' */
   TEE,       /**< tee shape '┴' */
+  CROSS,     /**< cross shape '┼' */
   NB_SHAPES  /**< nb of shapes */
 } shape;
 
@@ -159,16 +160,16 @@ direction game_get_piece_orientation(cgame g, uint i, uint j);
 /**
  * @brief Plays a move in a given square.
  * @details Rotate a piece clockwise by some quarter turns. If
- * @p nb_quater_turns is negative, the piece is rotated anti-clockwise.
+ * @p nb_quarter_turns is negative, the piece is rotated anti-clockwise.
  * @param g the game
  * @param i row index
  * @param j column index
- * @param nb_quater_turns signed number of quarter turns
+ * @param nb_quarter_turns signed number of quarter turns
  * @pre @p g must be a valid pointer toward a game structure.
  * @pre @p i < game height
  * @pre @p j < game width
  **/
-void game_play_move(game g, uint i, uint j, int nb_quater_turns);
+void game_play_move(game g, uint i, uint j, int nb_quarter_turns);
 
 /**
  * @brief Checks if the game is won.
@@ -187,7 +188,9 @@ bool game_won(cgame g);
  * @pre @p g must be a valid pointer toward a game structure.
  **/
 void game_reset_orientation(game g);
-/*
+
+/**
+ * @brief Shuffles all the piece orientations.
  * @param g the game
  * @pre @p g must be a valid pointer toward a game structure.
  */
