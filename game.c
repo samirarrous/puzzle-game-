@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "game_aux.h"
 #include "game_struct.h"
 
 game game_new_empty(void) {
@@ -101,19 +102,16 @@ game game_copy(cgame g) {
 }
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
   if (g1 == NULL || g2 == NULL) {
-    fprintf(stderr, "error, pointer is not valid\n");
+    fprintf(stderr, "Error: one or both game pointers are NULL.\n");
     exit(EXIT_FAILURE);
   }
-   if (ignore_orientation) {
+  if (ignore_orientation) {
     for (int i = 0; i < DEFAULT_SIZE; i++) {
       if (g1->shape[i] != g2->shape[i]) {
         return false;
       }
-    }
-  } else {
-    for (int i = 0; i < DEFAULT_SIZE; i++) {
-      if (g1->shape[i] != g2->shape[i] ||
-          g1->direction[i] != g2->direction[i]) {
+
+      if (!ignore_orientation && g1->direction[i][j] != g2->direction[i][j]) {
         return false;
       }
     }
@@ -177,25 +175,21 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     fprintf(stderr, "error, pointer is not valid\n");
     exit(EXIT_FAILURE);
   }
-  if (nb_quarter_turns == 1) {
-    g->direction[i][j] = (g->direction[i][j] + 1) % NB_DIRS;
-
-  } else if (nb_quarter_turns == -1) {
-    g->direction[i][j] = (g->direction[i][j] + NB_DIRS - 1) % NB_DIRS;
+  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+    fprintf(stderr, "error, wrong inputs\n");
+    exit(EXIT_FAILURE);
   }
+  int new_orientation = g->direction[i][j] + nb_quarter_turns;
+  new_orientation = (new_orientation % NB_DIRS + NB_DIRS) % NB_DIRS;
+  g->direction[i][j] = new_orientation;
 }
-
 bool game_won(cgame g) {
   if (g == NULL) {
     fprintf(stderr, "error, pointer is not valid\n");
     exit(EXIT_FAILURE);
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
-      if (g->direction[i][j] != 0) {
-        return false;
-      }
-    }
+  if (!game_is_connected(g) || !game_is_well_paired(g)) {
+    return false;
   }
   return true;
 }
@@ -219,7 +213,7 @@ void game_shuffle_orientation(game g) {
   }
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
-      g->direction[i][j] = rand() % NB_DIRS;
+      g->direction[i][j] = (direction)(rand() % 4);
     }
   }
 }

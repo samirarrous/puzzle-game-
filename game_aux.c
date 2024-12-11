@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "game_struct.h"
 
@@ -42,7 +43,7 @@ char* piece_to_char(shape s, direction d) {
     else if (d == WEST)
       return "┤";
   }
-  return "?";  // cas d'erreur
+  return "?";
 }
 
 void game_print(cgame g) {
@@ -229,23 +230,51 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 
   return false;
 }
-
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
-    return NOEDGE;
+    exit(EXIT_FAILURE);
   }
-  uint i_next, j_next;
-  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next) ||
-      g->shape[i][j] == EMPTY || g->shape[i_next][j_next] == EMPTY) {
-    return NOEDGE;
+  bool hashalf1, hashalf2;
+  switch (d) {
+    case NORTH:
+      hashalf1 = game_has_half_edge(g, i, j, NORTH);
+      if (i == 0) {
+        return hashalf1 ? MISMATCH : NOEDGE;
+      }
+      hashalf2 = game_has_half_edge(g, i - 1, j, SOUTH);
+      break;
+
+    case SOUTH:
+      hashalf1 = game_has_half_edge(g, i, j, SOUTH);
+      if (i == DEFAULT_SIZE - 1) {
+        return hashalf1 ? MISMATCH : NOEDGE;
+      }
+      hashalf2 = game_has_half_edge(g, i + 1, j, NORTH);
+      break;
+
+    case WEST:
+      hashalf1 = game_has_half_edge(g, i, j, WEST);
+      if (j == 0) {
+        return hashalf1 ? MISMATCH : NOEDGE;
+      }
+      hashalf2 = game_has_half_edge(g, i, j - 1, EAST);
+      break;
+
+    case EAST:
+      hashalf1 = game_has_half_edge(g, i, j, EAST);
+      if (j == DEFAULT_SIZE - 1) {
+        return hashalf1 ? MISMATCH : NOEDGE;
+      }
+      hashalf2 = game_has_half_edge(g, i, j + 1, WEST);
+      break;
+
+    default:
+      return NOEDGE;
   }
 
-  bool halfedge = game_has_half_edge(g, i, j, d);
-  bool halfedge1 = game_has_half_edge(g, i_next, j_next, (d + 2) % 4);
-
-  if (halfedge && halfedge1) {
+  if (hashalf1 && hashalf2) {
     return MATCH;
-  } else if (halfedge || halfedge1) {
+  } else if (hashalf1 || hashalf2) {
     return MISMATCH;
   } else {
     return NOEDGE;
@@ -253,11 +282,37 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 }
 
 bool game_is_well_paired(cgame g) {
+  if (g == NULL) {
+    fprintf(stderr, "ERROR: INVALID POINTER\n");
+    exit(EXIT_FAILURE);
+  }
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      for (direction d = 0; d < 4; d++) {
-        if (game_check_edge(g, i, j, d) == MISMATCH) {
-          return false;
+      for (int d = 0; d < NB_DIRS; d++) {
+        if (game_has_half_edge(g, i, j, d)) {
+          uint iNext = i, jNext = j;
+
+          if (d == NORTH) {
+            iNext = i - 1;
+          } else if (d == EAST) {
+            jNext = j + 1;
+          } else if (d == SOUTH) {
+            iNext = i + 1;
+          } else if (d == WEST) {
+            jNext = j - 1;
+          } else {
+            fprintf(stderr, "ERROR: INVALID DIRECTION\n");
+            exit(EXIT_FAILURE);
+          }
+
+          if (iNext >= DEFAULT_SIZE || jNext >= DEFAULT_SIZE) {
+            return false;
+          }
+
+          direction dOppose = (d + 2) % NB_DIRS;
+          if (!game_has_half_edge(g, iNext, jNext, dOppose)) {
+            return false;
+          }
         }
       }
     }
@@ -265,81 +320,46 @@ bool game_is_well_paired(cgame g) {
   return true;
 }
 
-static bool is_valid_piece(cgame g, uint row, uint col) {
-  return game_get_piece_shape(g, row, col) != EMPTY;
-}
-
 bool game_is_connected(cgame g) {
-  if (g == NULL) {
-    return false;
-  }
-
-  uint rows = DEFAULT_SIZE;
-  uint cols = DEFAULT_SIZE;
-
-  bool* visited = calloc(rows * cols, sizeof(bool));
-  if (visited == NULL) {
-    return false;
-  }
-
-  uint start_row = rows, start_col = cols;
-  for (uint row = 0; row < rows; row++) {
-    for (uint col = 0; col < cols; col++) {
-      if (is_valid_piece(g, row, col)) {
-        start_row = row;
-        start_col = col;
+  if (g == NULL) exit(EXIT_FAILURE);
+  bool visited[DEFAULT_SIZE][DEFAULT_SIZE] = {false};
+  uint start_i = 0, start_j = 0;
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY) {
+        start_i = i;
+        start_j = j;
+        i = DEFAULT_SIZE;
         break;
       }
     }
-    if (start_row != rows) break;
   }
 
-  if (start_row == rows) {
-    free(visited);
-    return true;
-  }
+  if (game_get_piece_shape(g, start_i, start_j) == EMPTY) return true;
 
-  uint* queue = malloc(rows * cols * 2 * sizeof(uint));
-  if (queue == NULL) {
-    free(visited);
-    return false;
-  }
-  uint front = 0, rear = 0;
+  uint stack[DEFAULT_SIZE * DEFAULT_SIZE][2], top = 0;
+  stack[top][0] = start_i, stack[top][1] = start_j, top++;
+  visited[start_i][start_j] = true;
 
-  queue[rear++] = start_row;
-  queue[rear++] = start_col;
-  visited[start_row * cols + start_col] = true;
-
-  while (front < rear) {
-    uint current_row = queue[front++];
-    uint current_col = queue[front++];
-
-    for (direction d = NORTH; d < NB_DIRS; d++) {
-      uint next_row, next_col;
-      if (game_get_ajacent_square(g, current_row, current_col, d, &next_row,
-                                  &next_col) &&
-          !visited[next_row * cols + next_col] &&
-          is_valid_piece(g, next_row, next_col)) {
-        queue[rear++] = next_row;
-        queue[rear++] = next_col;
-        visited[next_row * cols + next_col] = true;
+  while (top > 0) {
+    uint i = stack[--top][0], j = stack[top][1];
+    for (direction d = 0; d < NB_DIRS; d++) {
+      uint ni = i + (d == SOUTH ? 1 : d == NORTH ? -1 : 0);
+      uint nj = j + (d == EAST ? 1 : d == WEST ? -1 : 0);
+      if (ni < DEFAULT_SIZE && nj < DEFAULT_SIZE &&
+          game_get_piece_shape(g, ni, nj) != EMPTY && !visited[ni][nj] &&
+          game_has_half_edge(g, i, j, d) &&
+          game_has_half_edge(g, ni, nj, (d + 2) % NB_DIRS)) {
+        stack[top][0] = ni, stack[top][1] = nj, top++;
+        visited[ni][nj] = true;
       }
     }
   }
 
-  free(queue);
+  for (uint i = 0; i < DEFAULT_SIZE; i++)
+    for (uint j = 0; j < DEFAULT_SIZE; j++)
+      if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j])
+        return false;
 
-  bool connected = true;
-  for (uint row = 0; row < rows; row++) {
-    for (uint col = 0; col < cols; col++) {
-      if (is_valid_piece(g, row, col) && !visited[row * cols + col]) {
-        connected = false;
-        break;
-      }
-    }
-    if (!connected) break;
-  }
-
-  free(visited);
-  return connected;
+  return true;
 }
