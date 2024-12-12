@@ -54,6 +54,123 @@ game game_new_empty(void) {
 
   return g;
 }
+ game game_copy (cgame g){
+  if (g==NULL){
+    exit(EXIT_FAILURE);
+  }
+  game copie = game_new_empty();
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      game_set_piece_shape(copie, i, j, g->shape[i][j]);
+      game_set_piece_orientation(copie, i, j, g->direction[i][j]);
+    }
+  }
+    return copie;
+ 
+ }
+
+ bool game_equal (cgame g1, cgame g2, bool ignore_orientation){
+   if (g1==NULL || g2==NULL){
+    exit(EXIT_FAILURE);
+  }
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_shape(g1, i, j)!=game_get_piece_shape(g2, i, j)){
+        return false;
+      }
+      if (ignore_orientation!=false){
+        if (game_get_piece_orientation(g1, i, j)!=game_get_piece_orientation(g2, i, j)){
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+ }
+
+void game_delete(game g){
+  if (g==NULL){
+    exit(EXIT_FAILURE);
+  }
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    free(g->shape[i]);
+    free(g->direction[i]);
+  }
+  free(g->shape);
+  free(g->direction);
+  free(g);
+}
+
+void game_set_piece_shape(game g, uint i, uint j, shape shape) {
+  if( g==NULL){
+    exit(EXIT_FAILURE);
+  }
+  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+    fprintf(stderr, "Cordonnées invalides\n");
+    return 0;
+  }
+  return g->shape[i][j]:
+}
+
+direction game_get_piece_orientation(cgame g, uint i, uint j){
+  if(g==NULL){
+    exit(EXIT_FAILURE)
+  }
+  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+    fprintf(stderr, "Cordonnées invalides\n");
+    return 0;
+  }
+  return g->direction[i][j];
+}
+
+void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
+  if (g==NULL){
+    exit(EXIT_FAILURE);
+  }
+  if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+    fprintf(stderr, "Cordonnées invalides\n");
+    return;
+  }
+  int new_orientation = g->direction[i][j]+nb_quarter_turns;
+  if (new_orientation < 0) {
+    new_orientation += NB_DIRS;
+  } else if (new_orientation >= NB_DIRS) {
+    new_orientation -= NB_DIRS;
+  }
+  g->direction[i][j] = new_orientation;
+}
+
+bool game_won(cgame g){
+  if(g==NULL){
+    exit(EXIT_FAILURE);
+  }
+  if(!game_is_connected(g)||!game_is_well_paired(g)){
+    return false;
+  }
+  return true;
+}
+
+void game_reset_orientation(cgame g){
+  if(g==NULL){
+    exit(EXIT_FAILURE);
+  }
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      g->direction[i][j] = NORTH;
+    }
+  }
+}
+
+void game_shuffle_orientation(game g){
+  if(g==NULL){
+    exit(EXIT_FAILURE);
+  }
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      g->direction[i][j] = rand() % NB_DIRS;
+    }
+  }
+}
 
 
 bool game_is_wrapping(cgame g) {
