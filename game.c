@@ -54,6 +54,40 @@ game game_new_empty(void) {
 
   return g;
 }
+
+game game_new(shape* shapes, direction* orientations) {
+  game g = (game)malloc(sizeof(struct game_s));
+  if (g == NULL) {
+    fprintf(stderr, "Memory allocation error \n");
+    exit(EXIT_FAILURE);
+  }
+  g->direction = malloc(DEFAULT_SIZE * sizeof(direction*));
+  g->shape = malloc(DEFAULT_SIZE * sizeof(shape*));
+  if (g->direction == NULL || g->shape == NULL) {
+    fprintf(stderr, "Memory allocation error\n");
+    free(g);
+    exit(EXIT_FAILURE);
+  }
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    g->direction[i] = malloc(DEFAULT_SIZE * sizeof(direction));
+    g->shape[i] = malloc(DEFAULT_SIZE * sizeof(shape));
+
+    if (g->direction[i] == NULL || g->shape[i] == NULL) {
+      fprintf(stderr, "Memory allocation error\n");
+      exit(EXIT_FAILURE);
+    }
+  }
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
+      int index = i * DEFAULT_SIZE + j;
+      g->shape[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
+      g->direction[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
+    }
+  }
+
+  return g;
+}
+
  game game_copy (cgame g){
   if (g==NULL){
     exit(EXIT_FAILURE);
@@ -101,20 +135,30 @@ void game_delete(game g){
   free(g);
 }
 
-void game_set_piece_shape(game g, uint i, uint j, shape shape) {
-  if( g==NULL){
+void game_set_piece_shape(game g, uint i, uint j, shape s) {
+  if (g == NULL) {
+    fprintf(stderr, "error, pointer is not valid\n");
     exit(EXIT_FAILURE);
   }
   if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
-    fprintf(stderr, "Cordonnées invalides\n");
-    return 0;
+    fprintf(stderr, "Index out of bounds\n");
+    exit(EXIT_FAILURE);
   }
-  return g->shape[i][j]:
+  g->shape[i][j] = s;
 }
+
+void game_set_piece_orientation(game g, uint i, uint j, direction o) {
+  if (g == NULL) {
+    fprintf(stderr, "error, pointer is not valid\n");
+    exit(EXIT_FAILURE);
+  }
+  g->direction[i][j] = o;
+}
+
 
 direction game_get_piece_orientation(cgame g, uint i, uint j){
   if(g==NULL){
-    exit(EXIT_FAILURE)
+    exit(EXIT_FAILURE);
   }
   if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     fprintf(stderr, "Cordonnées invalides\n");
@@ -122,6 +166,16 @@ direction game_get_piece_orientation(cgame g, uint i, uint j){
   }
   return g->direction[i][j];
 }
+
+shape game_get_piece_shape(cgame g, uint i, uint j) {
+  if (g == NULL) {
+    fprintf(stderr, "error, pointer is not valid\n");
+    exit(EXIT_FAILURE);
+  }
+  return g->shape[i][j];
+}
+
+
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
   if (g==NULL){
@@ -150,7 +204,7 @@ bool game_won(cgame g){
   return true;
 }
 
-void game_reset_orientation(cgame g){
+void game_reset_orientation(game g){
   if(g==NULL){
     exit(EXIT_FAILURE);
   }
@@ -173,31 +227,5 @@ void game_shuffle_orientation(game g){
 }
 
 
-bool game_is_wrapping(cgame g) {
-    return false;
-}
 
-uint game_nb_cols(cgame g) {
-    return 0;
-}
-
-uint game_nb_rows(cgame g) {
-    return 0;
-}
-
-game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
-    return NULL;
-}
-
-game game_new_ext(shape* shapes, direction* orientations, uint nb_rows, uint nb_cols, bool wrapping) { 
-    return NULL;
-}
-
-void game_undo(game g) {
-    
-}
-
-void game_redo(game g) {
-    
-}
 
