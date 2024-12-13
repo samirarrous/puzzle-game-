@@ -5,6 +5,8 @@
 
 #include "game.h"
 #include "game_aux.h"
+#include "queue.c"
+
 #define DEFAULT_SIZE 5
 
 typedef struct game_s {
@@ -13,6 +15,8 @@ typedef struct game_s {
   uint nb_rows;           
   uint nb_cols;           
   bool is_wrapping;
+  queue *toundu;
+  queue *toredo;
 } game_s;
 
 #endif
