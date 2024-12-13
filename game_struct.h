@@ -10,6 +10,9 @@
 typedef struct game_s {
   shape **shape;
   direction **direction;
+  uint nb_rows;           
+  uint nb_cols;           
+  bool is_wrapping;
 } game_s;
 
 #endif

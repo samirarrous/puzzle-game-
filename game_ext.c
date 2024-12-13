@@ -11,23 +11,116 @@
 
 
 bool game_is_wrapping(cgame g) {
-    return false;
+
+    if (g == NULL) {
+        exit(EXIT_FAILURE);
+    }
+    return g->is_wrapping;
 }
 
+
 uint game_nb_cols(cgame g) {
-    return 0;
+    if (g==NULL){
+        exit(EXIT_FAILURE);
+    }
+    return g->nb_cols;
 }
 
 uint game_nb_rows(cgame g) {
-    return 0;
+    if (g==NULL){
+        exit(EXIT_FAILURE);
+    }
+    return g->nb_rows;
 }
 
 game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
-    return NULL;
+  
+    game g = malloc(sizeof(struct game_s));
+    if (g == NULL) {
+        return NULL;
+    }
+    
+    g->nb_rows = nb_rows;
+    g->nb_cols = nb_cols;
+    g->is_wrapping = is_wrapping;
+
+    g->shape = malloc(nb_rows * sizeof(shape*));
+    g->direction = malloc(nb_rows * sizeof(direction*));
+    if (g->shape == NULL || g->direction == NULL) {
+        free(g);
+        exit(EXIT_FAILURE);
+    }
+
+    for (uint i = 0; i < nb_rows; i++) {
+        g->shape[i] = malloc(nb_cols * sizeof(shape));
+        g->direction[i] = malloc(nb_cols * sizeof(direction));
+        if (g->shape[i] == NULL || g->direction[i] == NULL) {
+            for (uint k = 0; k < i; k++) {
+                free(g->shape[k]);
+                free(g->direction[k]);
+            }
+            free(g->shape);
+            free(g->direction);
+            free(g);
+            return NULL;
+        }
+    }
+
+    for (uint i = 0; i < nb_rows; i++) {
+        for (uint j = 0; j < nb_cols; j++) {
+            g->shape[i][j] = EMPTY;
+            g->direction[i][j] = NORTH;
+        }
+    }
+
+    return g;
 }
 
-game game_new_ext(shape* shapes, direction* orientations, uint nb_rows, uint nb_cols, bool wrapping) { 
-    return NULL;
+game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes, direction* orientations, bool wrapping) {
+    if (nb_rows == 0 || nb_cols == 0) {
+        exit(EXIT_FAILURE);
+    }
+
+    game g = malloc(sizeof(struct game_s));
+    if (g == NULL) {
+        exit(EXIT_FAILURE);
+    }
+
+    g->shape = malloc(nb_rows * sizeof(shape*));
+    g->direction = malloc(nb_rows * sizeof(direction*));
+    if (g->shape == NULL || g->direction == NULL) {
+        free(g);
+        exit(EXIT_FAILURE);
+    }
+
+    for (uint i = 0; i < nb_rows; i++) {
+        g->shape[i] = malloc(nb_cols * sizeof(shape));
+        g->direction[i] = malloc(nb_cols * sizeof(direction));
+        if (g->shape[i] == NULL || g->direction[i] == NULL) {
+            for (uint k = 0; k < i; k++) {
+                free(g->shape[k]);
+                free(g->direction[k]);
+            }
+            free(g->shape);
+            free(g->direction);
+            free(g);
+            exit(EXIT_FAILURE);
+        }
+    }
+
+    for (uint i = 0; i < nb_rows; i++) {
+        for (uint j = 0; j < nb_cols; j++) {
+            uint index = i * nb_cols + j;
+            g->shape[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
+            g->direction[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
+        }
+    }
+
+    g->nb_rows = nb_rows;
+    g->nb_cols = nb_cols;
+    g->is_wrapping = wrapping;
+
+    return g;
 }
 
 void game_undo(game g) {
