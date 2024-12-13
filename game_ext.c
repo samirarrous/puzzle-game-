@@ -10,7 +10,7 @@
 
 
 
-bool game_is_wrapping(cgame g) {
+bool game_is_wrapping(cgame g){
 
     if (g == NULL) {
         exit(EXIT_FAILURE);
@@ -42,7 +42,7 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
     
     g->nb_rows = nb_rows;
     g->nb_cols = nb_cols;
-    g->is_wrapping = is_wrapping;
+    g->is_wrapping = wrapping;
 
     g->shape = malloc(nb_rows * sizeof(shape*));
     g->direction = malloc(nb_rows * sizeof(direction*));
