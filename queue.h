@@ -20,6 +20,32 @@
 /**
  * @brief Opaque structure representing a queue.
  */
+struct queue_s
+{
+  struct element_s *head;
+  struct element_s *tail;
+  unsigned int length;
+};
+
+/* *********************************************************** */
+ 
+typedef struct move {
+  int i;
+  int j;
+  int prevor;
+}move;
+
+struct element_s
+{
+  move* data;
+  struct element_s *next;
+  struct element_s *prev;
+};
+
+/* *********************************************************** */
+
+typedef struct element_s element_t;
+
 typedef struct queue_s queue;
 
 /**

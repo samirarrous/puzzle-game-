@@ -7,7 +7,7 @@
 #include "game_aux.h"
 #include "game_struct.h"
 #include "game_ext.h"
-#include "queue.c"
+#include "queue.h"
 
 
 bool game_is_wrapping(cgame g){
@@ -129,10 +129,31 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes, direction* orientat
 
 
 void game_undo(game g) {
+    if (g == NULL || queue_is_empty(g->toundu)) {
+        fprintf(stderr, "Aucun coup à annuler\n");
+        return;
+    }
+    move *last_move = queue_pop_head(g->toundu);
+    if (last_move == NULL) {
+        fprintf(stderr, "Erreur : aucun coup disponible\n");
+        return;
+    }
+    queue_push_head(g->toredo, last_move);
+    g->direction[last_move->i][last_move->j] = last_move->prevor;
     
     
 }
 
 void game_redo(game g) {
-    
+    if (g == NULL || queue_is_empty(g->toredo)) {
+        fprintf(stderr, "Aucun coup à rejouer\n");
+        return;
+    }
+    move *last_undone_move = queue_pop_head(g->toredo);
+    if (last_undone_move == NULL) {
+        fprintf(stderr, "Erreur : aucun coup disponible\n");
+        return;
+    }
+    g->direction[last_undone_move->i][last_undone_move->j] = last_undone_move->prevor;
+    queue_push_tail(g->toundu, last_undone_move);
 }

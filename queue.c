@@ -1,30 +1,10 @@
 #include <assert.h>
 #include <stdbool.h>
 #include <stdlib.h>
-#include "game.h"
 #include "queue.h"
 
 /* *********************************************************** */
 
-struct queue_s
-{
-  struct element_s *head;
-  struct element_s *tail;
-  unsigned int length;
-};
-
-/* *********************************************************** */
-
-struct element_s
-{
-  direction ** data;
-  struct element_s *next;
-  struct element_s *prev;
-};
-
-/* *********************************************************** */
-
-typedef struct element_s element_t;
 
 /* *********************************************************** */
 

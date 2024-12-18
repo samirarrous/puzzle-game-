@@ -5,7 +5,7 @@
 
 #include "game.h"
 #include "game_aux.h"
-#include "queue.c"
+#include "queue.h"
 
 #define DEFAULT_SIZE 5
 

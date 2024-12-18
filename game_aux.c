@@ -4,8 +4,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include "game_ext.h"
+#include "queue.h"
 #include "game_struct.h"
+
 
 char* piece_to_char(shape s, direction d) {
   if (s == EMPTY) {
@@ -73,7 +75,7 @@ void game_print(cgame g) {
 }
 
 game game_default(void) {
-  game g = game_new_empty();
+  game g = game_new_empty_ext(5, 5,false);
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }

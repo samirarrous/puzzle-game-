@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-
+#include "queue.h"
 #include "game_aux.h"
 #include "game_struct.h"
 #include "game_ext.h"
@@ -186,6 +186,15 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
     return;
   }
   int new_orientation = g->direction[i][j]+nb_quarter_turns;
+  move *move = malloc(sizeof(move));
+    if (move == NULL) {
+        fprintf(stderr, "Erreur d'allocation mémoire\n");
+        exit(EXIT_FAILURE);
+    }
+    move->i = i;
+    move->j = j;
+    move->prevor = g->direction[i][j];
+
   if (new_orientation < 0) {
     new_orientation += NB_DIRS;
   } else if (new_orientation >= NB_DIRS) {

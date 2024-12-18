@@ -1,8 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
-
+#include "game_ext.h"
 #include "game.h"
 #include "game_aux.h"
+#include "queue.h"
 
 int main() {
   game g = game_default();
@@ -25,6 +26,12 @@ int main() {
       printf("shame. \n ");
       return EXIT_SUCCESS;
     }
+    if (c == 'z') {
+      game_undo(g);
+    }
+    if (c == 'y') {
+      game_redo(g);
+    }
     if (c == 'c' || c == 'a') {
       int i, j;
       scanf("%d %d", &i, &j);
@@ -34,6 +41,7 @@ int main() {
       if (c == 'a') {
         game_play_move(g, i, j, -1);
       }
+      
     }
   }
 
