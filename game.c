@@ -14,6 +14,7 @@ game game_new_empty(void) {
   game g = malloc(sizeof(struct game_s));
   if (g == NULL) {
     fprintf(stderr, "Memory allocation error\n");
+    free(g);
     return NULL;
   }
   g->shape = malloc(DEFAULT_SIZE * sizeof(shape*));
