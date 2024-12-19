@@ -17,6 +17,14 @@ int main() {
       printf("Entrez 'q' quitter. \n ");
       printf("Entrez 'c' tourner la pièce dans le sens horaire. \n ");
       printf("Entrez 'a' tourner la pièce dans le sens anti-horaire. \n ");
+      printf("Entrez 'z' pour annuler le dernier coup. \n ");
+      printf("Entrez 'y' pour refaire le dernier coup. \n ");
+    }
+    if(c=='z'){
+      game_undo(g);
+    }
+    if(c=='y'){
+      game_redo(g);
     }
     if (c == 'r') {
       g = game_default();
