@@ -5,14 +5,22 @@
 #include "game.h"
 #include "game_aux.h"
 
-// test
 int test_dummy(char arg[]) {
   if (strcmp(arg, "dummy") == 0) {
     return 1;
   }
   return 0;
 }
-
+bool test_game_redo() {
+  game g = game_default();
+  game_play_move(g, 0, 0, 1);
+  game_undo(g);
+  game_redo(g);
+  if (game_get_piece_orientation(g, 0, 0) != EAST) {
+    return false;
+  }
+  return true;
+}
 int test_game_get_piece_orientation() {
   game g = game_default();
   for (int i = 0; i < DEFAULT_SIZE; i++) {
@@ -197,6 +205,9 @@ int main(int argc, char *argv[]) {
   } else if (strcmp(argv[1], "test_game_shuffle_orientation") == 0) {
     ok = test_game_shuffle_orientation() == 0;
   } else if (strcmp(argv[1], "test_game_print") == 0) {
+    ok = test_game_print() == 0;
+  } 
+  else if (strcmp(argv[1], "test_game_redo") == 0) {
     ok = test_game_print() == 0;
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
