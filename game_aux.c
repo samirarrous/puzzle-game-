@@ -44,6 +44,8 @@ char* piece_to_char(shape s, direction d) {
       return "┬";
     else if (d == WEST)
       return "┤";
+  } else if (s == CROSS) {
+    return "+";
   }
   return "?";
 }
@@ -211,8 +213,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
       return false;
     }
     return true;
-  }
-  else{
+  } else {
     if (d == NORTH) {
       *pi_next = (i == 0) ? g->nb_rows - 1 : i - 1;
     } else if (d == SOUTH) {
@@ -222,7 +223,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
     } else if (d == EAST) {
       *pj_next = (j == g->nb_cols - 1) ? 0 : j + 1;
     } else {
-      return false; 
+      return false;
     }
     return true;
   }

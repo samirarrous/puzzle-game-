@@ -1,10 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "game_ext.h"
-#include "queue.h"
+
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
+#include "queue.h"
 
 bool check_default(game g) {
   return game_get_piece_shape(g, 0, 0) == 3 &&
