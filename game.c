@@ -182,6 +182,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
   if (g==NULL){
     exit(EXIT_FAILURE);
   }
+  g->toredo = queue_push_head(g->toredo, g->toundu->head); //adding the last move in the queue if the player want to redo it
   if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     fprintf(stderr, "Cordonnées invalides\n");
     return;
@@ -202,6 +203,8 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
     new_orientation -= NB_DIRS;
   }
   g->direction[i][j] = new_orientation;
+  g->toundu = queue_push_head(g->toundu, move); //adding the last move in the queue if the player want to undo it
+  g->toredo = queue_clear(g->toredo);
 }
 
 bool game_won(cgame g){
