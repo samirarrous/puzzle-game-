@@ -167,7 +167,14 @@ bool test_is_connected() {
   game_delete(g);
   return test1 && test2 && test3;
 }
-
+bool test_game_undo() {
+  game g = game_default();
+  game_play_move(g, 0, 0, 1);
+  game_undo(g);
+  bool test1 = check_default(g);
+  game_delete(g);
+  return test1;
+}
 bool test_default() {
   game g = game_default();
   bool test1 = (g != NULL);
@@ -198,7 +205,11 @@ int main(int argc, char* argv[]) {
     ok = test_get_ajacent_square();
   } else if (strcmp("has_half_edge", argv[1]) == 0) {
     ok = test_has_half_edge();
-  } else {
+  } 
+  else if (strcmp("game_undo", argv[1]) == 0) {
+    ok = test_game_undo();
+  } 
+  else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
   }
@@ -210,3 +221,4 @@ int main(int argc, char* argv[]) {
     return EXIT_FAILURE;
   }
 }
+
