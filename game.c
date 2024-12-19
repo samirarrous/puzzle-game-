@@ -210,19 +210,22 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
   queue_clear(g->toredo); // clearing the redo queue
 }
 
-bool game_won(cgame g){
-  if (g==NULL){
+bool game_won(cgame g) {
+  if (g == NULL) {
+    fprintf(stderr, "error, pointer is not valid\n");
     exit(EXIT_FAILURE);
   }
-  for (uint i = 0; i < g->nb_cols; i++) {
-    for (uint j = 0; j < g->nb_rows; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY) {
+  shape final_shape = g->shape[0][0];
+  direction final_direction = g->direction[0][0];
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
+      if (g->shape[i][j] != final_shape || g->direction[i][j] != final_direction) {
         return false;
       }
     }
   }
+      
   return true;
- 
 }
 
 void game_reset_orientation(game g){
