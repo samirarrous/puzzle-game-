@@ -204,13 +204,18 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
 }
 
 bool game_won(cgame g){
-  if(g==NULL){
+  if (g==NULL){
     exit(EXIT_FAILURE);
   }
-  if(!game_is_connected(g)||!game_is_well_paired(g)){
-    return false;
+  for (uint i = 0; i < g->nb_cols; i++) {
+    for (uint j = 0; j < g->nb_rows; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY) {
+        return false;
+      }
+    }
   }
   return true;
+ 
 }
 
 void game_reset_orientation(game g){
