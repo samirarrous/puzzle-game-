@@ -1,8 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "game_ext.h"
+
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
 #include "queue.h"
 
 int main() {
@@ -20,10 +21,10 @@ int main() {
       printf("Entrez 'z' pour annuler le dernier coup. \n ");
       printf("Entrez 'y' pour refaire le dernier coup. \n ");
     }
-    if(c=='z'){
+    if (c == 'z') {
       game_undo(g);
     }
-    if(c=='y'){
+    if (c == 'y') {
       game_redo(g);
     }
     if (c == 'r') {
@@ -49,7 +50,6 @@ int main() {
       if (c == 'a') {
         game_play_move(g, i, j, -1);
       }
-      
     }
   }
 

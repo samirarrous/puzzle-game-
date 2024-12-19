@@ -1,7 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include "game_ext.h"
+#include "queue.h"
 #include "game.h"
 #include "game_aux.h"
 
@@ -205,11 +206,9 @@ int main(int argc, char* argv[]) {
     ok = test_get_ajacent_square();
   } else if (strcmp("has_half_edge", argv[1]) == 0) {
     ok = test_has_half_edge();
-  } 
-  else if (strcmp("game_undo", argv[1]) == 0) {
+  } else if (strcmp("game_undo", argv[1]) == 0) {
     ok = test_game_undo();
-  } 
-  else {
+  } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
   }
@@ -221,4 +220,3 @@ int main(int argc, char* argv[]) {
     return EXIT_FAILURE;
   }
 }
-

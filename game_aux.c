@@ -4,10 +4,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "game_ext.h"
-#include "queue.h"
-#include "game_struct.h"
 
+#include "game_ext.h"
+#include "game_struct.h"
+#include "queue.h"
 
 char* piece_to_char(shape s, direction d) {
   if (s == EMPTY) {
@@ -75,7 +75,7 @@ void game_print(cgame g) {
 }
 
 game game_default(void) {
-  game g = game_new_empty_ext(5, 5,false);
+  game g = game_new_empty_ext(5, 5, false);
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
@@ -194,24 +194,38 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
   }
   *pi_next = i;
   *pj_next = j;
-
-  if (d == NORTH) {
-    if (i == 0) return false;
-    (*pi_next)--;
-  } else if (d == SOUTH) {
-    if (i >= g->nb_cols - 1) return false;
-    (*pi_next)++;
-  } else if (d == WEST) {
-    if (j == 0) return false;
-    (*pj_next)--;
-  } else if (d == EAST) {
-    if (j >= g->nb_rows - 1) return false;
-    (*pj_next)++;
-  } else {
-    return false;
+  if (!game_is_wrapping(g)) {
+    if (d == NORTH) {
+      if (i == 0) return false;
+      (*pi_next)--;
+    } else if (d == SOUTH) {
+      if (i >= g->nb_cols - 1) return false;
+      (*pi_next)++;
+    } else if (d == WEST) {
+      if (j == 0) return false;
+      (*pj_next)--;
+    } else if (d == EAST) {
+      if (j >= g->nb_rows - 1) return false;
+      (*pj_next)++;
+    } else {
+      return false;
+    }
+    return true;
   }
-
-  return true;
+  else{
+    if (d == NORTH) {
+      *pi_next = (i == 0) ? g->nb_rows - 1 : i - 1;
+    } else if (d == SOUTH) {
+      *pi_next = (i == g->nb_rows - 1) ? 0 : i + 1;
+    } else if (d == WEST) {
+      *pj_next = (j == 0) ? g->nb_cols - 1 : j - 1;
+    } else if (d == EAST) {
+      *pj_next = (j == g->nb_cols - 1) ? 0 : j + 1;
+    } else {
+      return false; 
+    }
+    return true;
+  }
 }
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL || i >= g->nb_cols || j >= g->nb_rows) {

@@ -3,12 +3,11 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "queue.h"
+
 #include "game_aux.h"
-#include "game_struct.h"
 #include "game_ext.h"
-
-
+#include "game_struct.h"
+#include "queue.h"
 
 game game_new_empty(void) {
   game g = malloc(sizeof(struct game_s));
@@ -89,8 +88,8 @@ game game_new(shape* shapes, direction* orientations) {
   return g;
 }
 
- game game_copy (cgame g){
-  if (g==NULL){
+game game_copy(cgame g) {
+  if (g == NULL) {
     exit(EXIT_FAILURE);
   }
   game copie = game_new_empty();
@@ -100,31 +99,31 @@ game game_new(shape* shapes, direction* orientations) {
       game_set_piece_orientation(copie, i, j, g->direction[i][j]);
     }
   }
-    return copie;
- 
- }
+  return copie;
+}
 
- bool game_equal (cgame g1, cgame g2, bool ignore_orientation){
-   if (g1==NULL || g2==NULL){
+bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
+  if (g1 == NULL || g2 == NULL) {
     exit(EXIT_FAILURE);
   }
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      if (game_get_piece_shape(g1, i, j)!=game_get_piece_shape(g2, i, j)){
+      if (game_get_piece_shape(g1, i, j) != game_get_piece_shape(g2, i, j)) {
         return false;
       }
-      if (ignore_orientation!=false){
-        if (game_get_piece_orientation(g1, i, j)!=game_get_piece_orientation(g2, i, j)){
+      if (ignore_orientation != false) {
+        if (game_get_piece_orientation(g1, i, j) !=
+            game_get_piece_orientation(g2, i, j)) {
           return false;
         }
       }
     }
   }
   return true;
- }
+}
 
-void game_delete(game g){
-  if (g==NULL){
+void game_delete(game g) {
+  if (g == NULL) {
     exit(EXIT_FAILURE);
   }
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
@@ -156,9 +155,8 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
   g->direction[i][j] = o;
 }
 
-
-direction game_get_piece_orientation(cgame g, uint i, uint j){
-  if(g==NULL){
+direction game_get_piece_orientation(cgame g, uint i, uint j) {
+  if (g == NULL) {
     exit(EXIT_FAILURE);
   }
   if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
@@ -176,29 +174,28 @@ shape game_get_piece_shape(cgame g, uint i, uint j) {
   return g->shape[i][j];
 }
 
-
-
-void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
-  if (g==NULL){
+void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
+  if (g == NULL) {
     exit(EXIT_FAILURE);
   }
   if (!queue_is_empty(g->toundu)) {
-    move *last_move = queue_pop_head(g->toundu);
-    queue_push_head(g->toredo, last_move);   //adding the last move in the queue if the player want to redo it
+    move* last_move = queue_pop_head(g->toundu);
+    queue_push_head(g->toredo, last_move);  // adding the last move in the queue
+                                            // if the player want to redo it
   }
   if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     fprintf(stderr, "Cordonnées invalides\n");
     return;
   }
-  int new_orientation = g->direction[i][j]+nb_quarter_turns;
-  move *move = malloc(sizeof(move));
-    if (move == NULL) {
-        fprintf(stderr, "Erreur d'allocation mémoire\n");
-        exit(EXIT_FAILURE);
-    }
-    move->i = i;
-    move->j = j;
-    move->prevor = g->direction[i][j];
+  int new_orientation = g->direction[i][j] + nb_quarter_turns;
+  move* move = malloc(sizeof(move));
+  if (move == NULL) {
+    fprintf(stderr, "Erreur d'allocation mémoire\n");
+    exit(EXIT_FAILURE);
+  }
+  move->i = i;
+  move->j = j;
+  move->prevor = g->direction[i][j];
 
   if (new_orientation < 0) {
     new_orientation += NB_DIRS;
@@ -206,8 +203,8 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
     new_orientation -= NB_DIRS;
   }
   g->direction[i][j] = new_orientation;
-  queue_push_head(g->toundu, move); // adding the played move to the undo queue
-  queue_clear(g->toredo); // clearing the redo queue
+  queue_push_head(g->toundu, move);  // adding the played move to the undo queue
+  queue_clear(g->toredo);            // clearing the redo queue
 }
 
 bool game_won(cgame g) {
@@ -219,17 +216,18 @@ bool game_won(cgame g) {
   direction final_direction = g->direction[0][0];
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
-      if (g->shape[i][j] != final_shape || g->direction[i][j] != final_direction) {
+      if (g->shape[i][j] != final_shape ||
+          g->direction[i][j] != final_direction) {
         return false;
       }
     }
   }
-      
+
   return true;
 }
 
-void game_reset_orientation(game g){
-  if(g==NULL){
+void game_reset_orientation(game g) {
+  if (g == NULL) {
     exit(EXIT_FAILURE);
   }
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
@@ -239,8 +237,8 @@ void game_reset_orientation(game g){
   }
 }
 
-void game_shuffle_orientation(game g){
-  if(g==NULL){
+void game_shuffle_orientation(game g) {
+  if (g == NULL) {
     exit(EXIT_FAILURE);
   }
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
@@ -249,7 +247,3 @@ void game_shuffle_orientation(game g){
     }
   }
 }
-
-
-
-

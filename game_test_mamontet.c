@@ -1,10 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "game_ext.h"
-#include "queue.h"
+
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
+#include "queue.h"
 
 int test_dummy(char arg[]) {
   if (strcmp(arg, "dummy") == 0) {
@@ -207,8 +208,7 @@ int main(int argc, char *argv[]) {
     ok = test_game_shuffle_orientation() == 0;
   } else if (strcmp(argv[1], "test_game_print") == 0) {
     ok = test_game_print() == 0;
-  } 
-  else if (strcmp(argv[1], "test_game_redo") == 0) {
+  } else if (strcmp(argv[1], "test_game_redo") == 0) {
     ok = test_game_print() == 0;
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
