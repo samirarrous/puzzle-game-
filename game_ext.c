@@ -124,7 +124,7 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
 }
 
 
-void game_undo(game g, int num_moves) {
+void game_undo(game g) {
   if (g == NULL || queue_is_empty(g->toundo)) {
     fprintf(stderr, "Aucun coup à annuler\n");
     return;
