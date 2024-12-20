@@ -351,10 +351,17 @@ bool game_is_well_paired(cgame g) {
   }
   return true;
 }
-
 bool game_is_connected(cgame g) {
   if (g == NULL) exit(EXIT_FAILURE);
-  bool visited[DEFAULT_SIZE][DEFAULT_SIZE] = {false};
+  
+  bool **visited = malloc(g->nb_cols * sizeof(bool *));
+  for (uint i = 0; i < g->nb_cols; i++) {
+    visited[i] = malloc(g->nb_rows * sizeof(bool));
+    for (uint j = 0; j < g->nb_rows; j++) {
+      visited[i][j] = false;
+    }
+  }
+
   uint start_i = 0, start_j = 0;
   for (uint i = 0; i < g->nb_cols; i++) {
     for (uint j = 0; j < g->nb_rows; j++) {
@@ -367,7 +374,9 @@ bool game_is_connected(cgame g) {
     }
   }
 
-  if (game_get_piece_shape(g, start_i, start_j) == EMPTY) return true;
+  if (game_get_piece_shape(g, start_i, start_j) == EMPTY) {
+    return true;
+  }
 
   uint stack[g->nb_cols * g->nb_rows][2], top = 0;
   stack[top][0] = start_i, stack[top][1] = start_j, top++;
@@ -388,10 +397,14 @@ bool game_is_connected(cgame g) {
     }
   }
 
-  for (uint i = 0; i < g->nb_cols; i++)
-    for (uint j = 0; j < g->nb_rows; j++)
-      if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j])
+  for (uint i = 0; i < g->nb_cols; i++) {
+    for (uint j = 0; j < g->nb_rows; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {
         return false;
+      }
+    }
+  }
 
   return true;
 }
+
