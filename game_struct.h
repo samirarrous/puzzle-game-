@@ -15,7 +15,7 @@ typedef struct game_s {
   uint nb_rows;
   uint nb_cols;
   bool is_wrapping;
-  queue *toundu;
+  queue *toundo;
   queue *toredo;
 } game_s;
 

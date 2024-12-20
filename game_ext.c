@@ -39,7 +39,7 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   g->nb_rows = nb_rows;
   g->nb_cols = nb_cols;
   g->is_wrapping = wrapping;
-  g->toundu = queue_new();
+  g->toundo = queue_new();
   g->toredo = queue_new();
 
   g->shape = malloc(nb_rows * sizeof(shape *));
@@ -118,19 +118,19 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
   g->nb_rows = nb_rows;
   g->nb_cols = nb_cols;
   g->is_wrapping = wrapping;
-  g->toundu = queue_new();
+  g->toundo = queue_new();
   g->toredo = queue_new();
   return g;
 }
 
 void game_undo(game g) {
-  if (g == NULL || queue_is_empty(g->toundu)) {
+  if (g == NULL || queue_is_empty(g->toundo)) {
     fprintf(stderr, "Aucun coup à annuler\n");
     return;
   }
 
   // Dépiler le dernier coup de toundu
-  move *last_move = queue_pop_head(g->toundu);
+  move *last_move = queue_pop_head(g->toundo);
 
   if (last_move == NULL) {
     fprintf(stderr, "Erreur : aucun coup disponible\n");
@@ -173,6 +173,6 @@ void game_redo(game g) {
                   [last_undone_move->j];  // Sauvegarder l'état actuel
   g->direction[last_undone_move->i][last_undone_move->j] =
       last_undone_move->prevor;
-  queue_push_head(g->toundu, undo_move);
+  queue_push_head(g->toundo, undo_move);
   free(last_undone_move);
 }
