@@ -189,44 +189,49 @@ game game_default_solution(void) {
   return g;
 }
 
-bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
-                             uint* pi_next, uint* pj_next) {
-  if (g == NULL || pi_next == NULL || pj_next == NULL) {
+bool game_get_adjacent_square(game g, uint i, uint j, direction d, uint* pi_next, uint* pj_next) {
+    if (i >= g->nb_rows || j >= g->nb_cols || !pi_next || !pj_next) {
+        return false;
+    }
+
+    *pi_next = i;
+    *pj_next = j;
+
+    if (d == NORTH) {
+        if (i > 0) {
+            *pi_next = i - 1;
+            return true;
+        } else if (g->is_wrapping) {
+            *pi_next = g->nb_rows - 1;
+            return true;
+        }
+    } else if (d == EAST) {
+        if (j < g->nb_cols - 1) {
+            *pj_next = j + 1;
+            return true;
+        } else if (g->is_wrapping) {
+            *pj_next = 0;
+            return true;
+        }
+    } else if (d == SOUTH) {
+        if (i < g->nb_rows - 1) {
+            *pi_next = i + 1;
+            return true;
+        } else if (g->is_wrapping) {
+            *pi_next = 0;
+            return true;
+        }
+    } else if (d == WEST) {
+        if (j > 0) {
+            *pj_next = j - 1;
+            return true;
+        } else if (g->is_wrapping) {
+            *pj_next = g->nb_cols - 1;
+            return true;
+        }
+    }
+
     return false;
-  }
-  *pi_next = i;
-  *pj_next = j;
-  if (!game_is_wrapping(g)) {
-    if (d == NORTH) {
-      if (i == 0) return false;
-      (*pi_next)--;
-    } else if (d == SOUTH) {
-      if (i >= g->nb_cols - 1) return false;
-      (*pi_next)++;
-    } else if (d == WEST) {
-      if (j == 0) return false;
-      (*pj_next)--;
-    } else if (d == EAST) {
-      if (j >= g->nb_rows - 1) return false;
-      (*pj_next)++;
-    } else {
-      return false;
-    }
-    return true;
-  } else {
-    if (d == NORTH) {
-      *pi_next = (i == 0) ? g->nb_rows - 1 : i - 1;
-    } else if (d == SOUTH) {
-      *pi_next = (i == g->nb_rows - 1) ? 0 : i + 1;
-    } else if (d == WEST) {
-      *pj_next = (j == 0) ? g->nb_cols - 1 : j - 1;
-    } else if (d == EAST) {
-      *pj_next = (j == g->nb_cols - 1) ? 0 : j + 1;
-    } else {
-      return false;
-    }
-    return true;
-  }
 }
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL || i >= g->nb_cols || j >= g->nb_rows) {
