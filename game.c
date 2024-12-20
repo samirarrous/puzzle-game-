@@ -132,6 +132,8 @@ void game_delete(game g) {
   }
   free(g->shape);
   free(g->direction);
+  free(g->toundo);
+  free(g->toredo);
   free(g);
 }
 
@@ -178,6 +180,9 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
+  if (!queue_is_empty(g->toredo)) {
+    queue_clear(g->toundo);            
+}
   if (i >= g->nb_cols || j >= g->nb_rows) {
     fprintf(stderr, "Cordonnées invalides\n");
     return;
