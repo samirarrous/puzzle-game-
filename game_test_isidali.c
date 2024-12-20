@@ -5,6 +5,9 @@
 
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
+#include "game_struct.h"
+#include "queue.h"
 
 // Tests ci-dessous:
 int test_dummy() { return EXIT_SUCCESS; }
@@ -253,7 +256,7 @@ int main(int argc, char *argv[]) {
   if (strcmp(argv[1], "game_nb_rows") == 0) {
     return test_game_nb_rows();
   }
-  
+
   fprintf(stderr, "Test '%s' inconnu.\n", argv[1]);
   return EXIT_FAILURE;
 }
