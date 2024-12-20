@@ -178,7 +178,7 @@ int test_game_delete() {
 int test_game_nb_cols(){
   game g = game_new_empty_ext(5, 5, true);
   if(game_nb_cols(g)!= 5){
-    game_delete_ext(g);
+    game_delete(g);
     return EXIT_FAILURE;
   }
   return EXIT_SUCCESS;
@@ -187,7 +187,7 @@ int test_game_nb_cols(){
 int test_game_nb_rows(){
   game g = game_new_empty_ext(5, 5, true);
   if(game_nb_rows(g)!= 5){
-    game_delete_ext(g);
+    game_delete(g);
     return EXIT_FAILURE;
   }
   return EXIT_SUCCESS;
