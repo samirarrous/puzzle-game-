@@ -173,20 +173,20 @@ int test_game_delete() {
   game_delete(g);
 
   return EXIT_SUCCESS;
-} 
+}
 
-int test_game_nb_cols(){
+int test_game_nb_cols() {
   game g = game_new_empty_ext(5, 5, true);
-  if(game_nb_cols(g)!= 5){
+  if (game_nb_cols(g) != 5) {
     game_delete(g);
     return EXIT_FAILURE;
   }
   return EXIT_SUCCESS;
 }
 
-int test_game_nb_rows(){
+int test_game_nb_rows() {
   game g = game_new_empty_ext(5, 5, true);
-  if(game_nb_rows(g)!= 5){
+  if (game_nb_rows(g) != 5) {
     game_delete(g);
     return EXIT_FAILURE;
   }
@@ -213,8 +213,6 @@ int test_game_new_ext() {
   game_delete(g);
   return EXIT_SUCCESS;
 }
-
-
 
 int main(int argc, char *argv[]) {
   if (argc != 2) {

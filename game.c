@@ -132,6 +132,8 @@ void game_delete(game g) {
   }
   free(g->shape);
   free(g->direction);
+  queue_clear(g->toredo);
+  queue_clear(g->toundo);
   free(g->toundo);
   free(g->toredo);
   free(g);
@@ -180,9 +182,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
-  if (!queue_is_empty(g->toredo)) {
-    queue_clear(g->toundo);            
-}
+
   if (i >= g->nb_cols || j >= g->nb_rows) {
     fprintf(stderr, "Cordonnées invalides\n");
     return;
@@ -193,7 +193,6 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     fprintf(stderr, "Erreur d'allocation mémoire\n");
     exit(EXIT_FAILURE);
   }
-  
 
   if (new_orientation < 0) {
     new_orientation += NB_DIRS;
@@ -204,8 +203,8 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   move->j = j;
   move->prevor = new_orientation;
   g->direction[i][j] = new_orientation;
-  queue_push_head(g->toundo, move);  
-  queue_clear(g->toredo);            
+  queue_push_head(g->toundo, move);
+  queue_clear(g->toredo);
 }
 
 bool game_won(cgame g) {

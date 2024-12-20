@@ -123,7 +123,6 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
   return g;
 }
 
-
 void game_undo(game g) {
   if (g == NULL || queue_is_empty(g->toundo)) {
     fprintf(stderr, "Aucun coup à annuler\n");
@@ -145,7 +144,6 @@ void game_undo(game g) {
   g->direction[last_move->i][last_move->j] = last_move->prevor;
   queue_push_head(g->toredo, redo_move);
 
-  
   free(last_move);
 }
 void game_redo(game g) {
