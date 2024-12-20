@@ -170,7 +170,48 @@ int test_game_delete() {
   game_delete(g);
 
   return EXIT_SUCCESS;
+} 
+
+int test_game_nb_cols(){
+  game g = game_new_empty_ext(5, 5, true);
+  if(game_nb_cols(g)!= 5){
+    game_delete_ext(g);
+    return EXIT_FAILURE;
+  }
+  return EXIT_SUCCESS;
 }
+
+int test_game_nb_rows(){
+  game g = game_new_empty_ext(5, 5, true);
+  if(game_nb_rows(g)!= 5){
+    game_delete_ext(g);
+    return EXIT_FAILURE;
+  }
+  return EXIT_SUCCESS;
+}
+
+int test_game_new_ext() {
+  uint nb_rows = 5;
+  uint nb_cols = 5;
+  shape shapes[25] = {EMPTY};
+  direction orientations[25] = {NORTH};
+
+  game g = game_new_ext(nb_rows, nb_cols, shapes, orientations, true);
+
+  for (uint i = 0; i < nb_rows; i++) {
+    for (uint j = 0; j < nb_cols; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY ||
+          game_get_piece_orientation(g, i, j) != NORTH) {
+        game_delete(g);
+        return EXIT_FAILURE;
+      }
+    }
+  }
+  game_delete(g);
+  return EXIT_SUCCESS;
+}
+
+
 
 int main(int argc, char *argv[]) {
   if (argc != 2) {
@@ -203,6 +244,16 @@ int main(int argc, char *argv[]) {
   if (strcmp(argv[1], "game_set_piece_orientation") == 0) {
     return test_game_set_piece_orientation();
   }
+  if (strcmp(argv[1], "game_nb_cols") == 0) {
+    return test_game_nb_cols();
+  }
+  if (strcmp(argv[1], "game_new_ext") == 0) {
+    return test_game_new_ext();
+  }
+  if (strcmp(argv[1], "game_nb_rows") == 0) {
+    return test_game_nb_rows();
+  }
+  
   fprintf(stderr, "Test '%s' inconnu.\n", argv[1]);
   return EXIT_FAILURE;
 }
