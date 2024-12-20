@@ -188,14 +188,15 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     fprintf(stderr, "Erreur d'allocation mémoire\n");
     exit(EXIT_FAILURE);
   }
-  move->i = i;
-  move->j = j;
+  
 
   if (new_orientation < 0) {
     new_orientation += NB_DIRS;
   } else if (new_orientation >= NB_DIRS) {
     new_orientation -= NB_DIRS;
   }
+  move->i = i;
+  move->j = j;
   move->prevor = new_orientation;
   g->direction[i][j] = new_orientation;
   queue_push_head(g->toundo, move);  
