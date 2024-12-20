@@ -130,53 +130,34 @@ void game_undo(game g, int num_moves) {
     return;
   }
 
-  for (int k = 0; k < num_moves; k++) {
-    if (queue_is_empty(g->toundo)) {
-      fprintf(stderr, "Pas assez de coups à annuler\n");
-      return;
-    }
-
+  // Dépiler le dernier coup de toundo
+  move *last_move = queue_pop_head(g->toundo);
   if (last_move == NULL) {
     fprintf(stderr, "Erreur : aucun coup disponible\n");
     return;
   }
-    // Dépiler le dernier coup de toundo
-    move *last_move = queue_pop_head(g->toundo);
-     if (last_move == NULL) {
-      fprintf(stderr, "Erreur : aucun coup disponible\n");
-      return;
-    }
 
   // Créer une nouvelle instance pour toredo
   move *redo_move = malloc(sizeof(move));
   if (redo_move == NULL) {
     fprintf(stderr, "Erreur d'allocation mémoire\n");
     exit(EXIT_FAILURE);
-   
+  }
 
-    // Créer une nouvelle instance pour toredo
-    move *redo_move = malloc(sizeof(move));
-    if (redo_move == NULL) {
-      fprintf(stderr, "Erreur d'allocation mémoire\n");
-      exit(EXIT_FAILURE);
-    }
-    
+  // Copier les informations du dernier coup
   redo_move->i = last_move->i;
-    redo_move->j = last_move->j;
-    redo_move->prevor = g->direction[last_move->i][last_move->j];  // État actuel
+  redo_move->j = last_move->j;
+  redo_move->prevor = g->direction[last_move->i][last_move->j];  // État actuel
 
-    // Restaurer l'état précédent
-    g->direction[last_move->i][last_move->j] = last_move->prevor;
+  // Restaurer l'état précédent
+  g->direction[last_move->i][last_move->j] = last_move->prevor;
 
-    // Pousser le coup dans la pile toredo
-    queue_push_head(g->toredo, redo_move);
+  // Pousser le coup dans la pile toredo
+  queue_push_head(g->toredo, redo_move);
 
-    // Libérer la mémoire du dernier coup
-    free(last_move);
-  }
-  }
+  // Libérer la mémoire du dernier coup
+  free(last_move);
 }
-
 void game_redo(game g) {
   if (g == NULL || queue_is_empty(g->toredo)) {
     fprintf(stderr, "Aucun coup à rejouer\n");
