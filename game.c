@@ -182,8 +182,8 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
   if (g==NULL){
     exit(EXIT_FAILURE);
   }
-  if (!queue_is_empty(g->toundu)) {
-    move *last_move = queue_pop_head(g->toundu);
+  if (!queue_is_empty(g->toundo)) {
+    move *last_move = queue_pop_head(g->toundo);
     queue_push_head(g->toredo, last_move);   //adding the last move in the queue if the player want to redo it
   }
   if (i >= g->nb_cols || j >= g->nb_rows) {
@@ -206,7 +206,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
     new_orientation -= NB_DIRS;
   }
   g->direction[i][j] = new_orientation;
-  queue_push_head(g->toundu, move); // adding the played move to the undo queue
+  queue_push_head(g->toundo, move); // adding the played move to the undo queue
   queue_clear(g->toredo); // clearing the redo queue
 }
 
