@@ -113,7 +113,7 @@ int test_game_get_piece_orientation() {
 }
 
 int test_game_play_move() {
-  game g = game_new_empty();
+  game g = game_default();
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       game_set_piece_orientation(g, j, i, NORTH);
