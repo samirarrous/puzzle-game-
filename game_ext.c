@@ -102,7 +102,7 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
     g->shape[i] = (shape *)malloc(nb_cols * sizeof(shape));
     g->direction[i] = (direction *)malloc(nb_cols * sizeof(direction));
     if (g->shape[i] == NULL || g->direction[i] == NULL) {
-      fprintf(stderr, "Memory allocation error: shape[%u] or direction[%u]\n", i, i);
+      fprintf(stderr, "Memory allocation error\n");
       
       for (uint k = 0; k < i; k++) {
         free(g->shape[k]);
@@ -114,9 +114,9 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
       exit(EXIT_FAILURE);
     }
   }
-  for (uint i = 0; i < nb_rows; i++) {
-    for (uint j = 0; j < nb_cols; j++) {
-      uint index = i * nb_cols + j;
+  for (uint i = 0; i < nb_cols; i++) {
+    for (uint j = 0; j < nb_rows; j++) {
+      uint index = i * nb_rows + j;
       g->shape[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
       g->direction[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
     }
