@@ -77,25 +77,33 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
   if (nb_rows == 0 || nb_cols == 0) {
+    fprintf(stderr, "Invalid dimensions: nb_rows and nb_cols must be greater than 0\n");
     exit(EXIT_FAILURE);
   }
-
-  game g = malloc(sizeof(struct game_s));
+  game g = (game)malloc(sizeof(struct game_s));
   if (g == NULL) {
+    fprintf(stderr, "Memory allocation error: game structure\n");
     exit(EXIT_FAILURE);
   }
 
-  g->shape = malloc(nb_rows * sizeof(shape *));
-  g->direction = malloc(nb_rows * sizeof(direction *));
+  g->nb_rows = nb_rows;
+  g->nb_cols = nb_cols;
+  g->is_wrapping = wrapping;
+
+  g->shape = (shape **)malloc(nb_rows * sizeof(shape *));
+  g->direction = (direction **)malloc(nb_rows * sizeof(direction *));
   if (g->shape == NULL || g->direction == NULL) {
+    fprintf(stderr, "Memory allocation error: shape or direction arrays\n");
     free(g);
     exit(EXIT_FAILURE);
   }
 
   for (uint i = 0; i < nb_rows; i++) {
-    g->shape[i] = malloc(nb_cols * sizeof(shape));
-    g->direction[i] = malloc(nb_cols * sizeof(direction));
+    g->shape[i] = (shape *)malloc(nb_cols * sizeof(shape));
+    g->direction[i] = (direction *)malloc(nb_cols * sizeof(direction));
     if (g->shape[i] == NULL || g->direction[i] == NULL) {
+      fprintf(stderr, "Memory allocation error: shape[%u] or direction[%u]\n", i, i);
+      
       for (uint k = 0; k < i; k++) {
         free(g->shape[k]);
         free(g->direction[k]);
@@ -106,7 +114,6 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
       exit(EXIT_FAILURE);
     }
   }
-
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
       uint index = i * nb_cols + j;
@@ -115,11 +122,33 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
     }
   }
 
-  g->nb_rows = nb_rows;
-  g->nb_cols = nb_cols;
-  g->is_wrapping = wrapping;
   g->toundo = queue_new();
+  if (g->toundo == NULL) {
+    fprintf(stderr, "Memory allocation error\n");
+    for (uint i = 0; i < nb_rows; i++) {
+      free(g->shape[i]);
+      free(g->direction[i]);
+    }
+    free(g->shape);
+    free(g->direction);
+    free(g);
+    exit(EXIT_FAILURE);
+  }
+
   g->toredo = queue_new();
+  if (g->toredo == NULL) {
+    fprintf(stderr, "Memory allocation error\n");
+    queue_free(g->toundo); 
+    for (uint i = 0; i < nb_rows; i++) {
+      free(g->shape[i]);
+      free(g->direction[i]);
+    }
+    free(g->shape);
+    free(g->direction);
+    free(g);
+    exit(EXIT_FAILURE);
+  }
+
   return g;
 }
 
