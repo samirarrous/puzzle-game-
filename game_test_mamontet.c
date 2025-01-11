@@ -84,6 +84,10 @@ int test_game_get_piece_shape() {
       }
     }
   }
+  game_set_piece_shape(g, 1, 1, CROSS);
+  if (game_get_piece_shape(g, 1, 1) != CROSS) {
+    return 1;
+  }
   return 0;
 }
 int test_game_won() {

@@ -186,6 +186,12 @@ bool test_default() {
   return test1 && test2;
 }
 
+bool test_game_nb_rows(){
+  game g = game_new_empty_ext(5, 5, true);
+  bool test1= (game_nb_rows(g)==5);
+  return test1;
+}
+
 int test_dummy() { exit(EXIT_SUCCESS); }
 
 int main(int argc, char* argv[]) {
@@ -209,6 +215,8 @@ int main(int argc, char* argv[]) {
     ok = test_has_half_edge();
   } else if (strcmp("game_undo", argv[1]) == 0) {
     ok = test_game_undo();
+  } else if (strcmp("game_nb_rows", argv[1]) == 0) {
+    ok = test_game_nb_rows();  
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);

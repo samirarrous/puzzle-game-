@@ -114,9 +114,9 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
       exit(EXIT_FAILURE);
     }
   }
-  for (uint i = 0; i < nb_cols; i++) {
-    for (uint j = 0; j < nb_rows; j++) {
-      uint index = i * nb_rows + j;
+  for (uint i = 0; i < nb_rows; i++) {
+    for (uint j = 0; j < nb_cols; j++) {
+      uint index = i * nb_cols + j;
       g->shape[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
       g->direction[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
     }
