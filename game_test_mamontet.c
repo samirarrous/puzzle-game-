@@ -1,10 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
+#include "game_struct.h"
 #include "queue.h"
 bool check_default(game g) {
   return game_get_piece_shape(g, 0, 0) == 3 &&
@@ -244,6 +244,26 @@ int test_game_print() {
   return 0;
 }
 
+int test_game_new_empty_ext(){
+  game g = game_new_empty_ext(5,5,true);
+  if (g == NULL) {
+    return 1;
+  }
+
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      shape shape = game_get_piece_shape(g, i, j);
+      direction orientation = game_get_piece_orientation(g, i, j);
+      if (shape != EMPTY || orientation != NORTH) {
+        game_delete(g);
+        return 1;
+      }
+    }
+  }
+  game_delete(g);
+  return 0;
+}
+
 int main(int argc, char *argv[]) {
   fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
   bool ok = false;
@@ -264,6 +284,8 @@ int main(int argc, char *argv[]) {
     ok = test_game_shuffle_orientation() == 0;
   } else if (strcmp(argv[1], "test_game_print") == 0) {
     ok = test_game_print() == 0;
+  } else if (strcmp(argv[1], "test_game_new_emty_ext") == 0) {
+    ok = test_game_new_empty_ext() == 0;
   } else if (strcmp(argv[1], "test_game_redo") == 0) {
     ok = test_game_print() == 0;
   } else {
