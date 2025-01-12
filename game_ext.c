@@ -47,7 +47,7 @@ uint game_nb_rows(cgame g) {
 
 game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   game g = malloc(sizeof(struct game_s));
-  if (g == NULL) {
+  if (g == NULL || nb_cols == 0 || nb_rows == 0) {
     return NULL;
   }
 
