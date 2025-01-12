@@ -95,18 +95,17 @@ game game_new(shape* shapes, direction* orientations) {
 
 game game_copy(cgame g) {
     if (g == NULL) {
-        return NULL;  
+        return NULL;
     }
-
-    game copie = game_new_empty();
+    game copie = game_new(g->shape, g->direction);
     if (copie == NULL) {
-        return NULL;  
+        return NULL;
     }
 
     for (uint i = 0; i < g->nb_cols; i++) {
         for (uint j = 0; j < g->nb_rows; j++) {
-            game_set_piece_shape(copie, i, j, g->shape[i][j]);
-            game_set_piece_orientation(copie, i, j, g->direction[i][j]);
+            copie->shape[i][j] = g->shape[i][j];
+            copie->direction[i][j] = g->direction[i][j];
         }
     }
 
