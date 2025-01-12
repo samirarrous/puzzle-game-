@@ -119,45 +119,90 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   return g;
 }
 
-game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
-                  direction *orientations, bool wrapping) {
-  assert(shapes != NULL);
-  assert(orientations != NULL);
 
-  // Validate dimensions
-  if (nb_rows == 0 || nb_cols == 0) {
-    free(shapes);
-    free(orientations);
-    return NULL;
-  }
-
-  // Create the empty game structure
-  game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
+game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes, direction* orientations, bool wrapping) {
+  // Allocate memory for the game structure
+  game g = malloc(sizeof(struct game_s));
   if (g == NULL) {
-    free(shapes);
-    free(orientations);
+    fprintf(stderr, "Memory allocation error\n");
     return NULL;
   }
 
+  // Initialize the game dimensions
+  g->nb_rows = nb_rows;
+  g->nb_cols = nb_cols;
+  g->is_wrapping = wrapping;
+
+  // Allocate memory for the shape and direction arrays
+  g->shape = malloc(nb_rows * sizeof(shape*));
+  if (g->shape == NULL) {
+    fprintf(stderr, "Memory allocation error\n");
+    free(g);
+    return NULL;
+  }
+
+  g->direction = malloc(nb_rows * sizeof(direction*));
+  if (g->direction == NULL) {
+    fprintf(stderr, "Memory allocation error\n");
+    free(g->shape);
+    free(g);
+    return NULL;
+  }
+
+  // Allocate memory for each row of the shape and direction arrays
   for (uint i = 0; i < nb_rows; i++) {
-    for (uint j = 0; j < nb_cols; j++) {
-      uint index = i * nb_cols + j;
-
-      shape s = shapes[index];
-      direction d = orientations[index];
-
-      game_set_piece_shape(g, i, j, s);
-      game_set_piece_orientation(g, i, j, d);
+    g->shape[i] = malloc(nb_cols * sizeof(shape));
+    g->direction[i] = malloc(nb_cols * sizeof(direction));
+    if (g->shape[i] == NULL || g->direction[i] == NULL) {
+      fprintf(stderr, "Memory allocation error\n");
+      for (uint k = 0; k < i; k++) {
+        free(g->shape[k]);
+        free(g->direction[k]);
+      }
+      free(g->shape);
+      free(g->direction);
+      free(g);
+      return NULL;
     }
   }
 
-  // Free the input arrays as they are no longer needed
-  free(shapes);
-  free(orientations);
+  // Initialize the shape and direction arrays based on the provided data
+  for (uint i = 0; i < nb_rows; i++) {
+    for (uint j = 0; j < nb_cols; j++) {
+      if (shapes != NULL) {
+        g->shape[i][j] = shapes[i * nb_cols + j];
+      } else {
+        g->shape[i][j] = 0;  // Default empty shape
+      }
+
+      if (orientations != NULL) {
+        g->direction[i][j] = orientations[i * nb_cols + j];
+      } else {
+        g->direction[i][j] = NORTH;  // Default north orientation
+      }
+    }
+  }
+
+  // Initialize the undo and redo queues
+  g->toundo = queue_new();
+  g->toredo = queue_new();
+
+  if (g->toundo == NULL || g->toredo == NULL) {
+    fprintf(stderr, "Queue allocation error\n");
+    // Free memory for shape and direction arrays
+    for (uint i = 0; i < nb_rows; i++) {
+      free(g->shape[i]);
+      free(g->direction[i]);
+    }
+    free(g->shape);
+    free(g->direction);
+    // Free the game structure itself
+    free(g);
+    return NULL;
+  }
 
   return g;
 }
-
 void game_undo(game g) {
   if (g == NULL || queue_is_empty(g->toundo)) {
     return;
