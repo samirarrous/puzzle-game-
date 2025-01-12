@@ -1,10 +1,10 @@
-Start testing: Jan 12 20:14 CET
+Start testing: Jan 12 21:15 CET
 ----------------------------------------------------------
 1/31 Testing: test_mamontet_dummy
 1/31 Test: test_mamontet_dummy
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_mamontet" "dummy"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_mamontet_dummy" start time: Jan 12 20:14 CET
+"test_mamontet_dummy" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "dummy"
@@ -13,7 +13,7 @@ Test "dummy" finished: SUCCESS
 Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"test_mamontet_dummy" end time: Jan 12 20:14 CET
+"test_mamontet_dummy" end time: Jan 12 21:15 CET
 "test_mamontet_dummy" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -21,15 +21,16 @@ Test Passed.
 2/31 Test: test_mamontet_get_piece_orientation
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_mamontet" "test_game_get_piece_orientation"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_mamontet_get_piece_orientation" start time: Jan 12 20:14 CET
+"test_mamontet_get_piece_orientation" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "test_game_get_piece_orientation"
+Test "test_game_get_piece_orientation" finished: SUCCESS
 <end of output>
-Test time =   0.20 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
-Test Failed.
-"test_mamontet_get_piece_orientation" end time: Jan 12 20:14 CET
+Test Passed.
+"test_mamontet_get_piece_orientation" end time: Jan 12 21:15 CET
 "test_mamontet_get_piece_orientation" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -37,15 +38,16 @@ Test Failed.
 3/31 Test: test_mamontet_play_move
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_mamontet" "test_game_play_move"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_mamontet_play_move" start time: Jan 12 20:14 CET
+"test_mamontet_play_move" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "test_game_play_move"
+Test "test_game_play_move" finished: SUCCESS
 <end of output>
-Test time =   0.19 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
-Test Failed.
-"test_mamontet_play_move" end time: Jan 12 20:14 CET
+Test Passed.
+"test_mamontet_play_move" end time: Jan 12 21:15 CET
 "test_mamontet_play_move" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -53,15 +55,16 @@ Test Failed.
 4/31 Test: test_mamontet_get_piece_shape
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_mamontet" "test_game_get_piece_shape"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_mamontet_get_piece_shape" start time: Jan 12 20:14 CET
+"test_mamontet_get_piece_shape" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "test_game_get_piece_shape"
+Test "test_game_get_piece_shape" finished: SUCCESS
 <end of output>
-Test time =   0.22 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
-Test Failed.
-"test_mamontet_get_piece_shape" end time: Jan 12 20:14 CET
+Test Passed.
+"test_mamontet_get_piece_shape" end time: Jan 12 21:15 CET
 "test_mamontet_get_piece_shape" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -69,15 +72,16 @@ Test Failed.
 5/31 Test: test_mamontet_game_won
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_mamontet" "test_game_won"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_mamontet_game_won" start time: Jan 12 20:14 CET
+"test_mamontet_game_won" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "test_game_won"
+Index out of bounds
 <end of output>
-Test time =   0.23 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Failed.
-"test_mamontet_game_won" end time: Jan 12 20:14 CET
+"test_mamontet_game_won" end time: Jan 12 21:15 CET
 "test_mamontet_game_won" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -85,15 +89,32 @@ Test Failed.
 6/31 Test: test_mamontet_game_shuffle
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_mamontet" "test_game_shuffle_orientation"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_mamontet_game_shuffle" start time: Jan 12 20:14 CET
+"test_mamontet_game_shuffle" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "test_game_shuffle_orientation"
+Test "test_game_shuffle_orientation" finished: SUCCESS
+   0 1 2 3 4 
+   -----------
+0 |┘ ┬ > v > |
+1 |^ ┤ ^ ┬ ┤ |
+2 |< ┴ ┤ ┴ v |
+3 |└ ├ < ┘ > |
+4 |v ├ - | v |
+   -----------
+   0 1 2 3 4 
+   -----------
+0 |┘ ┤ v v < |
+1 |v ┬ < ┴ ┴ |
+2 |> ┴ ┬ ┬ < |
+3 |┘ ├ < └ > |
+4 |> ├ - | v |
+   -----------
 <end of output>
-Test time =   0.18 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
-Test Failed.
-"test_mamontet_game_shuffle" end time: Jan 12 20:14 CET
+Test Passed.
+"test_mamontet_game_shuffle" end time: Jan 12 21:15 CET
 "test_mamontet_game_shuffle" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -101,15 +122,16 @@ Test Failed.
 7/31 Test: test_mamontet_reset_orientation
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_mamontet" "test_game_reset_orientation"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_mamontet_reset_orientation" start time: Jan 12 20:14 CET
+"test_mamontet_reset_orientation" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "test_game_reset_orientation"
+Test "test_game_reset_orientation" finished: SUCCESS
 <end of output>
-Test time =   0.18 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
-Test Failed.
-"test_mamontet_reset_orientation" end time: Jan 12 20:14 CET
+Test Passed.
+"test_mamontet_reset_orientation" end time: Jan 12 21:15 CET
 "test_mamontet_reset_orientation" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -117,7 +139,7 @@ Test Failed.
 8/31 Test: test_mamontet_game_print
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_mamontet" "test_game_print"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_mamontet_game_print" start time: Jan 12 20:14 CET
+"test_mamontet_game_print" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "test_game_print"
@@ -129,7 +151,7 @@ Test "test_game_print" finished: SUCCESS
 Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"test_mamontet_game_print" end time: Jan 12 20:14 CET
+"test_mamontet_game_print" end time: Jan 12 21:15 CET
 "test_mamontet_game_print" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -137,15 +159,16 @@ Test Passed.
 9/31 Test: test_mamontet_game_is_wrapping
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_mamontet" "test_game_is_wrapping"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_mamontet_game_is_wrapping" start time: Jan 12 20:14 CET
+"test_mamontet_game_is_wrapping" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "test_game_is_wrapping"
+Test "test_game_is_wrapping" finished: SUCCESS
 <end of output>
-Test time =   0.17 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
-Test Failed.
-"test_mamontet_game_is_wrapping" end time: Jan 12 20:14 CET
+Test Passed.
+"test_mamontet_game_is_wrapping" end time: Jan 12 21:15 CET
 "test_mamontet_game_is_wrapping" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -153,15 +176,16 @@ Test Failed.
 10/31 Test: test_mamontet_game_new_empty_ext
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_mamontet" "test_game_new_empty_ext"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_mamontet_game_new_empty_ext" start time: Jan 12 20:14 CET
+"test_mamontet_game_new_empty_ext" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "test_game_new_empty_ext"
+Test "test_game_new_empty_ext" finished: SUCCESS
 <end of output>
-Test time =   0.18 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
-Test Failed.
-"test_mamontet_game_new_empty_ext" end time: Jan 12 20:14 CET
+Test Passed.
+"test_mamontet_game_new_empty_ext" end time: Jan 12 21:15 CET
 "test_mamontet_game_new_empty_ext" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -169,7 +193,7 @@ Test Failed.
 11/31 Test: test_mamontet_game_redo
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_mamontet" "test_game_redo"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_mamontet_game_redo" start time: Jan 12 20:14 CET
+"test_mamontet_game_redo" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "test_game_redo"
@@ -181,7 +205,7 @@ Test "test_game_redo" finished: SUCCESS
 Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"test_mamontet_game_redo" end time: Jan 12 20:14 CET
+"test_mamontet_game_redo" end time: Jan 12 21:15 CET
 "test_mamontet_game_redo" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -189,14 +213,14 @@ Test Passed.
 12/31 Test: test_isidali_dummy
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_isidali" "dummy"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_isidali_dummy" start time: Jan 12 20:14 CET
+"test_isidali_dummy" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 <end of output>
 Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"test_isidali_dummy" end time: Jan 12 20:14 CET
+"test_isidali_dummy" end time: Jan 12 21:15 CET
 "test_isidali_dummy" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -204,7 +228,7 @@ Test Passed.
 13/31 Test: test_isidali_game_new_empty
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_isidali" "game_new_empty"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_isidali_game_new_empty" start time: Jan 12 20:14 CET
+"test_isidali_game_new_empty" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 Invalid coordinates
@@ -234,10 +258,10 @@ Invalid coordinates
 Invalid coordinates
 game_test_isidali: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/queue.c:114: queue_clear: Assertion `q' failed.
 <end of output>
-Test time =   0.19 sec
+Test time =   0.17 sec
 ----------------------------------------------------------
 Test Failed.
-"test_isidali_game_new_empty" end time: Jan 12 20:14 CET
+"test_isidali_game_new_empty" end time: Jan 12 21:15 CET
 "test_isidali_game_new_empty" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -245,14 +269,14 @@ Test Failed.
 14/31 Test: test_isidali_game_copy
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_isidali" "game_copy"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_isidali_game_copy" start time: Jan 12 20:14 CET
+"test_isidali_game_copy" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 <end of output>
-Test time =   0.19 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
-Test Failed.
-"test_isidali_game_copy" end time: Jan 12 20:14 CET
+Test Passed.
+"test_isidali_game_copy" end time: Jan 12 21:15 CET
 "test_isidali_game_copy" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -260,7 +284,7 @@ Test Failed.
 15/31 Test: test_isidali_game_new
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_isidali" "game_new"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_isidali_game_new" start time: Jan 12 20:14 CET
+"test_isidali_game_new" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 Invalid coordinates
@@ -290,10 +314,10 @@ Invalid coordinates
 Invalid coordinates
 game_test_isidali: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/queue.c:114: queue_clear: Assertion `q' failed.
 <end of output>
-Test time =   0.18 sec
+Test time =   0.17 sec
 ----------------------------------------------------------
 Test Failed.
-"test_isidali_game_new" end time: Jan 12 20:14 CET
+"test_isidali_game_new" end time: Jan 12 21:15 CET
 "test_isidali_game_new" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -301,14 +325,14 @@ Test Failed.
 16/31 Test: test_isidali_game_equal
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_isidali" "game_equal"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_isidali_game_equal" start time: Jan 12 20:14 CET
+"test_isidali_game_equal" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 <end of output>
-Test time =   0.19 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
-Test Failed.
-"test_isidali_game_equal" end time: Jan 12 20:14 CET
+Test Passed.
+"test_isidali_game_equal" end time: Jan 12 21:15 CET
 "test_isidali_game_equal" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -316,15 +340,15 @@ Test Failed.
 17/31 Test: test_isidali_game_delete
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_isidali" "game_delete"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_isidali_game_delete" start time: Jan 12 20:14 CET
+"test_isidali_game_delete" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 game_test_isidali: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/queue.c:114: queue_clear: Assertion `q' failed.
 <end of output>
-Test time =   0.18 sec
+Test time =   0.16 sec
 ----------------------------------------------------------
 Test Failed.
-"test_isidali_game_delete" end time: Jan 12 20:14 CET
+"test_isidali_game_delete" end time: Jan 12 21:15 CET
 "test_isidali_game_delete" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -332,14 +356,14 @@ Test Failed.
 18/31 Test: test_isidali_game_set_piece_shape
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_isidali" "game_set_piece_shape"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_isidali_game_set_piece_shape" start time: Jan 12 20:14 CET
+"test_isidali_game_set_piece_shape" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 <end of output>
-Test time =   0.18 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
-Test Failed.
-"test_isidali_game_set_piece_shape" end time: Jan 12 20:14 CET
+Test Passed.
+"test_isidali_game_set_piece_shape" end time: Jan 12 21:15 CET
 "test_isidali_game_set_piece_shape" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -347,14 +371,14 @@ Test Failed.
 19/31 Test: test_isidali_game_set_piece_orientation
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_isidali" "game_set_piece_orientation"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_isidali_game_set_piece_orientation" start time: Jan 12 20:14 CET
+"test_isidali_game_set_piece_orientation" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 <end of output>
-Test time =   0.18 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
-Test Failed.
-"test_isidali_game_set_piece_orientation" end time: Jan 12 20:14 CET
+Test Passed.
+"test_isidali_game_set_piece_orientation" end time: Jan 12 21:15 CET
 "test_isidali_game_set_piece_orientation" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -362,14 +386,15 @@ Test Failed.
 20/31 Test: test_isidali_game_nb_cols
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_isidali" "game_nb_cols"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_isidali_game_nb_cols" start time: Jan 12 20:14 CET
+"test_isidali_game_nb_cols" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
+Index out of bounds
 <end of output>
-Test time =   0.18 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Failed.
-"test_isidali_game_nb_cols" end time: Jan 12 20:14 CET
+"test_isidali_game_nb_cols" end time: Jan 12 21:15 CET
 "test_isidali_game_nb_cols" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -377,14 +402,15 @@ Test Failed.
 21/31 Test: test_isidali_game_new_ext
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_isidali" "game_new_ext"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_isidali_game_new_ext" start time: Jan 12 20:14 CET
+"test_isidali_game_new_ext" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
+free(): invalid pointer
 <end of output>
-Test time =   0.16 sec
+Test time =   0.17 sec
 ----------------------------------------------------------
 Test Failed.
-"test_isidali_game_new_ext" end time: Jan 12 20:14 CET
+"test_isidali_game_new_ext" end time: Jan 12 21:15 CET
 "test_isidali_game_new_ext" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -392,7 +418,7 @@ Test Failed.
 22/31 Test: test_saarous_dummy
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_saarous" "dummy"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_saarous_dummy" start time: Jan 12 20:14 CET
+"test_saarous_dummy" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "dummy"
@@ -400,7 +426,7 @@ Output:
 Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"test_saarous_dummy" end time: Jan 12 20:14 CET
+"test_saarous_dummy" end time: Jan 12 21:15 CET
 "test_saarous_dummy" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -408,15 +434,16 @@ Test Passed.
 23/31 Test: test_saarous_is_connected
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_saarous" "is_connected"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_saarous_is_connected" start time: Jan 12 20:14 CET
+"test_saarous_is_connected" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "is_connected"
+Test "is_connected" finished: FAILURE
 <end of output>
-Test time =   0.19 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Failed.
-"test_saarous_is_connected" end time: Jan 12 20:14 CET
+"test_saarous_is_connected" end time: Jan 12 21:15 CET
 "test_saarous_is_connected" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -424,15 +451,16 @@ Test Failed.
 24/31 Test: test_saarous_default
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_saarous" "default"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_saarous_default" start time: Jan 12 20:14 CET
+"test_saarous_default" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "default"
+Test "default" finished: SUCCESS
 <end of output>
-Test time =   0.19 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
-Test Failed.
-"test_saarous_default" end time: Jan 12 20:14 CET
+Test Passed.
+"test_saarous_default" end time: Jan 12 21:15 CET
 "test_saarous_default" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -440,7 +468,7 @@ Test Failed.
 25/31 Test: test_saarous_default_solution
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_saarous" "default_solution"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_saarous_default_solution" start time: Jan 12 20:14 CET
+"test_saarous_default_solution" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "default_solution"
@@ -449,7 +477,7 @@ Index out of bounds
 Test time =   0.00 sec
 ----------------------------------------------------------
 Test Failed.
-"test_saarous_default_solution" end time: Jan 12 20:14 CET
+"test_saarous_default_solution" end time: Jan 12 21:15 CET
 "test_saarous_default_solution" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -457,7 +485,7 @@ Test Failed.
 26/31 Test: test_saarous_is_well_paired
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_saarous" "is_well_paired"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_saarous_is_well_paired" start time: Jan 12 20:14 CET
+"test_saarous_is_well_paired" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "is_well_paired"
@@ -466,7 +494,7 @@ ERROR: INVALID POINTER
 Test time =   0.00 sec
 ----------------------------------------------------------
 Test Failed.
-"test_saarous_is_well_paired" end time: Jan 12 20:14 CET
+"test_saarous_is_well_paired" end time: Jan 12 21:15 CET
 "test_saarous_is_well_paired" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -474,7 +502,7 @@ Test Failed.
 27/31 Test: test_saarous_check_edge
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_saarous" "check_edge"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_saarous_check_edge" start time: Jan 12 20:14 CET
+"test_saarous_check_edge" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "check_edge"
@@ -483,7 +511,7 @@ Index out of bounds
 Test time =   0.00 sec
 ----------------------------------------------------------
 Test Failed.
-"test_saarous_check_edge" end time: Jan 12 20:14 CET
+"test_saarous_check_edge" end time: Jan 12 21:15 CET
 "test_saarous_check_edge" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -491,15 +519,16 @@ Test Failed.
 28/31 Test: test_saarous_get_ajacent_square
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_saarous" "get_ajacent_square"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_saarous_get_ajacent_square" start time: Jan 12 20:14 CET
+"test_saarous_get_ajacent_square" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "get_ajacent_square"
+Test "get_ajacent_square" finished: SUCCESS
 <end of output>
-Test time =   0.18 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
-Test Failed.
-"test_saarous_get_ajacent_square" end time: Jan 12 20:15 CET
+Test Passed.
+"test_saarous_get_ajacent_square" end time: Jan 12 21:15 CET
 "test_saarous_get_ajacent_square" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -507,7 +536,7 @@ Test Failed.
 29/31 Test: test_saarous_has_half_edge
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_saarous" "has_half_edge"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_saarous_has_half_edge" start time: Jan 12 20:15 CET
+"test_saarous_has_half_edge" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "has_half_edge"
@@ -516,7 +545,7 @@ Index out of bounds
 Test time =   0.00 sec
 ----------------------------------------------------------
 Test Failed.
-"test_saarous_has_half_edge" end time: Jan 12 20:15 CET
+"test_saarous_has_half_edge" end time: Jan 12 21:15 CET
 "test_saarous_has_half_edge" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -524,15 +553,16 @@ Test Failed.
 30/31 Test: test_saarous_game_nb_rows
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_saarous" "game_nb_rows"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_saarous_game_nb_rows" start time: Jan 12 20:15 CET
+"test_saarous_game_nb_rows" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "game_nb_rows"
+Index out of bounds
 <end of output>
-Test time =   0.18 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Failed.
-"test_saarous_game_nb_rows" end time: Jan 12 20:15 CET
+"test_saarous_game_nb_rows" end time: Jan 12 21:15 CET
 "test_saarous_game_nb_rows" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -540,16 +570,16 @@ Test Failed.
 31/31 Test: test_saarous_game_undo
 Command: "/home/yazid/Bureau/L2/Projets Techno/TD5/net-a28/game_test_saarous" "game_undo"
 Directory: /home/yazid/Bureau/L2/Projets Techno/TD5/net-a28
-"test_saarous_game_undo" start time: Jan 12 20:15 CET
+"test_saarous_game_undo" start time: Jan 12 21:15 CET
 Output:
 ----------------------------------------------------------
 => Start test "game_undo"
 <end of output>
-Test time =   0.22 sec
+Test time =   0.17 sec
 ----------------------------------------------------------
 Test Failed.
-"test_saarous_game_undo" end time: Jan 12 20:15 CET
+"test_saarous_game_undo" end time: Jan 12 21:15 CET
 "test_saarous_game_undo" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-End testing: Jan 12 20:15 CET
+End testing: Jan 12 21:15 CET
