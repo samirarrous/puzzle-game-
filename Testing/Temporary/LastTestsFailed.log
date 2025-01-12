@@ -3,7 +3,6 @@
 15:test_isidali_game_new
 17:test_isidali_game_delete
 20:test_isidali_game_nb_cols
-21:test_isidali_game_new_ext
 23:test_saarous_is_connected
 25:test_saarous_default_solution
 26:test_saarous_is_well_paired

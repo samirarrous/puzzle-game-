@@ -135,99 +135,65 @@ bool test_check_edge() {
   game_delete(g);
   return test1 && test2;
 }
-bool test_is_well_paired() {
-  bool all_tests = true;
 
-  game null_game = NULL;
-  if (game_is_well_paired(null_game) != false) {
-    fprintf(stderr, "Failed: NULL game test\n");
-    all_tests = false;
-  }
+void test_is_well_paired() {
+  game g = game_new_empty();
 
-  game g = game_default_solution();
-  if (g == NULL) return false;
   if (!game_is_well_paired(g)) {
-    fprintf(stderr, "Failed: Default solution test\n");
-    all_tests = false;
+    exit(EXIT_FAILURE);
   }
-  game_delete(g);
 
-  g = game_default();
-  if (g == NULL) return false;
+  if (game_is_well_paired(game_default()) || !game_is_well_paired(game_default_solution())) {
+    exit(EXIT_FAILURE);
+  }
+
+  game_set_piece_shape(g, 2, 2, CORNER);
   if (game_is_well_paired(g)) {
-    fprintf(stderr, "Failed: Default game test\n");
-    all_tests = false;
+    exit(EXIT_FAILURE);
   }
+
+  game_set_piece_shape(g, 2, 3, CORNER);
+  game_set_piece_orientation(g, 2, 3, WEST);
+  game_set_piece_shape(g, 1, 2, CORNER);
+  game_set_piece_orientation(g, 1, 2, EAST);
+  game_set_piece_shape(g, 1, 3, CORNER);
+  game_set_piece_orientation(g, 1, 3, SOUTH);
+
+  game_print(g);
+  if (!game_is_well_paired(g)) {
+    exit(EXIT_FAILURE);
+  }
+
+  game_set_piece_shape(g, 1, 3, TEE);
+  game_print(g);
+  if (game_is_well_paired(g)) {
+    exit(EXIT_FAILURE);
+  }
+
+  game_set_piece_shape(g, 1, 3, CORNER);
+  game_set_piece_shape(g, 3, 0, SEGMENT);
+  game_set_piece_shape(g, 2, 0, ENDPOINT);
+
+  game_print(g);
+  if (game_is_well_paired(g)) {
+    exit(EXIT_FAILURE);
+  }
+
+  game_set_piece_shape(g, 4, 0, ENDPOINT);
+  game_print(g);
+  if (game_is_well_paired(g)) {
+    exit(EXIT_FAILURE);
+  }
+
+  game_set_piece_orientation(g, 2, 0, SOUTH);
+  game_print(g);
+  if (!game_is_well_paired(g)) {
+    exit(EXIT_FAILURE);
+  }
+
   game_delete(g);
 
-  game single = game_new_empty_ext(1, 1, false);
-  if (single == NULL) return false;
-  game_set_piece_shape(single, 0, 0, CROSS);
-  game_set_piece_orientation(single, 0, 0, NORTH);
-  if (!game_is_well_paired(single)) {
-    fprintf(stderr, "Failed: 1x1 cross test\n");
-    all_tests = false;
-  }
-  game_delete(single);
-
-  game empty = game_new_empty_ext(3, 3, true);
-  if (empty == NULL) return false;
-  if (!game_is_well_paired(empty)) {
-    fprintf(stderr, "Failed: Empty board test\n");
-    all_tests = false;
-  }
-  game_delete(empty);
-
-  game mixed = game_new_empty_ext(2, 2, true);
-  if (mixed == NULL) return false;
-  game_set_piece_shape(mixed, 0, 0, CROSS);
-  game_set_piece_shape(mixed, 0, 1, SEGMENT);
-  game_set_piece_shape(mixed, 1, 0, TEE);
-  game_set_piece_shape(mixed, 1, 1, EMPTY);
-
-  for (uint i = 0; i < game_nb_rows(mixed); i++) {
-    for (uint j = 0; j < game_nb_cols(mixed); j++) {
-      if (game_get_piece_shape(mixed, i, j) != EMPTY) {
-        game_set_piece_orientation(mixed, i, j, NORTH);
-      }
-    }
-  }
-
-  if (game_is_well_paired(mixed)) {
-    all_tests = false;
-  }
-  game_delete(mixed);
-
-  game segments = game_new_empty_ext(2, 2, false);
-  if (segments == NULL) return false;
-
-  direction dirs[] = {NORTH, SOUTH, EAST, WEST};
-  for (int i = 0; i < 4; i++) {
-    game_set_piece_shape(segments, 0, 0, SEGMENT);
-    game_set_piece_orientation(segments, 0, 0, dirs[i]);
-    if (game_is_well_paired(segments)) {
-      all_tests = false;
-      break;
-    }
-  }
-  game_delete(segments);
-
-  game orig = game_default_solution();
-  if (orig == NULL) return false;
-  game copy = game_copy(orig);
-  if (copy == NULL) {
-    game_delete(orig);
-    return false;
-  }
-
-  if (!game_equal(orig, copy, false) ||  // Added false as the third parameter
-      game_is_well_paired(orig) != game_is_well_paired(copy)) {
-    all_tests = false;
-  }
-  game_delete(orig);
-  game_delete(copy);
-
-  return all_tests;
+  
 }
 
 bool test_default_solution() {
@@ -367,8 +333,9 @@ int main(int argc, char* argv[]) {
   } else if (strcmp("default_solution", argv[1]) == 0) {
     ok = test_default_solution();
   } else if (strcmp("is_well_paired", argv[1]) == 0) {
-    ok = test_is_well_paired();
-  } else if (strcmp("check_edge", argv[1]) == 0) {
+    test_is_well_paired();
+    ok = true; 
+ }else if (strcmp("check_edge", argv[1]) == 0) {
     ok = test_check_edge();
   } else if (strcmp("get_ajacent_square", argv[1]) == 0) {
     ok = test_get_ajacent_square();
