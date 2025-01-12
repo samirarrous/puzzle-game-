@@ -176,17 +176,8 @@ int test_game_delete() {
 }
 
 int test_game_nb_cols() {
-  game g = game_new_empty_ext(5, 5, true);
+  game g = game_new_empty_ext(3, 5, true);
   if (game_nb_cols(g) != 5) {
-    game_delete(g);
-    return EXIT_FAILURE;
-  }
-  return EXIT_SUCCESS;
-}
-
-int test_game_nb_rows() {
-  game g = game_new_empty_ext(5, 5, true);
-  if (game_nb_rows(g) != 5) {
     game_delete(g);
     return EXIT_FAILURE;
   }
@@ -251,9 +242,7 @@ int main(int argc, char *argv[]) {
   if (strcmp(argv[1], "game_new_ext") == 0) {
     return test_game_new_ext();
   }
-  if (strcmp(argv[1], "game_nb_rows") == 0) {
-    return test_game_nb_rows();
-  }
+  
 
   fprintf(stderr, "Test '%s' inconnu.\n", argv[1]);
   return EXIT_FAILURE;

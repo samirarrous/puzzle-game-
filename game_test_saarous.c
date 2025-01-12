@@ -207,7 +207,7 @@ bool test_default() {
 }
 
 bool test_game_nb_rows(){
-  game g = game_new_empty_ext(5, 5, true);
+  game g = game_new_empty_ext(5, 3, true);
   bool test1= (game_nb_rows(g)==5);
   return test1;
 }
