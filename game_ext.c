@@ -91,11 +91,6 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
 
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
-
-  if(shapes == NULL || orientations == NULL){
-    return NULL;
-  }
-              
   game g = malloc(sizeof(struct game_s));
   if (g == NULL) {
     return NULL;
@@ -132,11 +127,12 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
       uint index = i * nb_cols + j;
-      g->shape[i][j] = shapes[index] ;
-      g->direction[i][j] = orientations[index] ;
+      g->shape[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
+      g->direction[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
     }
   }
-
+  free ( orientations);
+  free ( shapes);
   return g;
 }
 
