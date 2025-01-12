@@ -266,7 +266,12 @@ int test_game_new_empty_ext(){
 
 int test_game_is_wrapping(){
   game g = game_new_empty_ext(5,5,true);
-  if ( !g->is_wrapping ){
+  if ( g->is_wrapping != true ){
+    game_delete(g);
+    return 1;
+  }
+  g == game_new_empty_ext(5,5,false);
+  if ( g->is_wrapping != false ){
     game_delete(g);
     return 1;
   }
