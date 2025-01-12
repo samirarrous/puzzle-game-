@@ -54,26 +54,26 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   if (!g)
     return NULL;
 
-  g->shapes = malloc(nb_rows * nb_cols * sizeof(shape));
-  g->orientations = malloc(nb_rows * nb_cols * sizeof(direction));
-  if (!g->shapes || !g->orientations) {
-    free(g->shapes);
-    free(g->orientations);
+  g->shape = malloc(nb_rows * nb_cols * sizeof(shape));
+  g->direction = malloc(nb_rows * nb_cols * sizeof(direction));
+  if (!g->shape || !g->direction) {
+    free(g->shape);
+    free(g->direction);
     free(g);
     return NULL;
   }
 
   g->nb_cols = nb_cols;
   g->nb_rows = nb_rows;
-  g->wrapping = wrapping;
-  g->undo = queue_new();
-  g->redo = queue_new();
+  g->is_wrapping = wrapping;
+  g->toundo = queue_new();
+  g->toredo = queue_new();
 
-  if (!g->undo || !g->redo) {
-    queue_free(g->undo);
-    queue_free(g->redo);
-    free(g->shapes);
-    free(g->orientations);
+  if (!g->toundo || !g->toredo) {
+    queue_free(g->toundo);
+    queue_free(g->toredo);
+    free(g->shape);
+    free(g->direction);
     free(g);
     return NULL;
   }
