@@ -189,13 +189,14 @@ game game_default_solution(void) {
   return g;
 }
 
-bool game_get_ajacent_square(cgame g, uint i, uint j, direction d, uint* pi_next, uint* pj_next) {
-    if (i >= g->nb_rows || j >= g->nb_cols || !pi_next || !pj_next) {
-        return false;
-    }
+bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
+                             uint* pi_next, uint* pj_next) {
+  if (i >= g->nb_rows || j >= g->nb_cols || !pi_next || !pj_next) {
+    return false;
+  }
 
-    *pi_next = i;
-    *pj_next = j;
+  *pi_next = i;
+  *pj_next = j;
 
   switch (d) {
     case NORTH:

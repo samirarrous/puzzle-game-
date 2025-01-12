@@ -136,101 +136,99 @@ bool test_check_edge() {
   return test1 && test2;
 }
 bool test_is_well_paired() {
-    bool all_tests = true;
-    
-    game null_game = NULL;
-    if (game_is_well_paired(null_game) != false) {
-        fprintf(stderr, "Failed: NULL game test\n");
-        all_tests = false;
+  bool all_tests = true;
+
+  game null_game = NULL;
+  if (game_is_well_paired(null_game) != false) {
+    fprintf(stderr, "Failed: NULL game test\n");
+    all_tests = false;
+  }
+
+  game g = game_default_solution();
+  if (g == NULL) return false;
+  if (!game_is_well_paired(g)) {
+    fprintf(stderr, "Failed: Default solution test\n");
+    all_tests = false;
+  }
+  game_delete(g);
+
+  g = game_default();
+  if (g == NULL) return false;
+  if (game_is_well_paired(g)) {
+    fprintf(stderr, "Failed: Default game test\n");
+    all_tests = false;
+  }
+  game_delete(g);
+
+  game single = game_new_empty_ext(1, 1, false);
+  if (single == NULL) return false;
+  game_set_piece_shape(single, 0, 0, CROSS);
+  game_set_piece_orientation(single, 0, 0, NORTH);
+  if (!game_is_well_paired(single)) {
+    fprintf(stderr, "Failed: 1x1 cross test\n");
+    all_tests = false;
+  }
+  game_delete(single);
+
+  game empty = game_new_empty_ext(3, 3, true);
+  if (empty == NULL) return false;
+  if (!game_is_well_paired(empty)) {
+    fprintf(stderr, "Failed: Empty board test\n");
+    all_tests = false;
+  }
+  game_delete(empty);
+
+  game mixed = game_new_empty_ext(2, 2, true);
+  if (mixed == NULL) return false;
+  game_set_piece_shape(mixed, 0, 0, CROSS);
+  game_set_piece_shape(mixed, 0, 1, SEGMENT);
+  game_set_piece_shape(mixed, 1, 0, TEE);
+  game_set_piece_shape(mixed, 1, 1, EMPTY);
+
+  for (uint i = 0; i < game_nb_rows(mixed); i++) {
+    for (uint j = 0; j < game_nb_cols(mixed); j++) {
+      if (game_get_piece_shape(mixed, i, j) != EMPTY) {
+        game_set_piece_orientation(mixed, i, j, NORTH);
+      }
     }
-    
-    game g = game_default_solution();
-    if (g == NULL) return false;
-    if (!game_is_well_paired(g)) {
-        fprintf(stderr, "Failed: Default solution test\n");
-        all_tests = false;
+  }
+
+  if (game_is_well_paired(mixed)) {
+    all_tests = false;
+  }
+  game_delete(mixed);
+
+  game segments = game_new_empty_ext(2, 2, false);
+  if (segments == NULL) return false;
+
+  direction dirs[] = {NORTH, SOUTH, EAST, WEST};
+  for (int i = 0; i < 4; i++) {
+    game_set_piece_shape(segments, 0, 0, SEGMENT);
+    game_set_piece_orientation(segments, 0, 0, dirs[i]);
+    if (game_is_well_paired(segments)) {
+      all_tests = false;
+      break;
     }
-    game_delete(g);
-    
-    g = game_default();
-    if (g == NULL) return false;
-    if (game_is_well_paired(g)) {
-        fprintf(stderr, "Failed: Default game test\n");
-        all_tests = false;
-    }
-    game_delete(g);
-    
-    game single = game_new_empty_ext(1, 1, false);
-    if (single == NULL) return false;
-    game_set_piece_shape(single, 0, 0, CROSS);
-    game_set_piece_orientation(single, 0, 0, NORTH);
-    if (!game_is_well_paired(single)) {
-        fprintf(stderr, "Failed: 1x1 cross test\n");
-        all_tests = false;
-    }
-    game_delete(single);
-    
-    game empty = game_new_empty_ext(3, 3, true);
-    if (empty == NULL) return false;
-    if (!game_is_well_paired(empty)) { 
-        fprintf(stderr, "Failed: Empty board test\n");
-        all_tests = false;
-    }
-    game_delete(empty);
-    
-    game mixed = game_new_empty_ext(2, 2, true);
-    if (mixed == NULL) return false;
-    game_set_piece_shape(mixed, 0, 0, CROSS);
-    game_set_piece_shape(mixed, 0, 1, SEGMENT);
-    game_set_piece_shape(mixed, 1, 0, TEE);
-    game_set_piece_shape(mixed, 1, 1, EMPTY);
-    
-    for (uint i = 0; i < game_nb_rows(mixed); i++) {
-        for (uint j = 0; j < game_nb_cols(mixed); j++) {
-            if (game_get_piece_shape(mixed, i, j) != EMPTY) {
-                game_set_piece_orientation(mixed, i, j, NORTH);
-            }
-        }
-    }
-    
-    if (game_is_well_paired(mixed)) {  
-        all_tests = false;
-    }
-    game_delete(mixed);
-    
-    game segments = game_new_empty_ext(2, 2, false);
-    if (segments == NULL) return false;
-    
-    direction dirs[] = {NORTH, SOUTH, EAST, WEST};
-    for (int i = 0; i < 4; i++) {
-        game_set_piece_shape(segments, 0, 0, SEGMENT);
-        game_set_piece_orientation(segments, 0, 0, dirs[i]);
-        if (game_is_well_paired(segments)) {
-            all_tests = false;
-            break;
-        }
-    }
-    game_delete(segments);
-    
-    game orig = game_default_solution();
-    if (orig == NULL) return false;
-    game copy = game_copy(orig);
-    if (copy == NULL) {
-        game_delete(orig);
-        return false;
-    }
-    
-    if (!game_equal(orig, copy, false) ||  // Added false as the third parameter
-        game_is_well_paired(orig) != game_is_well_paired(copy)) {
-        all_tests = false;
-    }
+  }
+  game_delete(segments);
+
+  game orig = game_default_solution();
+  if (orig == NULL) return false;
+  game copy = game_copy(orig);
+  if (copy == NULL) {
     game_delete(orig);
-    game_delete(copy);
-    
-    return all_tests;
+    return false;
+  }
+
+  if (!game_equal(orig, copy, false) ||  // Added false as the third parameter
+      game_is_well_paired(orig) != game_is_well_paired(copy)) {
+    all_tests = false;
+  }
+  game_delete(orig);
+  game_delete(copy);
+
+  return all_tests;
 }
-
-
 
 bool test_default_solution() {
   game g = game_default_solution();
