@@ -250,10 +250,10 @@ int test_game_new_empty_ext(){
     return 1;
   }
 
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      shape shape = game_get_piece_shape(g, i, j);
-      direction orientation = game_get_piece_orientation(g, i, j);
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
+      shape shape = g->shape[i][j];
+      direction orientation = g->direction[i][j];
       if (shape != EMPTY || orientation != NORTH) {
         game_delete(g);
         return 1;
@@ -284,7 +284,7 @@ int main(int argc, char *argv[]) {
     ok = test_game_shuffle_orientation() == 0;
   } else if (strcmp(argv[1], "test_game_print") == 0) {
     ok = test_game_print() == 0;
-  } else if (strcmp(argv[1], "test_game_new_emty_ext") == 0) {
+  } else if (strcmp(argv[1], "test_game_new_empty_ext") == 0) {
     ok = test_game_new_empty_ext() == 0;
   } else if (strcmp(argv[1], "test_game_redo") == 0) {
     ok = test_game_print() == 0;
