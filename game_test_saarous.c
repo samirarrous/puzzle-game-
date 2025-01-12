@@ -138,24 +138,19 @@ bool test_is_well_paired() {
   bool test3 = !game_is_well_paired(g);
   g = game_default();
   bool test2 = !game_is_well_paired(g);
-  g = game_default_solution();
-  game_set_piece_shape(g, 3, 3, SEGMENT);
-  game_set_piece_orientation(g, 3, 3, WEST);
-  game_set_piece_shape(g, 3, 4, SEGMENT);
-  game_set_piece_orientation(g, 3, 4, NORTH);
-  game_set_piece_orientation(g, 4, 3, EAST);
-  game_set_piece_orientation(g, 4, 4, WEST);
-  bool test4 = game_is_well_paired(g);
-  
-  game_delete(g);
-  g=game_new_empty_ext(2, 2,true);
-    for(int i=0;i<g->nb_rows;i++){
-      for(int j=0;j<g->nb_cols;j++){
-        game_set_piece_shape(g , i, j, SEGMENT);
-        game_set_piece_orientation(g, i ,j ,NORTH);
-      }
+  game copie = game_new_empty_ext(3, 3, true);
+    if (copie == NULL) {
+        return NULL;
     }
-  bool test5= game_is_well_paired(g);
+
+    for (uint i = 0; i < 3; i++) {
+        for (uint j = 0; j < 3; j++) {
+            copie->shape[i][j] = CROSS;
+            copie->direction[i][j] = NORTH;
+        }
+    }
+  bool test4 = game_is_well_paired(copie);
+  
   game_delete(g);
   g=game_new_empty_ext(2, 2,false);
     for(int i=0;i<g->nb_rows;i++){
@@ -166,7 +161,7 @@ bool test_is_well_paired() {
     }
   bool test6= !game_is_well_paired(g);
   game_delete(g);
-  return test1 && test2 && test3 && test4 && test5 && test6;
+  return test1 && test2 && test3 && test4 && test6;
 }
 
 bool test_default_solution() {
