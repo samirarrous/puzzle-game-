@@ -144,7 +144,7 @@ bool test_is_well_paired() {
   game_delete(g);
   g=game_new_empty_ext(2, 2,true);
     for(int i=0;i<g->nb_rows;i++){
-      for(int j=0;i<g->nb_cols;j++){
+      for(int j=0;j<g->nb_cols;j++){
         game_set_piece_shape(g , i, j, SEGMENT);
         game_set_piece_orientation(g, i ,j ,NORTH);
       }
@@ -153,7 +153,7 @@ bool test_is_well_paired() {
   game_delete(g);
   g=game_new_empty_ext(2, 2,false);
     for(int i=0;i<g->nb_rows;i++){
-      for(int j=0;i<g->nb_cols;j++){
+      for(int j=0;j<g->nb_cols;j++){
         game_set_piece_shape(g , i, j, SEGMENT);
         game_set_piece_orientation(g, i ,j ,NORTH);
       }
