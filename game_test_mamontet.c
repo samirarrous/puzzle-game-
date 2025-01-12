@@ -5,7 +5,60 @@
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
+#include "game_struct.h"
 #include "queue.h"
+bool check_default(game g) {
+  return game_get_piece_shape(g, 0, 0) == 3 &&
+         game_get_piece_orientation(g, 0, 0) == WEST &&
+         game_get_piece_shape(g, 0, 1) == 1 &&
+         game_get_piece_orientation(g, 0, 1) == NORTH &&
+         game_get_piece_shape(g, 0, 2) == 1 &&
+         game_get_piece_orientation(g, 0, 2) == WEST &&
+         game_get_piece_shape(g, 0, 3) == 3 &&
+         game_get_piece_orientation(g, 0, 3) == NORTH &&
+         game_get_piece_shape(g, 0, 4) == 1 &&
+         game_get_piece_orientation(g, 0, 4) == SOUTH &&
+         game_get_piece_shape(g, 1, 0) == 4 &&
+         game_get_piece_orientation(g, 1, 0) == SOUTH &&
+         game_get_piece_shape(g, 1, 1) == 4 &&
+         game_get_piece_orientation(g, 1, 1) == WEST &&
+         game_get_piece_shape(g, 1, 2) == 4 &&
+         game_get_piece_orientation(g, 1, 2) == NORTH &&
+         game_get_piece_shape(g, 1, 3) == 4 &&
+         game_get_piece_orientation(g, 1, 3) == EAST &&
+         game_get_piece_shape(g, 1, 4) == 4 &&
+         game_get_piece_orientation(g, 1, 4) == EAST &&
+         game_get_piece_shape(g, 2, 0) == 1 &&
+         game_get_piece_orientation(g, 2, 0) == EAST &&
+         game_get_piece_shape(g, 2, 1) == 1 &&
+         game_get_piece_orientation(g, 2, 1) == NORTH &&
+         game_get_piece_shape(g, 2, 2) == 4 &&
+         game_get_piece_orientation(g, 2, 2) == WEST &&
+         game_get_piece_shape(g, 2, 3) == 1 &&
+         game_get_piece_orientation(g, 2, 3) == WEST &&
+         game_get_piece_shape(g, 2, 4) == 2 &&
+         game_get_piece_orientation(g, 2, 4) == EAST &&
+         game_get_piece_shape(g, 3, 0) == 1 &&
+         game_get_piece_orientation(g, 3, 0) == SOUTH &&
+         game_get_piece_shape(g, 3, 1) == 4 &&
+         game_get_piece_orientation(g, 3, 1) == SOUTH &&
+         game_get_piece_shape(g, 3, 2) == 4 &&
+         game_get_piece_orientation(g, 3, 2) == NORTH &&
+         game_get_piece_shape(g, 3, 3) == 3 &&
+         game_get_piece_orientation(g, 3, 3) == WEST &&
+         game_get_piece_shape(g, 3, 4) == 2 &&
+         game_get_piece_orientation(g, 3, 4) == NORTH &&
+         game_get_piece_shape(g, 4, 0) == 1 &&
+         game_get_piece_orientation(g, 4, 0) == EAST &&
+         game_get_piece_shape(g, 4, 1) == 4 &&
+         game_get_piece_orientation(g, 4, 1) == WEST &&
+         game_get_piece_shape(g, 4, 2) == 1 &&
+         game_get_piece_orientation(g, 4, 2) == SOUTH &&
+         game_get_piece_shape(g, 4, 3) == 1 &&
+         game_get_piece_orientation(g, 4, 3) == EAST &&
+         game_get_piece_shape(g, 4, 4) == 1 &&
+         game_get_piece_orientation(g, 4, 4) == SOUTH;
+}
 
 int test_dummy(char arg[]) {
   if (strcmp(arg, "dummy") == 0) {
@@ -16,12 +69,12 @@ int test_dummy(char arg[]) {
 bool test_game_redo() {
   game g = game_default();
   game_play_move(g, 0, 0, 1);
+  game_play_move(g, 0, 0, 1);
+  game_undo(g);
   game_undo(g);
   game_redo(g);
-  if (game_get_piece_orientation(g, 0, 0) != EAST) {
-    return false;
-  }
-  return true;
+  game_redo(g);
+  return check_default(g);
 }
 int test_game_get_piece_orientation() {
   game g = game_default();
@@ -61,7 +114,7 @@ int test_game_get_piece_orientation() {
 }
 
 int test_game_play_move() {
-  game g = game_new_empty();
+  game g = game_default();
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       game_set_piece_orientation(g, j, i, NORTH);
@@ -83,6 +136,10 @@ int test_game_get_piece_shape() {
         return 1;
       }
     }
+  }
+  game_set_piece_shape(g, 1, 1, CROSS);
+  if (game_get_piece_shape(g, 1, 1) != CROSS) {
+    return 1;
   }
   return 0;
 }
@@ -188,6 +245,40 @@ int test_game_print() {
   return 0;
 }
 
+int test_game_new_empty_ext() {
+  game g = game_new_empty_ext(5, 5, true);
+  if (g == NULL) {
+    return 1;
+  }
+
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
+      shape shape = g->shape[i][j];
+      direction orientation = g->direction[i][j];
+      if (shape != EMPTY || orientation != NORTH) {
+        game_delete(g);
+        return 1;
+      }
+    }
+  }
+  game_delete(g);
+  return 0;
+}
+
+int test_game_is_wrapping() {
+  game g = game_new_empty_ext(5, 5, true);
+  if (game_is_wrapping(g) != true) {
+    game_delete(g);
+    return 1;
+  }
+  g = game_new_empty_ext(5, 5, false);
+  if (game_is_wrapping(g) != false) {
+    game_delete(g);
+    return 1;
+  }
+  return 0;
+}
+
 int main(int argc, char *argv[]) {
   fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
   bool ok = false;
@@ -208,8 +299,12 @@ int main(int argc, char *argv[]) {
     ok = test_game_shuffle_orientation() == 0;
   } else if (strcmp(argv[1], "test_game_print") == 0) {
     ok = test_game_print() == 0;
+  } else if (strcmp(argv[1], "test_game_new_empty_ext") == 0) {
+    ok = test_game_new_empty_ext() == 0;
   } else if (strcmp(argv[1], "test_game_redo") == 0) {
     ok = test_game_print() == 0;
+  } else if (strcmp(argv[1], "test_game_is_wrapping") == 0) {
+    ok = test_game_is_wrapping() == 0;
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);

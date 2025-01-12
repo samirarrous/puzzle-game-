@@ -189,7 +189,7 @@ game game_default_solution(void) {
   return g;
 }
 
-bool game_get_ajacent_square(cgame g, uint i, uint j, direction d, uint* pi_next, uint* pj_next) {
+bool game_get_adjacent_square(game g, uint i, uint j, direction d, uint* pi_next, uint* pj_next) {
     if (i >= g->nb_rows || j >= g->nb_cols || !pi_next || !pj_next) {
         return false;
     }
@@ -197,41 +197,51 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d, uint* pi_next
     *pi_next = i;
     *pj_next = j;
 
-    if (d == NORTH) {
-        if (i > 0) {
-            *pi_next = i - 1;
-            return true;
-        } else if (g->is_wrapping) {
-            *pi_next = g->nb_rows - 1;
-            return true;
-        }
-    } else if (d == EAST) {
-        if (j < g->nb_cols - 1) {
-            *pj_next = j + 1;
-            return true;
-        } else if (g->is_wrapping) {
-            *pj_next = 0;
-            return true;
-        }
-    } else if (d == SOUTH) {
-        if (i < g->nb_rows - 1) {
-            *pi_next = i + 1;
-            return true;
-        } else if (g->is_wrapping) {
-            *pi_next = 0;
-            return true;
-        }
-    } else if (d == WEST) {
-        if (j > 0) {
-            *pj_next = j - 1;
-            return true;
-        } else if (g->is_wrapping) {
-            *pj_next = g->nb_cols - 1;
-            return true;
-        }
-    }
+  switch (d) {
+    case NORTH:
+      if (i > 0) {
+        *pi_next = i - 1;
+        return true;
+      } else if (g->is_wrapping) {
+        *pi_next = g->nb_rows - 1;
+        return true;
+      }
+      break;
 
-    return false;
+    case EAST:
+      if (j < g->nb_cols - 1) {
+        *pj_next = j + 1;
+        return true;
+      } else if (g->is_wrapping) {
+        *pj_next = 0;
+        return true;
+      }
+      break;
+
+    case SOUTH:
+      if (i < g->nb_rows - 1) {
+        *pi_next = i + 1;
+        return true;
+      } else if (g->is_wrapping) {
+        *pi_next = 0;
+        return true;
+      }
+      break;
+
+    case WEST:
+      if (j > 0) {
+        *pj_next = j - 1;
+        return true;
+      } else if (g->is_wrapping) {
+        *pj_next = g->nb_cols - 1;
+        return true;
+      }
+      break;
+
+    default:
+      return false;
+  }
+  return false;
 }
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL || i >= g->nb_cols || j >= g->nb_rows) {
@@ -341,10 +351,17 @@ bool game_is_well_paired(cgame g) {
   }
   return true;
 }
-
 bool game_is_connected(cgame g) {
   if (g == NULL) exit(EXIT_FAILURE);
-  bool visited[DEFAULT_SIZE][DEFAULT_SIZE] = {false};
+
+  bool** visited = malloc(g->nb_cols * sizeof(bool*));
+  for (uint i = 0; i < g->nb_cols; i++) {
+    visited[i] = malloc(g->nb_rows * sizeof(bool));
+    for (uint j = 0; j < g->nb_rows; j++) {
+      visited[i][j] = false;
+    }
+  }
+
   uint start_i = 0, start_j = 0;
   for (uint i = 0; i < g->nb_cols; i++) {
     for (uint j = 0; j < g->nb_rows; j++) {
@@ -357,7 +374,13 @@ bool game_is_connected(cgame g) {
     }
   }
 
-  if (game_get_piece_shape(g, start_i, start_j) == EMPTY) return true;
+  if (game_get_piece_shape(g, start_i, start_j) == EMPTY) {
+    for (uint i = 0; i < g->nb_cols; i++) {
+      free(visited[i]);
+    }
+    free(visited);
+    return true;
+  }
 
   uint stack[g->nb_cols * g->nb_rows][2], top = 0;
   stack[top][0] = start_i, stack[top][1] = start_j, top++;
@@ -378,10 +401,21 @@ bool game_is_connected(cgame g) {
     }
   }
 
-  for (uint i = 0; i < g->nb_cols; i++)
-    for (uint j = 0; j < g->nb_rows; j++)
-      if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j])
+  for (uint i = 0; i < g->nb_cols; i++) {
+    for (uint j = 0; j < g->nb_rows; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {
+        for (uint k = 0; k < g->nb_cols; k++) {
+          free(visited[k]);
+        }
+        free(visited);
         return false;
+      }
+    }
+  }
 
+  for (uint i = 0; i < g->nb_cols; i++) {
+    free(visited[i]);
+  }
+  free(visited);
   return true;
 }
