@@ -93,7 +93,9 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes, direction *orientations, bool wrapping) {
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
   if (g==NULL){
-    return NULL;
+    free (shapes);
+    free(orientations);
+    return NULL;   
   }
   
   for (uint i = 0; i < nb_rows; i++) {
@@ -105,8 +107,7 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes, direction *orientat
       game_set_piece_orientation(g,i,j,direction);
     }
   }
-  free(shapes);
-  free(orientations);
+  
   return g;
 }
 
