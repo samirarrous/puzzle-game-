@@ -8,27 +8,24 @@
 #include "game_struct.h"
 #include "game_ext.h"
 
-
-
 game game_new_empty(void) {
   game g = malloc(sizeof(struct game_s));
   if (g == NULL) {
     fprintf(stderr, "Memory allocation error\n");
-    free(g);
     return NULL;
   }
   g->shape = malloc(DEFAULT_SIZE * sizeof(shape*));
   if (g->shape == NULL) {
     fprintf(stderr, "Memory allocation error\n");
     free(g);
-    exit(EXIT_FAILURE);
+    return NULL;
   }
   g->direction = malloc(DEFAULT_SIZE * sizeof(direction*));
   if (g->direction == NULL) {
     fprintf(stderr, "Memory allocation error\n");
     free(g->shape);
     free(g);
-    exit(EXIT_FAILURE);
+    return NULL;
   }
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
@@ -75,6 +72,13 @@ game game_new(shape* shapes, direction* orientations) {
 
     if (g->direction[i] == NULL || g->shape[i] == NULL) {
       fprintf(stderr, "Memory allocation error\n");
+      for (int k = 0; k < i; k++) {
+        free(g->shape[k]);
+        free(g->direction[k]);
+      }
+      free(g->shape);
+      free(g->direction);
+      free(g);
       exit(EXIT_FAILURE);
     }
   }
@@ -89,43 +93,45 @@ game game_new(shape* shapes, direction* orientations) {
   return g;
 }
 
- game game_copy (cgame g){
-  if (g==NULL){
+game game_copy(cgame g) {
+  if (g == NULL) {
     exit(EXIT_FAILURE);
   }
   game copie = game_new_empty();
+  if (copie == NULL) {
+    return NULL;
+  }
   for (uint i = 0; i < g->nb_cols; i++) {
     for (uint j = 0; j < g->nb_rows; j++) {
       game_set_piece_shape(copie, i, j, g->shape[i][j]);
       game_set_piece_orientation(copie, i, j, g->direction[i][j]);
     }
   }
-    return copie;
- 
- }
+  return copie;
+}
 
- bool game_equal (cgame g1, cgame g2, bool ignore_orientation){
-   if (g1==NULL || g2==NULL){
+bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
+  if (g1 == NULL || g2 == NULL) {
     exit(EXIT_FAILURE);
   }
   for (uint i = 0; i < g1->nb_cols; i++) {
     for (uint j = 0; j < g1->nb_rows; j++) {
-      if (game_get_piece_shape(g1, i, j)!=game_get_piece_shape(g2, i, j)){
+      if (game_get_piece_shape(g1, i, j) != game_get_piece_shape(g2, i, j)) {
         return false;
       }
-      if (ignore_orientation!=false){
-        if (game_get_piece_orientation(g1, i, j)!=game_get_piece_orientation(g2, i, j)){
+      if (!ignore_orientation) {
+        if (game_get_piece_orientation(g1, i, j) != game_get_piece_orientation(g2, i, j)) {
           return false;
         }
       }
     }
   }
   return true;
- }
+}
 
-void game_delete(game g){
-  if (g==NULL){
-    exit(EXIT_FAILURE);
+void game_delete(game g) {
+  if (g == NULL) {
+    return;
   }
   for (uint i = 0; i < g->nb_cols; i++) {
     free(g->shape[i]);
@@ -156,13 +162,12 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
   g->direction[i][j] = o;
 }
 
-
-direction game_get_piece_orientation(cgame g, uint i, uint j){
-  if(g==NULL){
+direction game_get_piece_orientation(cgame g, uint i, uint j) {
+  if (g == NULL) {
     exit(EXIT_FAILURE);
   }
   if (i >= g->nb_cols || j >= g->nb_rows) {
-    fprintf(stderr, "Cordonnées invalides\n");
+    fprintf(stderr, "Invalid coordinates\n");
     return 0;
   }
   return g->direction[i][j];
@@ -176,29 +181,27 @@ shape game_get_piece_shape(cgame g, uint i, uint j) {
   return g->shape[i][j];
 }
 
-
-
-void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
-  if (g==NULL){
+void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
+  if (g == NULL) {
     exit(EXIT_FAILURE);
   }
   if (!queue_is_empty(g->toundo)) {
     move *last_move = queue_pop_head(g->toundo);
-    queue_push_head(g->toredo, last_move);   //adding the last move in the queue if the player want to redo it
+    queue_push_head(g->toredo, last_move);
   }
   if (i >= g->nb_cols || j >= g->nb_rows) {
-    fprintf(stderr, "Cordonnées invalides\n");
+    fprintf(stderr, "Invalid coordinates\n");
     return;
   }
-  int new_orientation = g->direction[i][j]+nb_quarter_turns;
+  int new_orientation = g->direction[i][j] + nb_quarter_turns;
   move *move = malloc(sizeof(move));
-    if (move == NULL) {
-        fprintf(stderr, "Erreur d'allocation mémoire\n");
-        exit(EXIT_FAILURE);
-    }
-    move->i = i;
-    move->j = j;
-    move->prevor = g->direction[i][j];
+  if (move == NULL) {
+    fprintf(stderr, "Memory allocation error\n");
+    exit(EXIT_FAILURE);
+  }
+  move->i = i;
+  move->j = j;
+  move->prevor = g->direction[i][j];
 
   if (new_orientation < 0) {
     new_orientation += NB_DIRS;
@@ -206,8 +209,9 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
     new_orientation -= NB_DIRS;
   }
   g->direction[i][j] = new_orientation;
-  queue_push_head(g->toundo, move); // adding the played move to the undo queue
-  queue_clear(g->toredo); // clearing the redo queue
+  queue_push_head(g->toundo, move);
+  queue_clear(g->toredo);
+  free(move);
 }
 
 bool game_won(cgame g) {
@@ -224,12 +228,11 @@ bool game_won(cgame g) {
       }
     }
   }
-      
   return true;
 }
 
-void game_reset_orientation(game g){
-  if(g==NULL){
+void game_reset_orientation(game g) {
+  if (g == NULL) {
     exit(EXIT_FAILURE);
   }
   for (uint i = 0; i < g->nb_cols; i++) {
@@ -239,8 +242,8 @@ void game_reset_orientation(game g){
   }
 }
 
-void game_shuffle_orientation(game g){
-  if(g==NULL){
+void game_shuffle_orientation(game g) {
+  if (g == NULL) {
     exit(EXIT_FAILURE);
   }
   for (uint i = 0; i < g->nb_cols; i++) {
@@ -249,7 +252,3 @@ void game_shuffle_orientation(game g){
     }
   }
 }
-
-
-
-
