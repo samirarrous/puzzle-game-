@@ -193,7 +193,23 @@ bool test_is_connected() {
   game_set_piece_orientation(g, 4, 4, WEST);
   bool test3 = !game_is_connected(g);
   game_delete(g);
-  return test1 && test2 && test3;
+  game f = game_new_empty_ext(3,3,true);
+  for (int i = 0; i < f->nb_rows; i++) {
+    for (int j = 0; j < f->nb_cols; j++) {
+      game_set_piece_shape(f, i, j, CROSS);
+      game_set_piece_orientation(f, i, j, NORTH);
+    }
+  }
+  bool test4 = game_is_connected(f);
+  game f = game_new_empty_ext(3,3,false);
+  for (int i = 0; i < f->nb_rows; i++) {
+    for (int j = 0; j < f->nb_cols; j++) {
+      game_set_piece_shape(f, i, j, CROSS);
+      game_set_piece_orientation(f, i, j, NORTH);
+    }
+  }
+  bool test5 = !game_is_connected(f);
+  return test1 && test2 && test3 && test4 && test5;
 }
 bool test_game_undo() {
   game g = game_default();
