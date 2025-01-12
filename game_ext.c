@@ -1,4 +1,5 @@
 #include "game_ext.h"
+
 #include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -51,8 +52,7 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   }
 
   game g = malloc(sizeof(struct game_s));
-  if (!g)
-    return NULL;
+  if (!g) return NULL;
 
   g->shape = malloc(nb_rows * nb_cols * sizeof(shape));
   if (!g->shape) {
@@ -70,7 +70,7 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   g->nb_cols = nb_cols;
   g->nb_rows = nb_rows;
   g->is_wrapping = wrapping;
-  
+
   g->toundo = queue_new();
   if (!g->toundo) {
     free(g->direction);
@@ -97,8 +97,9 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   }
   return g;
 }
-game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes, direction *orientations, bool wrapping) {
-  assert(shapes != NULL); // Vérifie que shapes n'est pas NULL
+game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
+                  direction *orientations, bool wrapping) {
+  assert(shapes != NULL);  // Vérifie que shapes n'est pas NULL
   assert(orientations != NULL);
   if (nb_rows == 0 || nb_cols == 0) {
     free(shapes);
