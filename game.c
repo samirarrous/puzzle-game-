@@ -97,7 +97,7 @@ game game_copy(cgame g) {
     if (g == NULL) {
         return NULL;
     }
-    game copie = game_new(g->shape, g->direction);
+    game copie = game_new_empty_ext(g->nb_rows, g->nb_cols, g->is_wrapping);
     if (copie == NULL) {
         return NULL;
     }
