@@ -264,6 +264,21 @@ int test_game_new_empty_ext(){
   return 0;
 }
 
+int test_game_is_wrapping(){
+  game g = game_new_empty_ext(5,5,true);
+  if ( !g->is_wrapping ){
+    game_delete(g);
+    return 1;
+  }
+  g = game_new_empty_ext(5,5,false);
+  if ( g->is_wrapping){
+    game_delete(g);
+    return 1;
+  }
+  return 0;
+  
+}
+
 int main(int argc, char *argv[]) {
   fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
   bool ok = false;
@@ -288,6 +303,8 @@ int main(int argc, char *argv[]) {
     ok = test_game_new_empty_ext() == 0;
   } else if (strcmp(argv[1], "test_game_redo") == 0) {
     ok = test_game_print() == 0;
+  } else if (strcmp(argv[1], "test_game_is_wrapping") == 0) {
+    ok = test_game_is_wrapping() == 0;
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
