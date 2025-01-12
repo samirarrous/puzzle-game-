@@ -91,6 +91,10 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
 
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes, 
                   direction *orientations, bool wrapping) {
+
+  if (nb_cols == 0 || nb_rows==0){
+    return NULL;
+  }
   game g = (game)malloc(sizeof(struct game_s));
   if (g == NULL) {
     return NULL;
@@ -130,7 +134,6 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
     }
   }
 
-  // Initialisation des files pour undo/redo
   g->toundo = queue_new();
   g->toredo = queue_new();
   if (!g->toundo || !g->toredo) {
