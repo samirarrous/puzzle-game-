@@ -45,32 +45,52 @@ uint game_nb_rows(cgame g) {
   }
   return g->nb_rows;
 }
-
 game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   if (nb_rows == 0 || nb_cols == 0) {
     return NULL;
   }
 
-  game g = malloc(sizeof(struct game_s));
+  game g = (game)malloc(sizeof(game_s));  // Allocate memory for the game structure
   if (!g) return NULL;
 
-  g->shape = malloc(nb_rows * nb_cols * sizeof(shape));
+  // Allocate memory for the 2D array of shapes (rows and columns)
+  g->shape = (shape**)malloc(nb_rows * sizeof(shape*));
   if (!g->shape) {
     free(g);
     return NULL;
   }
 
-  g->direction = malloc(nb_rows * nb_cols * sizeof(direction));
+  // Allocate memory for the 2D array of directions (rows and columns)
+  g->direction = (direction**)malloc(nb_rows * sizeof(direction*));
   if (!g->direction) {
     free(g->shape);
     free(g);
     return NULL;
   }
 
-  g->nb_cols = nb_cols;
+  // Allocate memory for each row in the 2D shape and direction arrays
+  for (uint i = 0; i < nb_rows; i++) {
+    g->shape[i] = (shape*)malloc(nb_cols * sizeof(shape));
+    g->direction[i] = (direction*)malloc(nb_cols * sizeof(direction));
+    if (!g->shape[i] || !g->direction[i]) {
+      // Free allocated memory in case of failure
+      for (uint j = 0; j < i; j++) {
+        free(g->shape[j]);
+        free(g->direction[j]);
+      }
+      free(g->shape);
+      free(g->direction);
+      free(g);
+      return NULL;
+    }
+  }
+
+  // Set the number of rows and columns, and other flags
   g->nb_rows = nb_rows;
+  g->nb_cols = nb_cols;
   g->is_wrapping = wrapping;
 
+  // Initialize the undo/redo queues
   g->toundo = queue_new();
   if (!g->toundo) {
     free(g->direction);
@@ -88,18 +108,20 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
     return NULL;
   }
 
-  // Initialize the game board
+  // Initialize the game board with default values (EMPTY for shapes, NORTH for directions)
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
       game_set_piece_shape(g, i, j, EMPTY);
       game_set_piece_orientation(g, i, j, NORTH);
     }
   }
+
   return g;
 }
-game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
-                  direction *orientations, bool wrapping) {
-  assert(shapes != NULL);  // Vérifie que shapes n'est pas NULL
+
+
+game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes, direction *orientations, bool wrapping) {
+  assert(shapes != NULL); 
   assert(orientations != NULL);
   if (nb_rows == 0 || nb_cols == 0) {
     free(shapes);
