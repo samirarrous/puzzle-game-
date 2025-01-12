@@ -315,19 +315,19 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 }
 
 bool game_is_well_paired(cgame g) {
-    if (g == NULL){
-        return false;
-    }
-    for(int i = 0 ; i < DEFAULT_SIZE ; i++){
-        for(int j = 0 ; j < DEFAULT_SIZE ; j++){
-            for(direction dir = NORTH ; dir < NB_DIRS ; dir++){
-                if(game_check_edge(g , i ,j , dir) == MISMATCH){
-                    return false;
-                }
-            }
+  if (g == NULL) {
+    return false;
+  }
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
+      for (direction dir = NORTH; dir < NB_DIRS; dir++) {
+        if (game_check_edge(g, i, j, dir) == MISMATCH) {
+          return false;
         }
+      }
     }
-    return true;
+  }
+  return true;
 }
 
 bool game_is_connected(cgame g) {

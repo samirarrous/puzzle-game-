@@ -143,7 +143,8 @@ void test_is_well_paired() {
     exit(EXIT_FAILURE);
   }
 
-  if (game_is_well_paired(game_default()) || !game_is_well_paired(game_default_solution())) {
+  if (game_is_well_paired(game_default()) ||
+      !game_is_well_paired(game_default_solution())) {
     exit(EXIT_FAILURE);
   }
 
@@ -192,8 +193,6 @@ void test_is_well_paired() {
   }
 
   game_delete(g);
-
-  
 }
 
 bool test_default_solution() {
@@ -334,8 +333,8 @@ int main(int argc, char* argv[]) {
     ok = test_default_solution();
   } else if (strcmp("is_well_paired", argv[1]) == 0) {
     test_is_well_paired();
-    ok = true; 
- }else if (strcmp("check_edge", argv[1]) == 0) {
+    ok = true;
+  } else if (strcmp("check_edge", argv[1]) == 0) {
     ok = test_check_edge();
   } else if (strcmp("get_ajacent_square", argv[1]) == 0) {
     ok = test_get_ajacent_square();
