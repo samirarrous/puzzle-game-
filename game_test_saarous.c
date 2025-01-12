@@ -119,7 +119,7 @@ bool test_get_ajacent_square() {
   bool test5 = game_get_ajacent_square(g, 0, 0, NORTH, &pi_next, &pj_next);
   bool test6 = game_get_ajacent_square(g, 0, 0, WEST, &pi_next, &pj_next);
   game_delete(f);
-  return test1 && test2 && test3 && test4;
+  return test1 && test2 && test3 && test4 && test5 && test6;
 }
 
 bool test_check_edge() {
@@ -132,7 +132,7 @@ bool test_check_edge() {
   y = game_check_edge(g, 0, 0, SOUTH);
   bool test2 = (x == MISMATCH) || (y == MISMATCH);
   game_delete(g);
-  return test1 && test2;
+  return test1 && test2 ;
 }
 
 bool test_is_well_paired() {
