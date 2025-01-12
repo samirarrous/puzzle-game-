@@ -91,48 +91,20 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
 
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
-  game g = malloc(sizeof(struct game_s));
-  if (g == NULL) {
+  game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
+  if (g==NULL){
     return NULL;
   }
-
-  g->nb_rows = nb_rows;
-  g->nb_cols = nb_cols;
-  g->is_wrapping = wrapping;
-  g->toundo = queue_new();
-  g->toredo = queue_new();
-
-  g->shape = malloc(nb_rows * sizeof(shape *));
-  g->direction = malloc(nb_rows * sizeof(direction *));
-  if (g->shape == NULL || g->direction == NULL) {
-    free(g);
-    exit(EXIT_FAILURE);
-  }
-
-  for (uint i = 0; i < nb_rows; i++) {
-    g->shape[i] = malloc(nb_cols * sizeof(shape));
-    g->direction[i] = malloc(nb_cols * sizeof(direction));
-    if (g->shape[i] == NULL || g->direction[i] == NULL) {
-      for (uint k = 0; k < i; k++) {
-        free(g->shape[k]);
-        free(g->direction[k]);
-      }
-      free(g->shape);
-      free(g->direction);
-      free(g);
-      return NULL;
-    }
-  }
-
+  
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
       uint index = i * nb_cols + j;
-      g->shape[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
-      g->direction[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
+      shape shape = (shapes != NULL) ? shapes[index] : EMPTY;
+      direction direction = (orientations != NULL) ? orientations[index] : NORTH;
+      game_set_piece_shape(g,i,j,shape);
+      game_set_piece_orientation(g,i,j,direction);
     }
   }
-  free ( orientations);
-  free ( shapes);
   return g;
 }
 
