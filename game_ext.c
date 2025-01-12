@@ -55,10 +55,14 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
     return NULL;
 
   g->shape = malloc(nb_rows * nb_cols * sizeof(shape));
+  if (!g->shape) {
+    free(g);
+    return NULL;
+  }
+
   g->direction = malloc(nb_rows * nb_cols * sizeof(direction));
-  if (!g->shape || !g->direction) {
+  if (!g->direction) {
     free(g->shape);
-    free(g->direction);
     free(g);
     return NULL;
   }
@@ -66,18 +70,25 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   g->nb_cols = nb_cols;
   g->nb_rows = nb_rows;
   g->is_wrapping = wrapping;
+  
   g->toundo = queue_new();
-  g->toredo = queue_new();
-
-  if (!g->toundo || !g->toredo) {
-    queue_free(g->toundo);
-    queue_free(g->toredo);
-    free(g->shape);
+  if (!g->toundo) {
     free(g->direction);
+    free(g->shape);
     free(g);
     return NULL;
   }
 
+  g->toredo = queue_new();
+  if (!g->toredo) {
+    queue_free(g->toundo);
+    free(g->direction);
+    free(g->shape);
+    free(g);
+    return NULL;
+  }
+
+  // Initialize the game board
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
       game_set_piece_shape(g, i, j, EMPTY);
@@ -86,7 +97,6 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   }
   return g;
 }
-
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
