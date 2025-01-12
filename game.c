@@ -95,18 +95,17 @@ game game_new(shape* shapes, direction* orientations) {
 
 game game_copy(cgame g) {
     if (g == NULL) {
-        return NULL;  
+        return NULL;
     }
-
-    game copie = game_new_empty();
+    game copie = game_new(g->shape, g->direction);
     if (copie == NULL) {
-        return NULL;  
+        return NULL;
     }
 
     for (uint i = 0; i < g->nb_cols; i++) {
         for (uint j = 0; j < g->nb_rows; j++) {
-            game_set_piece_shape(copie, i, j, g->shape[i][j]);
-            game_set_piece_orientation(copie, i, j, g->direction[i][j]);
+            copie->shape[i][j] = g->shape[i][j];
+            copie->direction[i][j] = g->direction[i][j];
         }
     }
 
@@ -193,15 +192,23 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
+
+  if (g->toundo == NULL || g->toredo == NULL) {
+    fprintf(stderr, "Undo/Redo queues not initialized\n");
+    return;
+  }
+
   if (!queue_is_empty(g->toundo)) {
     move *last_move = queue_pop_head(g->toundo);
     queue_push_head(g->toredo, last_move);
   }
+
   if (i >= g->nb_cols || j >= g->nb_rows) {
     fprintf(stderr, "Invalid coordinates\n");
     return;
   }
-  int new_orientation = g->direction[i][j] + nb_quarter_turns;
+
+  int new_orientation = (g->direction[i][j] + nb_quarter_turns) % NB_DIRS;
   move *move = malloc(sizeof(move));
   if (move == NULL) {
     fprintf(stderr, "Memory allocation error\n");
@@ -211,11 +218,6 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   move->j = j;
   move->prevor = g->direction[i][j];
 
-  if (new_orientation < 0) {
-    new_orientation += NB_DIRS;
-  } else if (new_orientation >= NB_DIRS) {
-    new_orientation -= NB_DIRS;
-  }
   g->direction[i][j] = new_orientation;
   queue_push_head(g->toundo, move);
   queue_clear(g->toredo);
@@ -240,7 +242,6 @@ bool game_won(cgame g) {
 
   return true;
 }
-
 
 void game_reset_orientation(game g) {
   if (g == NULL) {
