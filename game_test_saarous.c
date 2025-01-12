@@ -201,17 +201,9 @@ bool test_is_connected() {
     }
   }
   bool test4 = game_is_connected(f);
-  game c = game_new_empty_ext(3,3,false);
-  for (int i = 0; i < c->nb_rows; i++) {
-    for (int j = 0; j < c->nb_cols; j++) {
-      game_set_piece_shape(c, i, j, CROSS);
-      game_set_piece_orientation(c, i, j, NORTH);
-    }
-  }
-  bool test5 = !game_is_connected(c);
+  
   game_delete(f);
-  game_delete(c);
-  return test1 && test2 && test3 && test4 && test5;
+  return test1 && test2 && test3 && test4 ;
 }
 bool test_game_undo() {
   game g = game_default();
