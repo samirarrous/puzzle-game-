@@ -35,14 +35,14 @@ uint game_nb_cols(cgame g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
-  return g->nb_cols;
+  return g->nb_cols +1;
 }
 
 uint game_nb_rows(cgame g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
-  return g->nb_rows;
+  return g->nb_rows +1;
 }
 
 game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
