@@ -99,12 +99,14 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
       uint index = i * nb_cols + j;
-      shape shape = (shapes != NULL) ? shapes[index] : EMPTY;
-      direction direction = (orientations != NULL) ? orientations[index] : NORTH;
+      shape shape = shapes ? shapes[index] : EMPTY;
+      direction direction = orientations ? orientations[index] : NORTH;
       game_set_piece_shape(g,i,j,shape);
       game_set_piece_orientation(g,i,j,direction);
     }
   }
+  free(shapes);
+  free(orientations);
   return g;
 }
 
