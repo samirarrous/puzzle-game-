@@ -20,7 +20,6 @@ int test_game_new_empty() {
   assert(g);
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
     for (uint j = 0; i < DEFAULT_SIZE; j++) {
       shape shape = game_get_piece_shape(g, i, j);
       direction orientation = game_get_piece_orientation(g, i, j);
@@ -30,23 +29,25 @@ int test_game_new_empty() {
       }
     }
   }
+
   game_delete(g);
   return EXIT_SUCCESS;
 }
-int test_game_empty_bis() {
+
+int test_game_empty() {
   game g = game_new_empty();
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY ||
-          game_get_piece_orientation(g, i, j) != NORTH) {
-        game_delete(g);
-        return EXIT_FAILURE;
+      for (int j = 0; j < DEFAULT_SIZE; j++) {
+        if (game_get_piece_shape(g, i, j) != EMPTY ||
+            game_get_piece_orientation(g, i, j) != NORTH) {
+          game_delete(g);
+          return EXIT_FAILURE;
+        }
       }
     }
   }
-   }
-    game_delete(g);
+  game_delete(g);
   return EXIT_SUCCESS;
 }
 bool test_game_copy(void) {

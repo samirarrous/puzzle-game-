@@ -119,14 +119,8 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   return g;
 }
 
-
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
-  // Ensure shapes and orientations are not NULL
-
-game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
-                  direction *orientations, bool wrapping) {
-
   assert(shapes != NULL);
   assert(orientations != NULL);
 
@@ -165,35 +159,26 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
 }
 
 void game_undo(game g) {
-  // Check for NULL game or empty undo queue
   if (g == NULL || queue_is_empty(g->toundo)) {
     return;
   }
-
-  // Get the last move from the undo queue
   move *last_move = queue_pop_head(g->toundo);
   if (last_move == NULL) {
     return;
   }
 
-  // Create redo move
   move *redo_move = malloc(sizeof(move));
   if (redo_move == NULL) {
     free(last_move);
     return;
   }
 
-  // Store current state in redo move
   redo_move->i = last_move->i;
   redo_move->j = last_move->j;
-  redo_move->prevor =
-      g->direction[last_move->i][last_move->j];  // Using 2D array access
+  redo_move->prevor = g->direction[last_move->i][last_move->j];
 
-  // Restore previous orientation
-  g->direction[last_move->i][last_move->j] =
-      last_move->prevor;  // Using 2D array access
+  g->direction[last_move->i][last_move->j] = last_move->prevor;
 
-  // Add redo move to redo queue
   queue_push_head(g->toredo, redo_move);
 
   free(last_move);
@@ -226,7 +211,7 @@ void game_redo(game g) {
   if (undo_move == NULL) {
     fprintf(stderr, "Erreur d'allocation mémoire\n");
     free(last_undone_move);
-    exit(EXIT_FAILURE);  // Memory allocation failure should terminate
+    exit(EXIT_FAILURE);
   }
 
   // Set the undo move's properties
