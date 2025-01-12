@@ -151,10 +151,10 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
       uint index = i * nb_cols + j;
-      
+
       shape s = shapes[index];
       direction d = orientations[index];
-      
+
       game_set_piece_shape(g, i, j, s);
       game_set_piece_orientation(g, i, j, d);
     }
@@ -168,36 +168,38 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
 }
 
 void game_undo(game g) {
-    // Check for NULL game or empty undo queue
-    if (g == NULL || queue_is_empty(g->toundo)) {
-        return;
-    }
+  // Check for NULL game or empty undo queue
+  if (g == NULL || queue_is_empty(g->toundo)) {
+    return;
+  }
 
-    // Get the last move from the undo queue
-    move *last_move = queue_pop_head(g->toundo);
-    if (last_move == NULL) {
-        return;
-    }
-    
-    // Create redo move
-    move *redo_move = malloc(sizeof(move));
-    if (redo_move == NULL) {
-        free(last_move);
-        return;
-    }
+  // Get the last move from the undo queue
+  move *last_move = queue_pop_head(g->toundo);
+  if (last_move == NULL) {
+    return;
+  }
 
-    // Store current state in redo move
-    redo_move->i = last_move->i;
-    redo_move->j = last_move->j;
-    redo_move->prevor = g->direction[last_move->i][last_move->j];  // Using 2D array access
-    
-    // Restore previous orientation
-    g->direction[last_move->i][last_move->j] = last_move->prevor;  // Using 2D array access
-
-    // Add redo move to redo queue
-    queue_push_head(g->toredo, redo_move);
-
+  // Create redo move
+  move *redo_move = malloc(sizeof(move));
+  if (redo_move == NULL) {
     free(last_move);
+    return;
+  }
+
+  // Store current state in redo move
+  redo_move->i = last_move->i;
+  redo_move->j = last_move->j;
+  redo_move->prevor =
+      g->direction[last_move->i][last_move->j];  // Using 2D array access
+
+  // Restore previous orientation
+  g->direction[last_move->i][last_move->j] =
+      last_move->prevor;  // Using 2D array access
+
+  // Add redo move to redo queue
+  queue_push_head(g->toredo, redo_move);
+
+  free(last_move);
 }
 
 void game_redo(game g) {
@@ -215,7 +217,8 @@ void game_redo(game g) {
   }
 
   // Ensure the move's indices are valid
-  if (last_undone_move->i >= g->nb_rows || last_undone_move->j >= g->nb_cols || last_undone_move->i < 0 || last_undone_move->j < 0) {
+  if (last_undone_move->i >= g->nb_rows || last_undone_move->j >= g->nb_cols ||
+      last_undone_move->i < 0 || last_undone_move->j < 0) {
     fprintf(stderr, "Erreur : indices de mouvement invalides\n");
     free(last_undone_move);
     return;
@@ -226,16 +229,19 @@ void game_redo(game g) {
   if (undo_move == NULL) {
     fprintf(stderr, "Erreur d'allocation mémoire\n");
     free(last_undone_move);
-    exit(EXIT_FAILURE); // Memory allocation failure should terminate
+    exit(EXIT_FAILURE);  // Memory allocation failure should terminate
   }
 
   // Set the undo move's properties
   undo_move->i = last_undone_move->i;
   undo_move->j = last_undone_move->j;
-  undo_move->prevor = g->direction[last_undone_move->i][last_undone_move->j];  // Save the current orientation
+  undo_move->prevor =
+      g->direction[last_undone_move->i]
+                  [last_undone_move->j];  // Save the current orientation
 
   // Restore the direction using the redo move
-  g->direction[last_undone_move->i][last_undone_move->j] = last_undone_move->prevor;
+  g->direction[last_undone_move->i][last_undone_move->j] =
+      last_undone_move->prevor;
 
   // Push the undo move onto the undo queue
   queue_push_head(g->toundo, undo_move);

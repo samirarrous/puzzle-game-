@@ -266,76 +266,76 @@ bool test_is_connected() {
   return test1 && test2 && test3 && test4;
 }
 bool test_game_undo() {
-    bool all_tests = true;
-    
-    // Test 1: Basic undo test on a game after a move
-    game g = game_default();
-    if (g == NULL) {
-        return false;
-    }
+  bool all_tests = true;
 
-    shape initial_shape = game_get_piece_shape(g, 0, 0);
-    direction initial_dir = game_get_piece_orientation(g, 0, 0);
-    
-    // Perform a move
-    game_play_move(g, 0, 0, 1);
-    
-    // Undo the move
-    game_undo(g);
-    
-    // Check if the shape and direction are reverted back to initial state
-    if (game_get_piece_shape(g, 0, 0) != initial_shape ||
-        game_get_piece_orientation(g, 0, 0) != initial_dir) {
-        fprintf(stderr, "Failed: Basic undo test\n");
-        all_tests = false;
-    }
-    
-    // Test 2: Undo on a fresh game (no moves yet)
-    game g2 = game_default();
-    if (g2 == NULL) {
-        game_delete(g);
-        return false;
-    }
+  // Test 1: Basic undo test on a game after a move
+  game g = game_default();
+  if (g == NULL) {
+    return false;
+  }
 
-    // Try to undo on a fresh game (should not change anything)
-    game_undo(g2);
-    
-    // Ensure that g2 is still equal to the default game state
-    if (!game_equal(g2, game_default(), false)) {
-        fprintf(stderr, "Failed: Undo on fresh game test\n");
-        all_tests = false;
-    }
+  shape initial_shape = game_get_piece_shape(g, 0, 0);
+  direction initial_dir = game_get_piece_orientation(g, 0, 0);
 
-    // Test 3: Multiple undos after several moves
-    game g3 = game_default();
-    if (g3 == NULL) {
-        game_delete(g);
-        game_delete(g2);
-        return false;
-    }
-    
-    // Perform several moves
-    game_play_move(g3, 0, 0, 1);
-    game_play_move(g3, 1, 1, 2);
-    game_play_move(g3, 2, 2, 1);
-    
-    // Undo the last three moves
-    game_undo(g3);
-    game_undo(g3);
-    game_undo(g3);
-    
-    // Check if the game has reverted to the default state
-    if (!game_equal(g3, game_default(), false)) {
-        fprintf(stderr, "Failed: Multiple undos test\n");
-        all_tests = false;
-    }
+  // Perform a move
+  game_play_move(g, 0, 0, 1);
 
-    // Clean up all game instances
+  // Undo the move
+  game_undo(g);
+
+  // Check if the shape and direction are reverted back to initial state
+  if (game_get_piece_shape(g, 0, 0) != initial_shape ||
+      game_get_piece_orientation(g, 0, 0) != initial_dir) {
+    fprintf(stderr, "Failed: Basic undo test\n");
+    all_tests = false;
+  }
+
+  // Test 2: Undo on a fresh game (no moves yet)
+  game g2 = game_default();
+  if (g2 == NULL) {
+    game_delete(g);
+    return false;
+  }
+
+  // Try to undo on a fresh game (should not change anything)
+  game_undo(g2);
+
+  // Ensure that g2 is still equal to the default game state
+  if (!game_equal(g2, game_default(), false)) {
+    fprintf(stderr, "Failed: Undo on fresh game test\n");
+    all_tests = false;
+  }
+
+  // Test 3: Multiple undos after several moves
+  game g3 = game_default();
+  if (g3 == NULL) {
     game_delete(g);
     game_delete(g2);
-    game_delete(g3);
-    
-    return all_tests;
+    return false;
+  }
+
+  // Perform several moves
+  game_play_move(g3, 0, 0, 1);
+  game_play_move(g3, 1, 1, 2);
+  game_play_move(g3, 2, 2, 1);
+
+  // Undo the last three moves
+  game_undo(g3);
+  game_undo(g3);
+  game_undo(g3);
+
+  // Check if the game has reverted to the default state
+  if (!game_equal(g3, game_default(), false)) {
+    fprintf(stderr, "Failed: Multiple undos test\n");
+    all_tests = false;
+  }
+
+  // Clean up all game instances
+  game_delete(g);
+  game_delete(g2);
+  game_delete(g3);
+
+  return all_tests;
 }
 
 bool test_default() {
