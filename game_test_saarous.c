@@ -201,7 +201,6 @@ bool test_is_connected() {
     }
   }
   bool test4 = game_is_connected(f);
-  
   game_delete(f);
   return test1 && test2 && test3 && test4 ;
 }
