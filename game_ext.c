@@ -91,12 +91,12 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
 
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
-  if (nb_rows == 0 || nb_cols == 0) {
-    fprintf(stderr, "Erreur : Les dimensions doivent être supérieures à 0.\n");
+
+  if(shapes == NULL || orientations == NULL){
     return NULL;
   }
-
-  game g = (game)malloc(sizeof(struct game_s));
+              
+  game g = malloc(sizeof(struct game_s));
   if (g == NULL) {
     return NULL;
   }
@@ -104,50 +104,42 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
   g->nb_rows = nb_rows;
   g->nb_cols = nb_cols;
   g->is_wrapping = wrapping;
+  g->toundo = queue_new();
+  g->toredo = queue_new();
 
-  // Allocation des matrices
-  g->direction = (direction **)malloc(nb_rows * sizeof(direction *));
-  g->shape = (shape **)malloc(nb_rows * sizeof(shape *));
-  if (g->direction == NULL || g->shape == NULL) {
-    if (g->direction) free(g->direction);
-    if (g->shape) free(g->shape);
+  g->shape = malloc(nb_rows * sizeof(shape *));
+  g->direction = malloc(nb_rows * sizeof(direction *));
+  if (g->shape == NULL || g->direction == NULL) {
     free(g);
-    return NULL;
+    exit(EXIT_FAILURE);
   }
 
-  // Allocation et initialisation des lignes
   for (uint i = 0; i < nb_rows; i++) {
-    g->direction[i] = (direction *)malloc(nb_cols * sizeof(direction));
-    g->shape[i] = (shape *)malloc(nb_cols * sizeof(shape));
-    if (g->direction[i] == NULL || g->shape[i] == NULL) {
-      // Libération de la mémoire déjà allouée
-      for (uint j = 0; j < i; j++) {
-        free(g->direction[j]);
-        free(g->shape[j]);
+    g->shape[i] = malloc(nb_cols * sizeof(shape));
+    g->direction[i] = malloc(nb_cols * sizeof(direction));
+    if (g->shape[i] == NULL || g->direction[i] == NULL) {
+      for (uint k = 0; k < i; k++) {
+        free(g->shape[k]);
+        free(g->direction[k]);
       }
-      free(g->direction);
       free(g->shape);
+      free(g->direction);
       free(g);
       return NULL;
     }
-
-    // Initialisation des valeurs
-    for (uint j = 0; j < nb_cols; j++) {
-      g->shape[i][j] = shapes ? shapes[i * nb_cols + j] : EMPTY;
-      g->direction[i][j] = orientations ? orientations[i * nb_cols + j] : NORTH;
-    }
   }
 
-  // Initialisation des files pour undo/redo
-  g->toundo = queue_new();
-  g->toredo = queue_new();
-  if (!g->toundo || !g->toredo) {
-    game_delete(g);
-    return NULL;
+  for (uint i = 0; i < nb_rows; i++) {
+    for (uint j = 0; j < nb_cols; j++) {
+      uint index = i * nb_cols + j;
+      g->shape[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
+      g->direction[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
+    }
   }
 
   return g;
 }
+
 void game_undo(game g) {
   if (g == NULL || queue_is_empty(g->toundo)) {
     fprintf(stderr, "Aucun coup à annuler\n");
