@@ -368,13 +368,17 @@ bool game_is_connected(cgame g) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         start_i = i;
         start_j = j;
-        i = g->nb_cols;
+        i = g->nb_cols;  
         break;
       }
     }
   }
 
   if (game_get_piece_shape(g, start_i, start_j) == EMPTY) {
+    for (uint i = 0; i < g->nb_cols; i++) {
+      free(visited[i]);
+    }
+    free(visited);
     return true;
   }
 
@@ -400,11 +404,18 @@ bool game_is_connected(cgame g) {
   for (uint i = 0; i < g->nb_cols; i++) {
     for (uint j = 0; j < g->nb_rows; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {
+        for (uint k = 0; k < g->nb_cols; k++) {
+          free(visited[k]);
+        }
+        free(visited);
         return false;
       }
     }
   }
 
+  for (uint i = 0; i < g->nb_cols; i++) {
+    free(visited[i]);
+  }
+  free(visited);
   return true;
 }
-
