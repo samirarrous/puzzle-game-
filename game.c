@@ -116,7 +116,7 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
     if (g1 == NULL || g2 == NULL) {
         return false; // Retourne false, pas exit(EXIT_FAILURE)
     }
-    if (g1->nb_cols != g2->nb_cols || g1->nb_rows != g2->nb_rows) {
+    if (g1->nb_cols != g2->nb_cols || g1->nb_rows != g2->nb_rows || g1->is_wrapping!=g2->is_wrapping) {
         return false;
     }
 
@@ -144,6 +144,8 @@ void game_delete(game g) {
     free(g->shape[i]);
     free(g->direction[i]);
   }
+  queue_clear(g->toundo);
+  queue_clear(g->toredo);
   free(g->shape);
   free(g->direction);
   free(g);

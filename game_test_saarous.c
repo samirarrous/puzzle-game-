@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include "game_struct.h"
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
@@ -97,6 +97,7 @@ bool test_has_half_edge() {
   bool test3 = !game_has_half_edge(g, 0, 0, EAST);
   bool test4 = !game_has_half_edge(g, 0, 0, WEST);
   game_delete(g);
+  
   return test1 && test2 && test3 && test4;
 }
 
@@ -139,8 +140,27 @@ bool test_is_well_paired() {
   game_set_piece_orientation(g, 4, 3, EAST);
   game_set_piece_orientation(g, 4, 4, WEST);
   bool test4 = game_is_well_paired(g);
+  
   game_delete(g);
-  return test1 && test2 && test3 && test4;
+  g=game_new_empty_ext(2, 2,true);
+    for(int i=0;i<g->nb_rows;i++){
+      for(int j=0;i<g->nb_cols;j++){
+        game_set_piece_shape(g , i, j, SEGMENT);
+        game_set_piece_orientation(g, i ,j ,NORTH);
+      }
+    }
+  bool test5= game_is_well_paired(g);
+  game_delete(g);
+  g=game_new_empty_ext(2, 2,false);
+    for(int i=0;i<g->nb_rows;i++){
+      for(int j=0;i<g->nb_cols;j++){
+        game_set_piece_shape(g , i, j, SEGMENT);
+        game_set_piece_orientation(g, i ,j ,NORTH);
+      }
+    }
+  bool test6= !game_is_well_paired(g);
+  game_delete(g);
+  return test1 && test2 && test3 && test4 && test5 && test6;
 }
 
 bool test_default_solution() {
