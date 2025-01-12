@@ -1,5 +1,5 @@
 #include "game_ext.h"
-
+#include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -98,6 +98,8 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   return g;
 }
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes, direction *orientations, bool wrapping) {
+  assert(shapes != NULL); // Vérifie que shapes n'est pas NULL
+  assert(orientations != NULL);
   if (nb_rows == 0 || nb_cols == 0) {
     free(shapes);
     free(orientations);
