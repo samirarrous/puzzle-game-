@@ -11,20 +11,20 @@
 #include "queue.h"
 
 void game_free(game g) {
-  if (g == NULL) return;
-
+  // Free memory for shape and direction arrays
   for (uint i = 0; i < g->nb_rows; i++) {
     free(g->shape[i]);
     free(g->direction[i]);
   }
-
   free(g->shape);
   free(g->direction);
-  queue_free(g->toundo);
-  queue_free(g->toredo);
+
+  queue_free_full(g->toundo, free);
+  queue_free_full(g->toredo, free);
+
+  // Free the game structure itself
   free(g);
 }
-
 bool game_is_wrapping(cgame g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
@@ -119,8 +119,8 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   return g;
 }
 
-
-game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes, direction* orientations, bool wrapping) {
+game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
+                  direction *orientations, bool wrapping) {
   // Allocate memory for the game structure
   game g = malloc(sizeof(struct game_s));
   if (g == NULL) {
@@ -134,14 +134,14 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes, direction* orientat
   g->is_wrapping = wrapping;
 
   // Allocate memory for the shape and direction arrays
-  g->shape = malloc(nb_rows * sizeof(shape*));
+  g->shape = malloc(nb_rows * sizeof(shape *));
   if (g->shape == NULL) {
     fprintf(stderr, "Memory allocation error\n");
     free(g);
     return NULL;
   }
 
-  g->direction = malloc(nb_rows * sizeof(direction*));
+  g->direction = malloc(nb_rows * sizeof(direction *));
   if (g->direction == NULL) {
     fprintf(stderr, "Memory allocation error\n");
     free(g->shape);
