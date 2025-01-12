@@ -96,9 +96,15 @@ bool test_has_half_edge() {
   bool test2 = game_has_half_edge(g, 0, 0, SOUTH);
   bool test3 = !game_has_half_edge(g, 0, 0, EAST);
   bool test4 = !game_has_half_edge(g, 0, 0, WEST);
+  game_set_piece_shape(g, 0, 0, CROSS);
+  game_set_piece_orientation(g, 0, 0, NORTH);
+  bool test5 = game_has_half_edge(g, 0, 0, NORTH);
+  bool test6 = game_has_half_edge(g, 0, 0, SOUTH);
+  bool test7 = game_has_half_edge(g, 0, 0, EAST);
+  bool test8 = game_has_half_edge(g, 0, 0, WEST);
   game_delete(g);
   
-  return test1 && test2 && test3 && test4;
+  return test1 && test2 && test3 && test4 && test5 && test6 && test7 && test8;
 }
 
 bool test_get_ajacent_square() {
@@ -132,7 +138,16 @@ bool test_is_well_paired() {
   bool test3 = !game_is_well_paired(g);
   g = game_default();
   bool test2 = !game_is_well_paired(g);
+  g = game_default_solution();
+  game_set_piece_shape(g, 3, 3, SEGMENT);
+  game_set_piece_orientation(g, 3, 3, WEST);
+  game_set_piece_shape(g, 3, 4, SEGMENT);
+  game_set_piece_orientation(g, 3, 4, NORTH);
+  game_set_piece_orientation(g, 4, 3, EAST);
+  game_set_piece_orientation(g, 4, 4, WEST);
+  bool test4 = game_is_well_paired(g);
   
+  game_delete(g);
   g=game_new_empty_ext(2, 2,true);
     for(int i=0;i<g->nb_rows;i++){
       for(int j=0;j<g->nb_cols;j++){
@@ -151,7 +166,7 @@ bool test_is_well_paired() {
     }
   bool test6= !game_is_well_paired(g);
   game_delete(g);
-  return test1 && test2 && test3 && test5 && test6;
+  return test1 && test2 && test3 && test4 && test5 && test6;
 }
 
 bool test_default_solution() {
