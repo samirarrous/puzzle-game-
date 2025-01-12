@@ -97,8 +97,13 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   }
   return g;
 }
-game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
-                  direction *orientations, bool wrapping) {
+game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes, direction *orientations, bool wrapping) {
+  if (nb_rows == 0 || nb_cols == 0) {
+    free(shapes);
+    free(orientations);
+    return NULL;
+  }
+
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
   if (g == NULL) {
     free(shapes);
@@ -109,13 +114,15 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
       uint index = i * nb_cols + j;
-      shape shape = shapes ? shapes[index] : EMPTY;
-      direction direction = orientations ? orientations[index] : NORTH;
-      game_set_piece_shape(g, i, j, shape);
-      game_set_piece_orientation(g, i, j, direction);
+      shape s = (shapes != NULL) ? shapes[index] : EMPTY;
+      game_set_piece_shape(g, i, j, s);
+      direction d = (orientations != NULL) ? orientations[index] : NORTH;
+      game_set_piece_orientation(g, i, j, d);
     }
   }
 
+  free(shapes);
+  free(orientations);
   return g;
 }
 
