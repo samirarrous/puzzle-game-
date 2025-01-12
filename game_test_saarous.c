@@ -1,10 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "game_struct.h"
+
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
+#include "game_struct.h"
 #include "queue.h"
 
 bool check_default(game g) {
@@ -103,7 +104,7 @@ bool test_has_half_edge() {
   bool test7 = game_has_half_edge(g, 0, 0, EAST);
   bool test8 = game_has_half_edge(g, 0, 0, WEST);
   game_delete(g);
-  
+
   return test1 && test2 && test3 && test4 && test5 && test6 && test7 && test8;
 }
 
@@ -115,7 +116,7 @@ bool test_get_ajacent_square() {
   bool test3 = !game_get_ajacent_square(g, 0, 0, NORTH, &pi_next, &pj_next);
   bool test4 = !game_get_ajacent_square(g, 0, 0, WEST, &pi_next, &pj_next);
   game_delete(g);
-  game f= game_new_empty_ext(5,5,true);
+  game f = game_new_empty_ext(5, 5, true);
   bool test5 = game_get_ajacent_square(g, 0, 0, NORTH, &pi_next, &pj_next);
   bool test6 = game_get_ajacent_square(g, 0, 0, WEST, &pi_next, &pj_next);
   game_delete(f);
@@ -132,7 +133,7 @@ bool test_check_edge() {
   y = game_check_edge(g, 0, 0, SOUTH);
   bool test2 = (x == MISMATCH) || (y == MISMATCH);
   game_delete(g);
-  return test1 && test2 ;
+  return test1 && test2;
 }
 
 bool test_is_well_paired() {
@@ -143,27 +144,27 @@ bool test_is_well_paired() {
   g = game_default();
   bool test2 = !game_is_well_paired(g);
   game copie = game_new_empty_ext(3, 3, true);
-    if (copie == NULL) {
-        return NULL;
-    }
+  if (copie == NULL) {
+    return NULL;
+  }
 
-    for (uint i = 0; i < 3; i++) {
-        for (uint j = 0; j < 3; j++) {
-            copie->shape[i][j] = CROSS;
-            copie->direction[i][j] = NORTH;
-        }
+  for (uint i = 0; i < 3; i++) {
+    for (uint j = 0; j < 3; j++) {
+      copie->shape[i][j] = CROSS;
+      copie->direction[i][j] = NORTH;
     }
+  }
   bool test4 = game_is_well_paired(copie);
-  
+
   game_delete(g);
-  g=game_new_empty_ext(2, 2,false);
-    for(int i=0;i<g->nb_rows;i++){
-      for(int j=0;j<g->nb_cols;j++){
-        game_set_piece_shape(g , i, j, SEGMENT);
-        game_set_piece_orientation(g, i ,j ,NORTH);
-      }
+  g = game_new_empty_ext(2, 2, false);
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
+      game_set_piece_shape(g, i, j, SEGMENT);
+      game_set_piece_orientation(g, i, j, NORTH);
     }
-  bool test6= !game_is_well_paired(g);
+  }
+  bool test6 = !game_is_well_paired(g);
   game_delete(g);
   return test1 && test2 && test3 && test4 && test6;
 }
@@ -211,9 +212,9 @@ bool test_default() {
   return test1 && test2;
 }
 
-bool test_game_nb_rows(){
+bool test_game_nb_rows() {
   game g = game_new_empty_ext(5, 3, true);
-  bool test1= (game_nb_rows(g)==5);
+  bool test1 = (game_nb_rows(g) == 5);
   return test1;
 }
 
@@ -241,7 +242,7 @@ int main(int argc, char* argv[]) {
   } else if (strcmp("game_undo", argv[1]) == 0) {
     ok = test_game_undo();
   } else if (strcmp("game_nb_rows", argv[1]) == 0) {
-    ok = test_game_nb_rows();  
+    ok = test_game_nb_rows();
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);

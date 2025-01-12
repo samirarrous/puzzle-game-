@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
@@ -244,8 +245,8 @@ int test_game_print() {
   return 0;
 }
 
-int test_game_new_empty_ext(){
-  game g = game_new_empty_ext(5,5,true);
+int test_game_new_empty_ext() {
+  game g = game_new_empty_ext(5, 5, true);
   if (g == NULL) {
     return 1;
   }
@@ -264,19 +265,18 @@ int test_game_new_empty_ext(){
   return 0;
 }
 
-int test_game_is_wrapping(){
-  game g = game_new_empty_ext(5,5,true);
-  if ( game_is_wrapping(g) != true ){
+int test_game_is_wrapping() {
+  game g = game_new_empty_ext(5, 5, true);
+  if (game_is_wrapping(g) != true) {
     game_delete(g);
     return 1;
   }
-  g = game_new_empty_ext(5,5,false);
-  if ( game_is_wrapping(g) != false ){
+  g = game_new_empty_ext(5, 5, false);
+  if (game_is_wrapping(g) != false) {
     game_delete(g);
     return 1;
   }
   return 0;
-  
 }
 
 int main(int argc, char *argv[]) {

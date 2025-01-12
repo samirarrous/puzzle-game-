@@ -54,7 +54,6 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   g->nb_rows = nb_rows;
   g->nb_cols = nb_cols;
   g->is_wrapping = wrapping;
-  
 
   g->shape = malloc(nb_rows * sizeof(shape *));
   g->direction = malloc(nb_rows * sizeof(direction *));
@@ -90,24 +89,25 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   return g;
 }
 
-game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes, direction *orientations, bool wrapping) {
+game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
+                  direction *orientations, bool wrapping) {
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
-  if (g==NULL){
-    free (shapes);
+  if (g == NULL) {
+    free(shapes);
     free(orientations);
-    return NULL;   
+    return NULL;
   }
-  
+
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
       uint index = i * nb_cols + j;
       shape shape = shapes ? shapes[index] : EMPTY;
       direction direction = orientations ? orientations[index] : NORTH;
-      game_set_piece_shape(g,i,j,shape);
-      game_set_piece_orientation(g,i,j,direction);
+      game_set_piece_shape(g, i, j, shape);
+      game_set_piece_orientation(g, i, j, direction);
     }
   }
-  
+
   return g;
 }
 
@@ -159,4 +159,3 @@ void game_redo(game g) {
   queue_push_head(g->toundo, undo_move);
   free(last_undone_move);
 }
-

@@ -242,7 +242,6 @@ int main(int argc, char *argv[]) {
   if (strcmp(argv[1], "game_new_ext") == 0) {
     return test_game_new_ext();
   }
-  
 
   fprintf(stderr, "Test '%s' inconnu.\n", argv[1]);
   return EXIT_FAILURE;

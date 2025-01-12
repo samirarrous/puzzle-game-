@@ -353,8 +353,8 @@ bool game_is_well_paired(cgame g) {
 }
 bool game_is_connected(cgame g) {
   if (g == NULL) exit(EXIT_FAILURE);
-  
-  bool **visited = malloc(g->nb_cols * sizeof(bool *));
+
+  bool** visited = malloc(g->nb_cols * sizeof(bool*));
   for (uint i = 0; i < g->nb_cols; i++) {
     visited[i] = malloc(g->nb_rows * sizeof(bool));
     for (uint j = 0; j < g->nb_rows; j++) {
@@ -368,7 +368,7 @@ bool game_is_connected(cgame g) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         start_i = i;
         start_j = j;
-        i = g->nb_cols;  
+        i = g->nb_cols;
         break;
       }
     }
