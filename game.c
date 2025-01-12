@@ -94,40 +94,48 @@ game game_new(shape* shapes, direction* orientations) {
 }
 
 game game_copy(cgame g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  game copie = game_new_empty();
-  if (copie == NULL) {
-    return NULL;
-  }
-  for (uint i = 0; i < g->nb_cols; i++) {
-    for (uint j = 0; j < g->nb_rows; j++) {
-      game_set_piece_shape(copie, i, j, g->shape[i][j]);
-      game_set_piece_orientation(copie, i, j, g->direction[i][j]);
+    if (g == NULL) {
+        return NULL;  
     }
-  }
-  return copie;
+
+    game copie = game_new_empty();
+    if (copie == NULL) {
+        return NULL;  
+    }
+
+    for (uint i = 0; i < g->nb_cols; i++) {
+        for (uint j = 0; j < g->nb_rows; j++) {
+            game_set_piece_shape(copie, i, j, g->shape[i][j]);
+            game_set_piece_orientation(copie, i, j, g->direction[i][j]);
+        }
+    }
+
+    return copie;
 }
 
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
-  if (g1 == NULL || g2 == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  for (uint i = 0; i < g1->nb_cols; i++) {
-    for (uint j = 0; j < g1->nb_rows; j++) {
-      if (game_get_piece_shape(g1, i, j) != game_get_piece_shape(g2, i, j)) {
-        return false;
-      }
-      if (!ignore_orientation) {
-        if (game_get_piece_orientation(g1, i, j) != game_get_piece_orientation(g2, i, j)) {
-          return false;
-        }
-      }
+    if (g1 == NULL || g2 == NULL) {
+        return false; // Retourne false, pas exit(EXIT_FAILURE)
     }
-  }
-  return true;
+    if (g1->nb_cols != g2->nb_cols || g1->nb_rows != g2->nb_rows) {
+        return false;
+    }
+
+    for (uint i = 0; i < g1->nb_cols; i++) {
+        for (uint j = 0; j < g1->nb_rows; j++) {
+            if (game_get_piece_shape(g1, i, j) != game_get_piece_shape(g2, i, j)) {
+                return false;
+            }
+            if (!ignore_orientation) {
+                if (game_get_piece_orientation(g1, i, j) != game_get_piece_orientation(g2, i, j)) {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
 }
+
 
 void game_delete(game g) {
   if (g == NULL) {
@@ -217,10 +225,11 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
 bool game_won(cgame g) {
   if (g == NULL) {
     fprintf(stderr, "error, pointer is not valid\n");
-    exit(EXIT_FAILURE);
+    return false;
   }
   shape final_shape = g->shape[0][0];
   direction final_direction = g->direction[0][0];
+
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
       if (g->shape[i][j] != final_shape || g->direction[i][j] != final_direction) {
@@ -228,8 +237,10 @@ bool game_won(cgame g) {
       }
     }
   }
+
   return true;
 }
+
 
 void game_reset_orientation(game g) {
   if (g == NULL) {
