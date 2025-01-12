@@ -45,7 +45,6 @@ int test_game_empty_bis() {
   return EXIT_SUCCESS;
 }
 
-
 int test_game_empty() {
   game g = game_new_empty();
   for (int i = 0; i < DEFAULT_SIZE; i++) {
