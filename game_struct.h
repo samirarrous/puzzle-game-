@@ -7,8 +7,6 @@
 #include "game_aux.h"
 #include "queue.h"
 
-#define DEFAULT_SIZE 5
-
 typedef struct game_s {
   shape **shape;
   direction **direction;

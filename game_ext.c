@@ -27,7 +27,6 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
 
   g->direction = malloc(nb_rows * sizeof(direction *));
   if (g->direction == NULL) {
-    free(g->direction);
     free(g);
     exit(EXIT_FAILURE);
   }
@@ -45,7 +44,6 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
       
       for (uint j = 0; j < i; j++) {
         free(g->direction[j]);
-        free(g->shape[j]);
       }
       free(g->direction);
       free(g->shape);
@@ -53,11 +51,12 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
       exit(EXIT_FAILURE);
     }
     g->shape[i] = malloc(nb_cols * sizeof(shape));
-    if (g->direction[i] == NULL || g->shape[i] == NULL) {
-      // Libération de la mémoire déjà allouée
+    if ( g->shape[i] == NULL) {
       for (uint j = 0; j < i; j++) {
-        free(g->direction[j]);
         free(g->shape[j]);
+      }
+      for (uint i = 0; i < nb_rows; i++) {
+        free(g->direction[i]);
       }
       free(g->direction);
       free(g->shape);
