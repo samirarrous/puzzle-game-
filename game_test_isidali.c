@@ -203,23 +203,37 @@ int test_game_nb_cols() {
 }
 
 int test_game_new_ext() {
-  uint nb_rows = 5;
-  uint nb_cols = 5;
-  shape shapes[25] = {EMPTY};
-  direction orientations[25] = {NORTH};
+  uint nb_rows = 3;
+  uint nb_cols = 4;
+  bool wrapping = true;
 
-  game g = game_new_ext(nb_rows, nb_cols, shapes, orientations, true);
+  shape shapes[12] = {EMPTY, SEGMENT, CORNER, EMPTY,
+                      ENDPOINT, TEE, EMPTY, SEGMENT,
+                      EMPTY, EMPTY, ENDPOINT, CORNER};
+
+  direction orientations[12] = {NORTH, EAST, SOUTH, WEST,
+                                 WEST, NORTH, EAST, SOUTH,
+                                 SOUTH, EAST, WEST, NORTH};
+
+  game g = game_new_ext(nb_rows, nb_cols, shapes, orientations, wrapping);
+
+  assert(g != NULL);
+  assert(g->nb_rows == nb_rows);
+  assert(g->nb_cols == nb_cols);
+  assert(g->is_wrapping == wrapping);
 
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY ||
-          game_get_piece_orientation(g, i, j) != NORTH) {
-        game_delete(g);
-        return EXIT_FAILURE;
-      }
+      assert(g->shape[i][j] == shapes[i * nb_cols + j]);
+      assert(g->direction[i][j] == orientations[i * nb_cols + j]);
     }
   }
+
+  assert(g->toundo != NULL);
+  assert(g->toredo != NULL);
+
   game_delete(g);
+  
   return EXIT_SUCCESS;
 }
 
