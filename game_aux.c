@@ -259,6 +259,8 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
     return (d == g->direction[i][j] || d == (g->direction[i][j] + 1) % 4);
   } else if (g->shape[i][j] == TEE) {
     return (d != (g->direction[i][j] + 2) % 4);
+  } else if (g->shape[i][j] == CROSS) {
+    return true;
   }
 
   return false;
