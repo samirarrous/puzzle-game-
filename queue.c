@@ -51,7 +51,7 @@ void queue_push_tail(queue *q, void *data) {
 void *queue_pop_head(queue *q) {
   assert(q);
   assert(q->length > 0);
-  if (!q->head) exit(EXIT_FAILURE);
+  if (!q->head) return NULL;
   void *data = q->head->data;
   element_t *next = q->head->next;
   if (next) next->prev = NULL;
@@ -67,7 +67,7 @@ void *queue_pop_head(queue *q) {
 void *queue_pop_tail(queue *q) {
   assert(q);
   assert(q->length > 0);
-  if (!q->tail) exit(EXIT_FAILURE);
+  if (!q->tail) return NULL;
   void *data = q->tail->data;
   element_t *prev = q->tail->prev;
   if (prev) prev->next = NULL;
