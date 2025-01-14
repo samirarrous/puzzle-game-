@@ -12,7 +12,7 @@ typedef struct game_s {
   direction **direction;
   uint nb_rows;
   uint nb_cols;
-  bool is_wrapping;
+  bool wrapping;
   queue *toundo;
   queue *toredo;
 } game_s;

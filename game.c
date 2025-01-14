@@ -98,7 +98,7 @@ game game_copy(cgame g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
-  game copie = game_new_empty_ext(g->nb_rows, g->nb_cols, g->is_wrapping);
+  game copie = game_new_empty_ext(g->nb_rows, g->nb_cols, g->wrapping);
   if (copie == NULL) {
     exit(EXIT_FAILURE);
   }
@@ -118,7 +118,7 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
     return false;  // Retourne false, pas exit(EXIT_FAILURE)
   }
   if (g1->nb_cols != g2->nb_cols || g1->nb_rows != g2->nb_rows ||
-      g1->is_wrapping != g2->is_wrapping) {
+      g1->wrapping != g2->wrapping) {
     return false;
   }
 

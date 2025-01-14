@@ -203,7 +203,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
       if (i > 0) {
         *pi_next = i - 1;
         return true;
-      } else if (g->is_wrapping) {
+      } else if (g->wrapping) {
         *pi_next = g->nb_rows - 1;
         return true;
       }
@@ -213,7 +213,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
       if (j < g->nb_cols - 1) {
         *pj_next = j + 1;
         return true;
-      } else if (g->is_wrapping) {
+      } else if (g->wrapping) {
         *pj_next = 0;
         return true;
       }
@@ -223,7 +223,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
       if (i < g->nb_rows - 1) {
         *pi_next = i + 1;
         return true;
-      } else if (g->is_wrapping) {
+      } else if (g->wrapping) {
         *pi_next = 0;
         return true;
       }
@@ -233,7 +233,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
       if (j > 0) {
         *pj_next = j - 1;
         return true;
-      } else if (g->is_wrapping) {
+      } else if (g->wrapping) {
         *pj_next = g->nb_cols - 1;
         return true;
       }

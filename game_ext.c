@@ -9,6 +9,8 @@
 #include "game_aux.h"
 #include "game_struct.h"
 
+
+
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
   if (nb_rows == 0 || nb_cols == 0) {
@@ -23,7 +25,7 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
 
   g->nb_rows = nb_rows;
   g->nb_cols = nb_cols;
-  g->is_wrapping = wrapping;
+  g->wrapping = wrapping;
 
   g->direction = malloc(nb_rows * sizeof(direction *));
   if (g->direction == NULL) {
@@ -92,7 +94,7 @@ bool game_is_wrapping(cgame g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
-  return g->is_wrapping;
+  return g->wrapping;
 }
 
 uint game_nb_cols(cgame g) {
