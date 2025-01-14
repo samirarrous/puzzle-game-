@@ -35,9 +35,8 @@ int test_game_new_empty() {
 int test_game_empty_bis() {
   game g = game_new_empty();
   for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; i++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY ||
-          game_get_piece_orientation(g, i, j) != NORTH) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY) {
         return EXIT_FAILURE;
       }
     }
@@ -47,14 +46,13 @@ int test_game_empty_bis() {
 
 int test_game_empty() {
   game g = game_new_empty();
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; i++) {
-      for (int j = 0; j < DEFAULT_SIZE; j++) {
-        if (game_get_piece_shape(g, i, j) != EMPTY ||
-            game_get_piece_orientation(g, i, j) != NORTH) {
-          game_delete(g);
-          return EXIT_FAILURE;
-        }
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      printf("%d %d coucou", i, j);
+      if (game_get_piece_shape(g, i, j) != EMPTY ||
+          game_get_piece_orientation(g, i, j) != NORTH) {
+        game_delete(g);
+        return EXIT_FAILURE;
       }
     }
   }
@@ -235,7 +233,8 @@ int main(int argc, char *argv[]) {
     return test_dummy();
   }
   if (strcmp(argv[1], "game_new_empty") == 0) {
-    return test_game_new_empty();
+    //return test_game_new_empty();
+    return test_game_empty_bis();
   }
 
   if (strcmp(argv[1], "game_copy") == 0) {

@@ -144,7 +144,7 @@ int test_game_get_piece_shape() {
   return 0;
 }
 int test_game_won() {
-  /*game new_game = game_new_empty();
+  game new_game = game_new_empty();
 
   if (!game_won(new_game)) {
     fprintf(
@@ -209,8 +209,7 @@ int test_game_won() {
   game_delete(new_game);
   printf("All game_won tests completed successfully.\n");
   return EXIT_SUCCESS;
-  */
- return EXIT_SUCCESS;
+ 
 }
 
 int test_game_reset_orientation() {
