@@ -139,19 +139,31 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
 }
 
 void game_delete(game g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
+  if (g== NULL) {
+    return;
   }
-  for (uint i = 0; i < game_nb_rows(g); i++) {
-    free(g->shape[i]);
-    free(g->direction[i]);
+  if (g->direction!=NULL) {
+    for (uint i = 0; i < game_nb_rows(g); i++) {
+      if (g->direction[i]!=NULL) {
+        free(g->direction[i]);
+      }
+      if (g->shape[i]) {
+        free(g->shape[i]);
+      }
+    }
+    free(g->direction);
+    free(g->shape);
   }
-  queue_free(g->toundo);
-  queue_free(g->toredo);
-  free(g->shape);
-  free(g->direction);
+
+  if (g->toundo) {
+    queue_free(g->toredo);
+  }
+  if (g->toredo) {
+    queue_free(g->toredo);
+  }
   free(g);
 }
+
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
   if (g == NULL) {
