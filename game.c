@@ -140,14 +140,14 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
 
 void game_delete(game g) {
   if (g == NULL) {
-    return;
+    exit(EXIT_FAILURE);
   }
-  for (uint i = 0; i < g->nb_cols; i++) {
+  for (uint i = 0; i < game_nb_rows(g); i++) {
     free(g->shape[i]);
     free(g->direction[i]);
   }
-  queue_clear(g->toundo);
-  queue_clear(g->toredo);
+  queue_free(g->toundo);
+  queue_free(g->toredo);
   free(g->shape);
   free(g->direction);
   free(g);

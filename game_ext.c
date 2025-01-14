@@ -4,46 +4,11 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-
+#include "game_ext.h"
 #include "game.h"
 #include "game_aux.h"
 #include "game_struct.h"
-#include "queue.h"
 
-void game_free(game g) {
-  
-  for (uint i = 0; i < g->nb_rows; i++) {
-    free(g->shape[i]);
-    free(g->direction[i]);
-  }
-  free(g->shape);
-  free(g->direction);
-
-  queue_free_full(g->toundo, free);
-  queue_free_full(g->toredo, free);
-
-  free(g);
-}
-bool game_is_wrapping(cgame g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  return g->is_wrapping;
-}
-
-uint game_nb_cols(cgame g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  return g->nb_cols;
-}
-
-uint game_nb_rows(cgame g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  return g->nb_rows;
-}
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
   if (nb_rows == 0 || nb_cols == 0) {
@@ -123,6 +88,28 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
 game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   return game_new_ext(nb_rows, nb_cols, NULL, NULL, wrapping);
 }
+
+bool game_is_wrapping(cgame g) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  return g->is_wrapping;
+}
+
+uint game_nb_cols(cgame g) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  return g->nb_cols;
+}
+
+uint game_nb_rows(cgame g) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  return g->nb_rows;
+}
+
 void game_undo(game g) {
   if (g == NULL || queue_is_empty(g->toundo)) {
     return;
