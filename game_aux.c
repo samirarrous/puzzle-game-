@@ -191,7 +191,7 @@ game game_default_solution(void) {
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint* pi_next, uint* pj_next) {
-  if (i >= g->nb_rows || j >= g->nb_cols || !pi_next || !pj_next) {
+  if (i >= game_nb_rows(g) || j >= game_nb_cols(g) || !pi_next || !pj_next) {
     return false;
   }
 
@@ -245,7 +245,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
   return false;
 }
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-  if (g == NULL || i >= g->nb_cols || j >= g->nb_rows) {
+  if (g == NULL || i >= game_nb_rows(g) || j >= game_nb_cols(g)) {
     return false;
   }
 
@@ -266,7 +266,7 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   return false;
 }
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (g == NULL || i >= g->nb_cols || j >= g->nb_rows) {
+  if (g == NULL || i >= game_nb_rows(g) || j >= game_nb_cols(g)) {
     exit(EXIT_FAILURE);
   }
   bool hashalf1, hashalf2;
