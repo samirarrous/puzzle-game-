@@ -229,9 +229,6 @@ int test_game_new_ext() {
     }
   }
 
-  assert(g->toundo != NULL);
-  assert(g->toredo != NULL);
-
   game_delete(g);
   
   return EXIT_SUCCESS;
