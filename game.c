@@ -13,20 +13,20 @@ game game_new_empty(void) {
   game g = malloc(sizeof(struct game_s));
   if (g == NULL) {
     fprintf(stderr, "Memory allocation error\n");
-    return NULL;
+    exit(EXIT_FAILURE);
   }
   g->shape = malloc(DEFAULT_SIZE * sizeof(shape*));
   if (g->shape == NULL) {
     fprintf(stderr, "Memory allocation error\n");
     free(g);
-    return NULL;
+    exit(EXIT_FAILURE);
   }
   g->direction = malloc(DEFAULT_SIZE * sizeof(direction*));
   if (g->direction == NULL) {
     fprintf(stderr, "Memory allocation error\n");
     free(g->shape);
     free(g);
-    return NULL;
+    exit(EXIT_FAILURE);
   }
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
@@ -41,7 +41,7 @@ game game_new_empty(void) {
       free(g->shape);
       free(g->direction);
       free(g);
-      return NULL;
+      exit(EXIT_FAILURE);
     }
   }
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
@@ -96,11 +96,11 @@ game game_new(shape* shapes, direction* orientations) {
 
 game game_copy(cgame g) {
   if (g == NULL) {
-    return NULL;
+    exit(EXIT_FAILURE);
   }
   game copie = game_new_empty_ext(g->nb_rows, g->nb_cols, g->is_wrapping);
   if (copie == NULL) {
-    return NULL;
+    exit(EXIT_FAILURE);
   }
 
   for (uint i = 0; i < g->nb_cols; i++) {

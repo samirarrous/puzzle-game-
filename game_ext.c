@@ -26,21 +26,21 @@ void game_free(game g) {
 }
 bool game_is_wrapping(cgame g) {
   if (g == NULL) {
-    return NULL;
+    exit(EXIT_FAILURE);
   }
   return g->is_wrapping;
 }
 
 uint game_nb_cols(cgame g) {
   if (g == NULL) {
-    return NULL;
+    exit(EXIT_FAILURE);
   }
   return g->nb_cols;
 }
 
 uint game_nb_rows(cgame g) {
   if (g == NULL) {
-    return NULL;
+    exit(EXIT_FAILURE);
   }
   return g->nb_rows;
 }
@@ -48,12 +48,12 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
   if (nb_rows == 0 || nb_cols == 0) {
     fprintf(stderr, "Erreur : Les dimensions sont invalides.\n");
-    return NULL;
+    exit(EXIT_FAILURE);
   }
 
   game g = malloc(sizeof(struct game_s));
   if (g == NULL) {
-    return NULL;
+    exit(EXIT_FAILURE);
   }
 
   g->nb_rows = nb_rows;
@@ -64,14 +64,14 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
   if (g->direction == NULL) {
     free(g->direction);
     free(g);
-    return NULL;
+    exit(EXIT_FAILURE);
   }
 
   g->shape = malloc(nb_rows * sizeof(shape *));
   if (g->shape == NULL) {
     free(g->direction);
     free(g);
-    return NULL;
+    exit(EXIT_FAILURE);
   }
 
   for (uint i = 0; i < nb_rows; i++) {
@@ -85,7 +85,7 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
       free(g->direction);
       free(g->shape);
       free(g);
-      return NULL;
+      exit(EXIT_FAILURE);
     }
     g->shape[i] = malloc(nb_cols * sizeof(shape));
     if (g->direction[i] == NULL || g->shape[i] == NULL) {
@@ -97,7 +97,7 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
       free(g->direction);
       free(g->shape);
       free(g);
-      return NULL;
+      exit(EXIT_FAILURE);
     }
     for (uint j = 0; j < nb_cols; j++) {
       g->shape[i][j] = shapes ? shapes[i * nb_cols + j] : EMPTY;
@@ -108,13 +108,13 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
   g->toundo = queue_new();
   if (g->toundo == NULL) {
     game_delete(g);
-    return NULL;
+    exit(EXIT_FAILURE);
   }
 
   g->toredo = queue_new();
   if (g->toredo == NULL) {
     game_delete(g);
-    return NULL;
+    exit(EXIT_FAILURE);
   }
 
   return g;
