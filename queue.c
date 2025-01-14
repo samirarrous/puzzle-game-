@@ -67,7 +67,7 @@ void *queue_pop_head(queue *q) {
 void *queue_pop_tail(queue *q) {
   assert(q);
   assert(q->length > 0);
-  if (!q->tail) return NULL;
+  if (!q->tail) exit(EXIT_FAILURE);
   void *data = q->tail->data;
   element_t *prev = q->tail->prev;
   if (prev) prev->next = NULL;
