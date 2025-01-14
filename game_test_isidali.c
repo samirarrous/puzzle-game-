@@ -220,7 +220,7 @@ int test_game_new_ext() {
   assert(g != NULL);
   assert(g->nb_rows == nb_rows);
   assert(g->nb_cols == nb_cols);
-  assert(g->is_wrapping == wrapping);
+  assert(g->wrapping == wrapping);
 
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
