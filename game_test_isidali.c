@@ -207,13 +207,11 @@ int test_game_new_ext() {
   uint nb_cols = 4;
   bool wrapping = true;
 
-  shape shapes[12] = {EMPTY, SEGMENT, CORNER, EMPTY,
-                      ENDPOINT, TEE, EMPTY, SEGMENT,
-                      EMPTY, EMPTY, ENDPOINT, CORNER};
+  shape shapes[12] = {EMPTY, SEGMENT, CORNER, EMPTY, ENDPOINT, TEE,
+                      EMPTY, SEGMENT, EMPTY,  EMPTY, ENDPOINT, CORNER};
 
-  direction orientations[12] = {NORTH, EAST, SOUTH, WEST,
-                                 WEST, NORTH, EAST, SOUTH,
-                                 SOUTH, EAST, WEST, NORTH};
+  direction orientations[12] = {NORTH, EAST,  SOUTH, WEST, WEST, NORTH,
+                                EAST,  SOUTH, SOUTH, EAST, WEST, NORTH};
 
   game g = game_new_ext(nb_rows, nb_cols, shapes, orientations, wrapping);
 
@@ -230,7 +228,7 @@ int test_game_new_ext() {
   }
 
   game_delete(g);
-  
+
   return EXIT_SUCCESS;
 }
 
@@ -244,7 +242,7 @@ int main(int argc, char *argv[]) {
     return test_dummy();
   }
   if (strcmp(argv[1], "game_new_empty") == 0) {
-    //return test_game_new_empty();
+    // return test_game_new_empty();
     return test_game_empty_bis();
   }
 

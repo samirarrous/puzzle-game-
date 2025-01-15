@@ -7,30 +7,8 @@
 
 #include "game_aux.h"
 #include "game_ext.h"
-
 #include "game_struct.h"
 #include "queue.h"
-
-void check_game_exists(cgame g) {
-  if (g == NULL) {
-    fprintf(stderr, "Error: game does not exist\n");
-    exit(EXIT_FAILURE);
-  }
-}
-void check_indices(cgame g, uint i, uint j) {
-  if (!g) {
-    fprintf(stderr, "Error: game object is NULL\n");
-    exit(EXIT_FAILURE);
-  }
-
-  if (i >= g->nb_rows || j >= g->nb_cols) {
-    fprintf(stderr,
-            "Error: i (%u) or j (%u) is out of bounds (nb_rows = %u, nb_cols = "
-            "%u)\n",
-            i, j, g->nb_rows, g->nb_cols);
-    exit(EXIT_FAILURE);
-  }
-}
 
 game game_new(shape *shapes, direction *orientations) {
   // Allouer la structure du jeu
@@ -95,56 +73,47 @@ game game_new_empty(void) {
 
   return g;
 }
-
 game game_copy(cgame g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
+  if (!g) exit(EXIT_FAILURE);
+
   game copie = game_new_empty_ext(g->nb_rows, g->nb_cols, g->wrapping);
-  if (copie == NULL) {
-    exit(EXIT_FAILURE);
-  }
+  if (!copie) exit(EXIT_FAILURE);
 
   for (uint i = 0; i < g->nb_cols; i++) {
     for (uint j = 0; j < g->nb_rows; j++) {
-      copie->shape[i][j] = g->shape[i][j];
-      copie->direction[i][j] = g->direction[i][j];
+      shape s = game_get_piece_shape(g, i, j);
+      direction d = game_get_piece_orientation(g, i, j);
+      game_set_piece_shape(copie, i, j, s);
+      game_set_piece_orientation(copie, i, j, d);
     }
   }
 
   return copie;
 }
 
-
 void game_delete(game g) {
-  if (!g) {
+  if (g == NULL) {
     return;
   }
-  if (g->direction) {
+  if (g->direction != NULL) {
     for (uint i = 0; i < g->nb_rows; i++) {
-      if (g->direction[i]) {
+      if (g->direction[i] != NULL) {
         free(g->direction[i]);
       }
-    }
-    free(g->direction);
-  }
-
-  if (g->shape) {
-    for (uint i = 0; i < g->nb_rows; i++) {
       if (g->shape[i]) {
         free(g->shape[i]);
       }
     }
+    free(g->direction);
     free(g->shape);
   }
-  if (g->toundo) {
-    queue_free(g->toundo);
-  }
 
+  if (g->toundo) {
+    queue_free(g->toredo);
+  }
   if (g->toredo) {
     queue_free(g->toredo);
   }
-
   free(g);
 }
 
@@ -177,38 +146,28 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
 
   g->direction[i][j] = o;
 }
-
 shape game_get_piece_shape(cgame g, uint i, uint j) {
-  check_game_exists(g);
-  check_indices(g, i, j);
+  if (!g || i >= g->nb_rows || j >= g->nb_cols) exit(EXIT_FAILURE);
   return g->shape[i][j];
 }
+
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-  check_game_exists(g);
-  check_indices(g, i, j);
+  if (!g || i >= g->nb_rows || j >= g->nb_cols) exit(EXIT_FAILURE);
   return g->direction[i][j];
 }
-
 
 void game_play_move(game g, uint i, uint j, int nb_turns) {
   if (!g || i >= g->nb_rows || j >= g->nb_cols) return;
 
-  // Sauvegarder l'état actuel dans l'historique
-  
-  // Vider l'historique redo car on ne peut plus l'utiliser
   if (g->toredo) {
     queue_clear_full(g->toredo, free);
   }
 
-  // Appliquer le mouvement
   int new_orientation = (g->direction[i][j] + nb_turns) % 4;
   if (new_orientation < 0) new_orientation += 4;
   g->direction[i][j] = new_orientation;
-
-  // Ajouter le mouvement à l'historique
-  
 }
-// function made by anis
+
 bool game_won(cgame g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
@@ -241,7 +200,6 @@ void game_shuffle_orientation(game g) {
   }
 }
 
-
 bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
   if (!game1 || !game2) return false;
 
@@ -261,7 +219,8 @@ bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
       }
 
       // Vérifier les orientations si nécessaire
-      if (!ignore_orientation && game1->direction[i][j] != game2->direction[i][j]) {
+      if (!ignore_orientation &&
+          game1->direction[i][j] != game2->direction[i][j]) {
         return false;
       }
     }
