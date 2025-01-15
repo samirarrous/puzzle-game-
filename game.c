@@ -241,27 +241,16 @@ void game_reset_orientation(game g) {
 }
 
 void game_shuffle_orientation(game g) {
-  check_game_exists(g);
-  for (int i = 0; i < g->nb_rows; i++) {
-    for (int j = 0; j < g->nb_cols; j++) {
-      int random = rand() % 4;
-      switch (random) {
-        case 0:
-          g->direction[i][j] = NORTH;
-          break;
-        case 1:
-          g->direction[i][j] = EAST;
-          break;
-        case 2:
-          g->direction[i][j] = SOUTH;
-          break;
-        case 3:
-          g->direction[i][j] = WEST;
-          break;
-      }
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  for (uint i = 0; i < g->nb_cols; i++) {
+    for (uint j = 0; j < g->nb_rows; j++) {
+      g->direction[i][j] = rand() % NB_DIRS;
     }
   }
 }
+
 
 bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
   if (!game1 || !game2) return false;
