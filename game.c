@@ -11,26 +11,6 @@
 #include "game_struct.h"
 #include "queue.h"
 
-void check_game_exists(cgame g) {
-  if (g == NULL) {
-    fprintf(stderr, "Error: game does not exist\n");
-    exit(EXIT_FAILURE);
-  }
-}
-void check_indices(cgame g, uint i, uint j) {
-  if (!g) {
-    fprintf(stderr, "Error: game object is NULL\n");
-    exit(EXIT_FAILURE);
-  }
-
-  if (i >= g->nb_rows || j >= g->nb_cols) {
-    fprintf(stderr,
-            "Error: i (%u) or j (%u) is out of bounds (nb_rows = %u, nb_cols = "
-            "%u)\n",
-            i, j, g->nb_rows, g->nb_cols);
-    exit(EXIT_FAILURE);
-  }
-}
 
 game game_new(shape *shapes, direction *orientations) {
   // Allouer la structure du jeu
@@ -177,18 +157,15 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
 
   g->direction[i][j] = o;
 }
-
 shape game_get_piece_shape(cgame g, uint i, uint j) {
-  check_game_exists(g);
-  check_indices(g, i, j);
+  if (!g || i >= g->nb_rows || j >= g->nb_cols) exit(EXIT_FAILURE);
   return g->shape[i][j];
 }
+
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-  check_game_exists(g);
-  check_indices(g, i, j);
+  if (!g || i >= g->nb_rows || j >= g->nb_cols) exit(EXIT_FAILURE);
   return g->direction[i][j];
 }
-
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     if (!g || i >= g->nb_rows || j >= g->nb_cols) return;
