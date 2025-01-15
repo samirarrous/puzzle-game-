@@ -27,13 +27,13 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
   g->nb_cols = nb_cols;
   g->wrapping = wrapping;
 
-  g->direction = malloc(nb_rows * sizeof(direction ));
+  g->direction = malloc(nb_rows * sizeof(direction *));
   if (g->direction == NULL) {
     free(g);
     exit(EXIT_FAILURE);
   }
 
-  g->shape = malloc(nb_rows * sizeof(shape ));
+  g->shape = malloc(nb_rows * sizeof(shape *));
   if (g->shape == NULL) {
     free(g->direction);
     free(g);
@@ -43,7 +43,6 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
   for (uint i = 0; i < nb_rows; i++) {
     g->direction[i] = malloc(nb_cols * sizeof(direction));
     if (g->direction[i] == NULL) {
-      
       for (uint j = 0; j < i; j++) {
         free(g->direction[j]);
       }
@@ -58,7 +57,9 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
         free(g->shape[j]);
       }
       for (uint i = 0; i < nb_rows; i++) {
-        free(g->direction[i]);
+        if (g->direction[i]!=NULL){
+          free(g->direction[i]);
+        }
       }
       free(g->direction);
       free(g->shape);
