@@ -68,42 +68,43 @@ int test_dummy(char arg[]) {
 }
 bool test_game_redo() {
   game g = game_default();
+  game f = game_default();
   game_play_move(g, 0, 0, 1);
   game_play_move(g, 0, 0, 1);
-  game_undo(g);
+  game_play_move(f, 0, 0, 1);
+  game_play_move(f, 0, 0, 1);
   game_undo(g);
   game_redo(g);
-  game_redo(g);
-  return check_default(g);
+  return game_equal(g, f, false);
 }
 int test_game_get_piece_orientation() {
   game g = game_default();
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < 5; i++) {
+    for (int j = 0; j < 5; j++) {
       game_set_piece_orientation(g, i, j, NORTH);
       if (game_get_piece_orientation(g, i, j) != NORTH) {
         return 1;
       }
     }
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < 5; i++) {
+    for (int j = 0; j < 5; j++) {
       game_set_piece_orientation(g, i, j, EAST);
       if (game_get_piece_orientation(g, i, j) != EAST) {
         return 1;
       }
     }
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < 5; i++) {
+    for (int j = 0; j < 5; j++) {
       game_set_piece_orientation(g, i, j, SOUTH);
       if (game_get_piece_orientation(g, i, j) != SOUTH) {
         return 1;
       }
     }
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < 5; i++) {
+    for (int j = 0; j < 5; j++) {
       game_set_piece_orientation(g, i, j, WEST);
       if (game_get_piece_orientation(g, i, j) != WEST) {
         return 1;
@@ -115,8 +116,8 @@ int test_game_get_piece_orientation() {
 
 int test_game_play_move() {
   game g = game_default();
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < 5; i++) {
+    for (int j = 0; j < 5; j++) {
       game_set_piece_orientation(g, j, i, NORTH);
       game_play_move(g, j, i, 1);
       if (game_get_piece_orientation(g, j, i) != EAST) {
@@ -129,8 +130,8 @@ int test_game_play_move() {
 
 int test_game_get_piece_shape() {
   game g = game_default();
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < 5; i++) {
+    for (int j = 0; j < 5; j++) {
       game_set_piece_shape(g, j, i, CORNER);
       if (game_get_piece_shape(g, j, i) != CORNER) {
         return 1;
@@ -214,8 +215,8 @@ int test_game_won() {
 int test_game_reset_orientation() {
   game g = game_default();
   game_reset_orientation(g);
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < 5; i++) {
+    for (int j = 0; j < 5; j++) {
       if (game_get_piece_orientation(g, j, i) != NORTH) {
         return 1;
       }

@@ -11,7 +11,6 @@
 #include "queue.h"
 
 game game_new(shape *shapes, direction *orientations) {
-  // Allouer la structure du jeu
   game g = (game)malloc(sizeof(struct game_s));
   if (g == NULL) {
     fprintf(stderr, "Error: Cannot allocate memory for game structure\n");
@@ -38,8 +37,6 @@ game game_new(shape *shapes, direction *orientations) {
     }
   }
 
-  // Initialiser les matrices avec les données fournies ou des valeurs par
-  // défaut
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
       uint index = i * g->nb_cols + j;
@@ -52,15 +49,10 @@ game game_new(shape *shapes, direction *orientations) {
 }
 
 game game_new_empty(void) {
-  // Créer un nouveau jeu avec des valeurs par défaut (vide)
   game g = game_new(NULL, NULL);
   if (!g) return NULL;
-
-  // Allouer des files pour l'historique et l'historique des redos
   g->toundo = queue_new();
   g->toredo = queue_new();
-
-  // Vérifier si l'allocation des files a échoué
   if (!g->toundo || !g->toredo) {
     if (g->toundo) queue_free(g->toundo);
     if (g->toredo) queue_free(g->toredo);
