@@ -213,15 +213,16 @@ int test_game_new_ext() {
 
   game g = game_new_ext(nb_rows, nb_cols, shapes, orientations, wrapping);
 
-  assert(g != NULL);
-  assert(g->nb_rows == nb_rows);
-  assert(g->nb_cols == nb_cols);
-  assert(g->wrapping == wrapping);
+  if (g == NULL || g->nb_rows != nb_rows || g->nb_cols != nb_cols ||
+      g->wrapping == wrapping) {
+    exit(EXIT_FAILURE);
+  };
 
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
-      assert(g->shape[i][j] == SEGMENT);
-      assert(g->direction[i][j] == SOUTH);
+      if (g->shape[i][j] != SEGMENT || g->direction[i][j] != SOUTH) {
+        exit(EXIT_FAILURE);
+      }
     }
   }
 
