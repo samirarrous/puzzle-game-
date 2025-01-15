@@ -178,31 +178,24 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
   g->direction[i][j] = o;
 }
 
+shape game_get_piece_shape(cgame g, uint i, uint j) {
+  check_game_exists(g);
+  check_indices(g, i, j);
+  return g->shape[i][j];
+}
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  if (i >= g->nb_cols || j >= g->nb_rows) {
-    fprintf(stderr, "Invalid coordinates\n");
-    exit(EXIT_FAILURE);
-  }
+  check_game_exists(g);
+  check_indices(g, i, j);
   return g->direction[i][j];
 }
 
-shape game_get_piece_shape(cgame g, uint i, uint j) {
-  if (g == NULL) {
-    fprintf(stderr, "error, pointer is not valid\n");
-    exit(EXIT_FAILURE);
-  }
-  if (i >= g->nb_cols || j >= g->nb_rows) {
-    fprintf(stderr, "Invalid coordinates\n");
-    exit(EXIT_FAILURE);
-  }
-  return g->shape[i][j];
-}
+// anis
 
 void game_play_move(game g, uint i, uint j, int nb_turns) {
   if (!g || i >= g->nb_rows || j >= g->nb_cols) return;
+
+  // Sauvegarder l'état actuel dans l'historique
+  
   // Vider l'historique redo car on ne peut plus l'utiliser
   if (g->toredo) {
     queue_clear_full(g->toredo, free);
@@ -237,14 +230,16 @@ bool game_won(cgame g) {
 }
 
 void game_reset_orientation(game g) {
-  check_game_exists(g);
-
-  for (int i = 0; i < g->nb_rows; i++) {
-    for (int j = 0; j < g->nb_cols; j++) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  for (uint i = 0; i < g->nb_cols; i++) {
+    for (uint j = 0; j < g->nb_rows; j++) {
       g->direction[i][j] = NORTH;
     }
   }
 }
+
 void game_shuffle_orientation(game g) {
   check_game_exists(g);
   for (int i = 0; i < g->nb_rows; i++) {
