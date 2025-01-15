@@ -11,40 +11,20 @@
 #include "game_struct.h"
 #include "queue.h"
 
-void check_game_exists(cgame g) {
-  if (g == NULL) {
-    fprintf(stderr, "Error: game does not exist\n");
-    exit(EXIT_FAILURE);
-  }
-}
-void check_indices(cgame g, uint i, uint j) {
-  if (!g) {
-    fprintf(stderr, "Error: game object is NULL\n");
-    exit(EXIT_FAILURE);
-  }
 
-  if (i >= g->nb_rows || j >= g->nb_cols) {
-    fprintf(stderr,
-            "Error: i (%u) or j (%u) is out of bounds (nb_rows = %u, nb_cols = "
-            "%u)\n",
-            i, j, g->nb_rows, g->nb_cols);
-    exit(EXIT_FAILURE);
-  }
-}
 
 game game_new(shape *shapes, direction *orientations) {
-  // Allouer la structure du jeu
+
   game g = (game)malloc(sizeof(struct game_s));
   if (g == NULL) {
     fprintf(stderr, "Error: Cannot allocate memory for game structure\n");
     return NULL;
   }
 
-  // Initialiser les dimensions du jeu
+  
   g->nb_rows = 5;
   g->nb_cols = 5;
 
-  // Allouer les matrices
   g->direction = (direction **)calloc(g->nb_rows, sizeof(direction *));
   g->shape = (shape **)calloc(g->nb_rows, sizeof(shape *));
   if (g->direction == NULL || g->shape == NULL) {
@@ -62,9 +42,6 @@ game game_new(shape *shapes, direction *orientations) {
       return NULL;
     }
   }
-
-  // Initialiser les matrices avec les données fournies ou des valeurs par
-  // défaut
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
       uint index = i * g->nb_cols + j;
@@ -95,64 +72,58 @@ game game_new_empty(void) {
 
   return g;
 }
+
 game game_copy(cgame g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  game copie = game_new_empty_ext(g->nb_rows, g->nb_cols, g->wrapping);
-  if (copie == NULL) {
+  if (!g) {
+    fprintf(stderr, "Le jeu n'existe pas");
     exit(EXIT_FAILURE);
   }
 
-  for (uint i = 0; i < g->nb_cols; i++) {
-    for (uint j = 0; j < g->nb_rows; j++) {
-      copie->shape[i][j] = g->shape[i][j];
-      copie->direction[i][j] = g->direction[i][j];
+  // Créer un nouveau jeu avec les mêmes dimensions et options
+  game gg = game_new_ext(g->nb_rows, g->nb_cols, NULL, NULL, g->wrapping);
+  if (!gg) {
+    fprintf(stderr, "La création du jeu copie a échouée");
+    exit(EXIT_FAILURE);
+  }
+
+  // Copier les formes et les orientations
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
+      gg->shape[i][j] = g->shape[i][j];
+      gg->direction[i][j] = g->direction[i][j];
     }
   }
 
-  return copie;
+  return gg;
 }
 
-bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
-  if (g1 == NULL || g2 == NULL) {
-    return false;  // Retourne false, pas exit(EXIT_FAILURE)
-  }
-  if (g1->nb_cols != g2->nb_cols || g1->nb_rows != g2->nb_rows ||
-      g1->wrapping != g2->wrapping) {
-    return false;
-  }
-
-  for (uint i = 0; i < g1->nb_cols; i++) {
-    for (uint j = 0; j < g1->nb_rows; j++) {
-      if (game_get_piece_shape(g1, i, j) != game_get_piece_shape(g2, i, j)) {
-        return false;
-      }
-      if (!ignore_orientation) {
-        if (game_get_piece_orientation(g1, i, j) !=
-            game_get_piece_orientation(g2, i, j)) {
-          return false;
-        }
-      }
-    }
-  }
-  return true;
-}
 
 void game_delete(game g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
+  if (g== NULL) {
+    return;
   }
-  for (uint i = 0; i < game_nb_rows(g); i++) {
-    free(g->shape[i]);
-    free(g->direction[i]);
+  if (g->direction!=NULL) {
+    for (uint i = 0; i < g->nb_rows; i++) {
+      if (g->direction[i]!=NULL) {
+        free(g->direction[i]);
+      }
+      if (g->shape[i]) {
+        free(g->shape[i]);
+      }
+    }
+    free(g->direction);
+    free(g->shape);
   }
-  queue_free(g->toundo);
-  queue_free(g->toredo);
-  free(g->shape);
-  free(g->direction);
+
+  if (g->toundo) {
+    queue_free(g->toredo);
+  }
+  if (g->toredo) {
+    queue_free(g->toredo);
+  }
   free(g);
 }
+
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
   if (g == NULL) {
@@ -174,6 +145,8 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
   g->direction[i][j] = o;
 }
 
+
+
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
@@ -193,57 +166,40 @@ shape game_get_piece_shape(cgame g, uint i, uint j) {
   return g->shape[i][j];
 }
 
-void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
+
+void game_play_move(game g, uint i, uint j, int nb_turns) {
+  if (!g || i >= g->nb_rows || j >= g->nb_cols) return;
+
+  // Sauvegarder l'état actuel dans l'historique
+  
+  // Vider l'historique redo car on ne peut plus l'utiliser
+  if (g->toredo) {
+    queue_clear_full(g->toredo, free);
   }
 
-  if (g->toundo == NULL || g->toredo == NULL) {
-    fprintf(stderr, "Undo/Redo queues not initialized\n");
-    return;
-  }
-
-  if (!queue_is_empty(g->toundo)) {
-    move* last_move = queue_pop_head(g->toundo);
-    queue_push_head(g->toredo, last_move);
-  }
-
-  if (i >= g->nb_cols || j >= g->nb_rows) {
-    fprintf(stderr, "Invalid coordinates\n");
-    return;
-  }
-
-  int new_orientation = (g->direction[i][j] + nb_quarter_turns) % NB_DIRS;
-  move* move = malloc(sizeof(move));
-  if (move == NULL) {
-    fprintf(stderr, "Memory allocation error\n");
-    exit(EXIT_FAILURE);
-  }
-  move->i = i;
-  move->j = j;
-  move->prevor = g->direction[i][j];
-
+  // Appliquer le mouvement
+  int new_orientation = (g->direction[i][j] + nb_turns) % 4;
+  if (new_orientation < 0) new_orientation += 4;
   g->direction[i][j] = new_orientation;
-  queue_push_head(g->toundo, move);
-  queue_clear(g->toredo);
-  free(move);
-}
 
+  // Ajouter le mouvement à l'historique
+  
+}
+// function made by anis
 bool game_won(cgame g) {
   if (g == NULL) {
-    fprintf(stderr, "error, pointer is not valid\n");
+    fprintf(stderr, "game does not exist");
+    exit(EXIT_FAILURE);
+  }
+
+  // Vérifie si toutes les pièces sont bien connectées
+  if (!game_is_connected(g)) {
     return false;
   }
-  shape final_shape = g->shape[0][0];
-  direction final_direction = g->direction[0][0];
 
-  for (uint i = 0; i < g->nb_rows; i++) {
-    for (uint j = 0; j < g->nb_cols; j++) {
-      if (g->shape[i][j] != final_shape ||
-          g->direction[i][j] != final_direction) {
-        return false;
-      }
-    }
+  // Vérifie si toutes les pièces sont bien appariées
+  if (!game_is_well_paired(g)) {
+    return false;
   }
 
   return true;
@@ -271,3 +227,31 @@ void game_shuffle_orientation(game g) {
   }
 }
 
+
+bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
+  if (!game1 || !game2) return false;
+
+  // Vérifier les dimensions
+  if (game1->nb_rows != game2->nb_rows || game1->nb_cols != game2->nb_cols) {
+    return false;
+  }
+  if (game1->wrapping != game2->wrapping) {
+    return false;
+  }
+  // Comparer chaque case
+  for (uint i = 0; i < game1->nb_rows; i++) {
+    for (uint j = 0; j < game1->nb_cols; j++) {
+      // Vérifier les formes
+      if (game1->shape[i][j] != game2->shape[i][j]) {
+        return false;
+      }
+
+      // Vérifier les orientations si nécessaire
+      if (!ignore_orientation && game1->direction[i][j] != game2->direction[i][j]) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
