@@ -189,48 +189,32 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
   return g->direction[i][j];
 }
 
-void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
+// anis
+
+void game_play_move(game g, uint i, uint j, int nb_turns) {
+  if (!g || i >= g->nb_rows || j >= g->nb_cols) return;
+
+  // Sauvegarder l'état actuel dans l'historique
+  
+  // Vider l'historique redo car on ne peut plus l'utiliser
+  if (g->toredo) {
+    queue_clear_full(g->toredo, free);
   }
 
-  if (g->toundo == NULL || g->toredo == NULL) {
-    fprintf(stderr, "Undo/Redo queues not initialized\n");
-    return;
-  }
-
-  if (!queue_is_empty(g->toundo)) {
-    move* last_move = queue_pop_head(g->toundo);
-    queue_push_head(g->toredo, last_move);
-  }
-
-  if (i >= g->nb_cols || j >= g->nb_rows) {
-    fprintf(stderr, "Invalid coordinates\n");
-    return;
-  }
-
-  int new_orientation = (g->direction[i][j] + nb_quarter_turns) % NB_DIRS;
-  move* move = malloc(sizeof(move));
-  if (move == NULL) {
-    fprintf(stderr, "Memory allocation error\n");
-    exit(EXIT_FAILURE);
-  }
-  move->i = i;
-  move->j = j;
-  move->prevor = g->direction[i][j];
-
+  // Appliquer le mouvement
+  int new_orientation = (g->direction[i][j] + nb_turns) % 4;
+  if (new_orientation < 0) new_orientation += 4;
   g->direction[i][j] = new_orientation;
-  queue_push_head(g->toundo, move);
-  queue_clear(g->toredo);
-  free(move);
+
+  // Ajouter le mouvement à l'historique
+  
 }
-
-
+// function made by anis
 bool game_won(cgame g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
-if (!game_is_connected(g) || !game_is_well_paired(g)) {
+  if (!game_is_connected(g) || !game_is_well_paired(g)) {
     return false;
   }
   return true;
