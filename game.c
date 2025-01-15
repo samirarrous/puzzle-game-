@@ -75,18 +75,20 @@ game game_new_empty(void) {
 
   return g;
 }
-game game_copy(cgame g) {
-  if (!g) exit(EXIT_FAILURE);
 
+game game_copy(cgame g) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
   game copie = game_new_empty_ext(g->nb_rows, g->nb_cols, g->wrapping);
-  if (!copie) exit(EXIT_FAILURE);
+  if (copie == NULL) {
+    exit(EXIT_FAILURE);
+  }
 
   for (uint i = 0; i < g->nb_cols; i++) {
     for (uint j = 0; j < g->nb_rows; j++) {
-      shape s = game_get_piece_shape(g, i, j);
-      direction d = game_get_piece_orientation(g, i, j);
-      game_set_piece_shape(copie, i, j, s);
-      game_set_piece_orientation(copie, i, j, d);
+      copie->shape[i][j] = g->shape[i][j];
+      copie->direction[i][j] = g->direction[i][j];
     }
   }
 
@@ -95,31 +97,36 @@ game game_copy(cgame g) {
 
 
 void game_delete(game g) {
-  if (g== NULL) {
+  if (!g) {
     return;
   }
-  if (g->direction!=NULL) {
+  if (g->direction) {
     for (uint i = 0; i < g->nb_rows; i++) {
-      if (g->direction[i]!=NULL) {
+      if (g->direction[i]) {
         free(g->direction[i]);
       }
+    }
+    free(g->direction);
+  }
+
+  if (g->shape) {
+    for (uint i = 0; i < g->nb_rows; i++) {
       if (g->shape[i]) {
         free(g->shape[i]);
       }
     }
-    free(g->direction);
     free(g->shape);
   }
-
   if (g->toundo) {
-    queue_free(g->toredo);
+    queue_free(g->toundo);
   }
+
   if (g->toredo) {
     queue_free(g->toredo);
   }
+
   free(g);
 }
-
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
   if (g == NULL) {
