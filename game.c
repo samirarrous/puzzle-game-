@@ -11,20 +11,40 @@
 #include "game_struct.h"
 #include "queue.h"
 
+void check_game_exists(cgame g) {
+  if (g == NULL) {
+    fprintf(stderr, "Error: game does not exist\n");
+    exit(EXIT_FAILURE);
+  }
+}
+void check_indices(cgame g, uint i, uint j) {
+  if (!g) {
+    fprintf(stderr, "Error: game object is NULL\n");
+    exit(EXIT_FAILURE);
+  }
 
+  if (i >= g->nb_rows || j >= g->nb_cols) {
+    fprintf(stderr,
+            "Error: i (%u) or j (%u) is out of bounds (nb_rows = %u, nb_cols = "
+            "%u)\n",
+            i, j, g->nb_rows, g->nb_cols);
+    exit(EXIT_FAILURE);
+  }
+}
 
 game game_new(shape *shapes, direction *orientations) {
-
+  // Allouer la structure du jeu
   game g = (game)malloc(sizeof(struct game_s));
   if (g == NULL) {
     fprintf(stderr, "Error: Cannot allocate memory for game structure\n");
     return NULL;
   }
 
-  
+  // Initialiser les dimensions du jeu
   g->nb_rows = 5;
   g->nb_cols = 5;
 
+  // Allouer les matrices
   g->direction = (direction **)calloc(g->nb_rows, sizeof(direction *));
   g->shape = (shape **)calloc(g->nb_rows, sizeof(shape *));
   if (g->direction == NULL || g->shape == NULL) {
@@ -42,6 +62,9 @@ game game_new(shape *shapes, direction *orientations) {
       return NULL;
     }
   }
+
+  // Initialiser les matrices avec les données fournies ou des valeurs par
+  // défaut
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
       uint index = i * g->nb_cols + j;
@@ -74,98 +97,99 @@ game game_new_empty(void) {
 }
 
 game game_copy(cgame g) {
-  if (!g) {
-    fprintf(stderr, "Le jeu n'existe pas");
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  game copie = game_new_empty_ext(g->nb_rows, g->nb_cols, g->wrapping);
+  if (copie == NULL) {
     exit(EXIT_FAILURE);
   }
 
-  // Créer un nouveau jeu avec les mêmes dimensions et options
-  game gg = game_new_ext(g->nb_rows, g->nb_cols, NULL, NULL, g->wrapping);
-  if (!gg) {
-    fprintf(stderr, "La création du jeu copie a échouée");
-    exit(EXIT_FAILURE);
-  }
-
-  // Copier les formes et les orientations
-  for (uint i = 0; i < g->nb_rows; i++) {
-    for (uint j = 0; j < g->nb_cols; j++) {
-      gg->shape[i][j] = g->shape[i][j];
-      gg->direction[i][j] = g->direction[i][j];
+  for (uint i = 0; i < g->nb_cols; i++) {
+    for (uint j = 0; j < g->nb_rows; j++) {
+      copie->shape[i][j] = g->shape[i][j];
+      copie->direction[i][j] = g->direction[i][j];
     }
   }
 
-  return gg;
+  return copie;
 }
 
 
 void game_delete(game g) {
-  if (g== NULL) {
+  if (!g) {
     return;
   }
-  if (g->direction!=NULL) {
+  if (g->direction) {
     for (uint i = 0; i < g->nb_rows; i++) {
-      if (g->direction[i]!=NULL) {
+      if (g->direction[i]) {
         free(g->direction[i]);
       }
+    }
+    free(g->direction);
+  }
+
+  if (g->shape) {
+    for (uint i = 0; i < g->nb_rows; i++) {
       if (g->shape[i]) {
         free(g->shape[i]);
       }
     }
-    free(g->direction);
     free(g->shape);
   }
-
   if (g->toundo) {
-    queue_free(g->toredo);
+    queue_free(g->toundo);
   }
+
   if (g->toredo) {
     queue_free(g->toredo);
   }
+
   free(g);
 }
 
-
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
   if (g == NULL) {
-    fprintf(stderr, "error, pointer is not valid\n");
-    exit(EXIT_FAILURE);
+    fprintf(stderr, "Error: NULL game pointer\n");
+    return;
   }
-  if (i >= g->nb_cols || j >= g->nb_rows) {
-    fprintf(stderr, "Index out of bounds\n");
-    exit(EXIT_FAILURE);
+  if (i >= g->nb_rows || j >= g->nb_cols) {
+    fprintf(stderr, "Error: Invalid coordinates (i=%u, j=%u)\n", i, j);
+    return;
   }
+
   g->shape[i][j] = s;
 }
 
 void game_set_piece_orientation(game g, uint i, uint j, direction o) {
   if (g == NULL) {
-    fprintf(stderr, "error, pointer is not valid\n");
-    exit(EXIT_FAILURE);
+    fprintf(stderr, "Error: NULL game pointer\n");
+    return;
   }
+  if (i >= g->nb_rows || j >= g->nb_cols) {
+    fprintf(stderr, "Error: Invalid coordinates (i=%u, j=%u)\n", i, j);
+    return;
+  }
+  if (o < NORTH || o > WEST) {
+    fprintf(stderr, "Error: Invalid direction (%d)\n", o);
+    return;
+  }
+
   g->direction[i][j] = o;
 }
 
-
-
+shape game_get_piece_shape(cgame g, uint i, uint j) {
+  check_game_exists(g);
+  check_indices(g, i, j);
+  return g->shape[i][j];
+}
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  if (i >= g->nb_cols || j >= g->nb_rows) {
-    fprintf(stderr, "Invalid coordinates\n");
-    return 0;
-  }
+  check_game_exists(g);
+  check_indices(g, i, j);
   return g->direction[i][j];
 }
 
-shape game_get_piece_shape(cgame g, uint i, uint j) {
-  if (g == NULL) {
-    fprintf(stderr, "error, pointer is not valid\n");
-    exit(EXIT_FAILURE);
-  }
-  return g->shape[i][j];
-}
-
+// anis
 
 void game_play_move(game g, uint i, uint j, int nb_turns) {
   if (!g || i >= g->nb_rows || j >= g->nb_cols) return;
@@ -206,27 +230,36 @@ bool game_won(cgame g) {
 }
 
 void game_reset_orientation(game g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  for (uint i = 0; i < g->nb_cols; i++) {
-    for (uint j = 0; j < g->nb_rows; j++) {
+  check_game_exists(g);
+
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       g->direction[i][j] = NORTH;
     }
   }
 }
-
 void game_shuffle_orientation(game g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  for (uint i = 0; i < g->nb_cols; i++) {
-    for (uint j = 0; j < g->nb_rows; j++) {
-      g->direction[i][j] = rand() % NB_DIRS;
+  check_game_exists(g);
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
+      int random = rand() % 4;
+      switch (random) {
+        case 0:
+          g->direction[i][j] = NORTH;
+          break;
+        case 1:
+          g->direction[i][j] = EAST;
+          break;
+        case 2:
+          g->direction[i][j] = SOUTH;
+          break;
+        case 3:
+          g->direction[i][j] = WEST;
+          break;
+      }
     }
   }
 }
-
 
 bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
   if (!game1 || !game2) return false;
