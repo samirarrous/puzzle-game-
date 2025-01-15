@@ -97,36 +97,31 @@ game game_copy(cgame g) {
 
 
 void game_delete(game g) {
-  if (!g) {
+  if (g== NULL) {
     return;
   }
-  if (g->direction) {
+  if (g->direction!=NULL) {
     for (uint i = 0; i < g->nb_rows; i++) {
-      if (g->direction[i]) {
+      if (g->direction[i]!=NULL) {
         free(g->direction[i]);
       }
-    }
-    free(g->direction);
-  }
-
-  if (g->shape) {
-    for (uint i = 0; i < g->nb_rows; i++) {
       if (g->shape[i]) {
         free(g->shape[i]);
       }
     }
+    free(g->direction);
     free(g->shape);
   }
-  if (g->toundo) {
-    queue_free(g->toundo);
-  }
 
+  if (g->toundo) {
+    queue_free(g->toredo);
+  }
   if (g->toredo) {
     queue_free(g->toredo);
   }
-
   free(g);
 }
+
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
   if (g == NULL) {
