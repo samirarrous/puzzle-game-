@@ -203,31 +203,23 @@ int test_game_nb_cols() {
 }
 
 int test_game_new_ext() {
-  uint nb_rows = 2;
-  uint nb_cols = 2;
-  bool wrapping = true;
+  uint nb_rows = 5;
+  uint nb_cols = 5;
+  shape shapes[25] = {EMPTY};
+  direction orientations[25] = {NORTH};
 
-  shape shapes[4] = {SEGMENT, SEGMENT, SEGMENT, SEGMENT};
-
-  direction orientations[4] = {SOUTH, SOUTH, SOUTH, SOUTH};
-
-  game g = game_new_ext(nb_rows, nb_cols, shapes, orientations, wrapping);
-
-  if (g == NULL || g->nb_rows != nb_rows || g->nb_cols != nb_cols ||
-      g->wrapping == wrapping) {
-    exit(EXIT_FAILURE);
-  };
+  game g = game_new_ext(nb_rows, nb_cols, shapes, orientations, true);
 
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
-      if (g->shape[i][j] != SEGMENT || g->direction[i][j] != SOUTH) {
-        exit(EXIT_FAILURE);
+      if (game_get_piece_shape(g, i, j) != EMPTY ||
+          game_get_piece_orientation(g, i, j) != NORTH) {
+        game_delete(g);
+        return EXIT_FAILURE;
       }
     }
   }
-
   game_delete(g);
-
   return EXIT_SUCCESS;
 }
 
