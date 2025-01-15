@@ -251,8 +251,8 @@ int test_game_new_empty_ext() {
     return 1;
   }
 
-  for (uint i = 0; i < game_nb_rows(g); i++) {
-    for (uint j = 0; j < game_nb_cols(g); j++) {
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
       shape shape = g->shape[i][j];
       direction orientation = g->direction[i][j];
       if (shape != EMPTY || orientation != NORTH) {

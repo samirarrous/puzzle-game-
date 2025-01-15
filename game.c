@@ -17,17 +17,14 @@ game game_new(shape *shapes, direction *orientations) {
     fprintf(stderr, "Error: Cannot allocate memory for game structure\n");
     return NULL;
   }
-
-  // Initialiser les dimensions du jeu
   g->nb_rows = 5;
   g->nb_cols = 5;
 
-  // Allouer les matrices
   g->direction = (direction **)calloc(g->nb_rows, sizeof(direction *));
   g->shape = (shape **)calloc(g->nb_rows, sizeof(shape *));
   if (g->direction == NULL || g->shape == NULL) {
     fprintf(stderr, "Error: Cannot allocate memory for board matrices\n");
-    game_delete(g);  // Libérer toute la mémoire
+    game_delete(g);
     return NULL;
   }
 
@@ -36,7 +33,7 @@ game game_new(shape *shapes, direction *orientations) {
     g->shape[i] = (shape *)calloc(g->nb_cols, sizeof(shape));
     if (g->direction[i] == NULL || g->shape[i] == NULL) {
       fprintf(stderr, "Error: Memory allocation failed at row %u\n", i);
-      game_delete(g);  // Libérer toute la mémoire
+      game_delete(g);
       return NULL;
     }
   }
