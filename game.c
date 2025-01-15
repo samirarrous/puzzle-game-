@@ -75,20 +75,18 @@ game game_new_empty(void) {
 
   return g;
 }
-
 game game_copy(cgame g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
+  if (!g) exit(EXIT_FAILURE);
+
   game copie = game_new_empty_ext(g->nb_rows, g->nb_cols, g->wrapping);
-  if (copie == NULL) {
-    exit(EXIT_FAILURE);
-  }
+  if (!copie) exit(EXIT_FAILURE);
 
   for (uint i = 0; i < g->nb_cols; i++) {
     for (uint j = 0; j < g->nb_rows; j++) {
-      copie->shape[i][j] = g->shape[i][j];
-      copie->direction[i][j] = g->direction[i][j];
+      shape s = game_get_piece_shape(g, i, j);
+      direction d = game_get_piece_orientation(g, i, j);
+      game_set_piece_shape(copie, i, j, s);
+      game_set_piece_orientation(copie, i, j, d);
     }
   }
 
