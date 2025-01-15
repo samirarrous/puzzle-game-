@@ -189,27 +189,27 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
   return g->direction[i][j];
 }
 
-// anis
 
-void game_play_move(game g, uint i, uint j, int nb_turns) {
-  if (!g || i >= g->nb_rows || j >= g->nb_cols) return;
+void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
+    if (!g || i >= g->nb_rows || j >= g->nb_cols) return;
 
-  // Sauvegarder l'état actuel dans l'historique
-  
-  // Vider l'historique redo car on ne peut plus l'utiliser
-  if (g->toredo) {
-    queue_clear_full(g->toredo, free);
-  }
+    if (g->toredo) queue_clear_full(g->toredo, free);
 
-  // Appliquer le mouvement
-  int new_orientation = (g->direction[i][j] + nb_turns) % 4;
-  if (new_orientation < 0) new_orientation += 4;
-  g->direction[i][j] = new_orientation;
+    int new_orientation = (g->direction[i][j] + nb_quarter_turns) % 4;
+    if (new_orientation < 0) new_orientation += 4;
 
-  // Ajouter le mouvement à l'historique
-  
+    move* mv = malloc(sizeof(move));
+    if (!mv) exit(EXIT_FAILURE);
+
+    mv->i = i;
+    mv->j = j;
+    mv->prevor = g->direction[i][j];
+
+    g->direction[i][j] = new_orientation;
+
+    queue_push_head(g->toundo, mv);
 }
-// function made by anis
+
 bool game_won(cgame g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
