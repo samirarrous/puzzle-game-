@@ -174,14 +174,11 @@ void test_is_well_paired() {
   game_set_piece_shape(g, 1, 3, CORNER);
   game_set_piece_shape(g, 3, 0, SEGMENT);
   game_set_piece_shape(g, 2, 0, ENDPOINT);
-
-  game_print(g);
   if (game_is_well_paired(g)) {
     exit(EXIT_FAILURE);
   }
 
   game_set_piece_shape(g, 4, 0, ENDPOINT);
-  game_print(g);
   if (game_is_well_paired(g)) {
     exit(EXIT_FAILURE);
   }

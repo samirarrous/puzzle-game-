@@ -115,30 +115,13 @@ void game_undo(game g) {
   if (g == NULL || queue_is_empty(g->toundo)) {
     return;
   }
+
   move *last_move = queue_pop_head(g->toundo);
-  if (last_move == NULL) {
-    return;
-  }
-
-  move *redo_move = malloc(sizeof(move));
-  if (redo_move == NULL) {
-    free(last_move);
-    return;
-  }
-
-  redo_move->i = last_move->i;
-  redo_move->j = last_move->j;
-  redo_move->prevor = g->direction[last_move->i][last_move->j];
-
   g->direction[last_move->i][last_move->j] = last_move->prevor;
-
-  queue_push_head(g->toredo, redo_move);
-
-  free(last_move);
+  queue_push_head(g->toredo, last_move);
 }
 
 void game_redo(game g) {
-  // Check if the game or redo queue is NULL or empty
   if (g == NULL || g->toredo == NULL) {
     fprintf(stderr, "Aucun coup à rejouer\n");
     return;
