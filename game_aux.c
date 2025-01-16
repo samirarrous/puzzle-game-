@@ -63,8 +63,8 @@ void game_print(cgame g) {
   for (int y = 0; y < g->nb_rows; y++) {
     printf("%d |", y);
     for (int x = 0; x < g->nb_cols; x++) {
-      shape s = game_get_piece_shape(g, x, y);
-      direction d = game_get_piece_orientation(g, x, y);
+      shape s = game_get_piece_shape(g, y, x);
+      direction d = game_get_piece_orientation(g, y, x);
       printf("%s ", piece_to_char(s, d));
     }
     printf("|\n");
