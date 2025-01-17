@@ -63,17 +63,61 @@ game game_new_empty(void) {
   return g;
 }
 game game_copy(cgame g) {
-  if (!g) exit(EXIT_FAILURE);
+  if (!g) {
+    fprintf(stderr, "Erreur : le jeu source est NULL.\n");
+    exit(EXIT_FAILURE);
+  }
 
-  game copie = game_new_empty_ext(g->nb_rows, g->nb_cols, g->wrapping);
-  if (!copie) exit(EXIT_FAILURE);
+  // Allocation de la structure game
+  game copie = malloc(sizeof(struct game_s));
+  if (!copie) {
+    fprintf(stderr, "Erreur : allocation mémoire échouée pour la copie.\n");
+    exit(EXIT_FAILURE);
+  }
 
-  for (uint i = 0; i < g->nb_cols; i++) {
-    for (uint j = 0; j < g->nb_rows; j++) {
+  // Copie des attributs simples
+  copie->nb_rows = g->nb_rows;
+  copie->nb_cols = g->nb_cols;
+  copie->wrapping = g->wrapping;
+
+  // Allocation des tableaux direction et shape
+  copie->direction = malloc(copie->nb_rows * sizeof(direction *));
+  copie->shape = malloc(copie->nb_rows * sizeof(shape *));
+  if (!copie->direction || !copie->shape) {
+    fprintf(stderr, "Erreur : allocation mémoire échouée pour les tableaux.\n");
+    free(copie->direction);
+    free(copie->shape);
+    free(copie);
+    exit(EXIT_FAILURE);
+  }
+
+  // Allocation et copie des données dans les tableaux
+  for (uint i = 0; i < copie->nb_rows; i++) {
+    copie->direction[i] = malloc(copie->nb_cols * sizeof(direction));
+    copie->shape[i] = malloc(copie->nb_cols * sizeof(shape));
+    if (!copie->direction[i] || !copie->shape[i]) {
+      fprintf(stderr, "Erreur : allocation mémoire échouée pour une ligne.\n");
+
+      // Libération des ressources allouées en cas d'erreur
+      for (uint j = 0; j <= i; j++) {
+        free(copie->direction[j]);
+        free(copie->shape[j]);
+      }
+      free(copie->direction);
+      free(copie->shape);
+      free(copie);
+      exit(EXIT_FAILURE);
+    }
+
+    for (uint j = 0; j < copie->nb_cols; j++) {
       copie->direction[i][j] = g->direction[i][j];
       copie->shape[i][j] = g->shape[i][j];
     }
   }
+
+  // Initialisation des piles à NULL
+  copie->toundo = queue_new();
+  copie->toredo = queue_new();
 
   return copie;
 }
@@ -157,11 +201,10 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   mv->prevor = g->direction[i][j];
 
   g->direction[i][j] = new_orientation;
-  if (g->toundo != NULL){
+  if (g->toundo != NULL) {
     queue_push_head(g->toundo, mv);
-  }
-  else {
-    free (mv);
+  } else {
+    free(mv);
   }
   if (g->toredo) queue_clear_full(g->toredo, free);
 }
