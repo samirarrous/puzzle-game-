@@ -24,7 +24,6 @@ add_test(test_mamontet_reset_orientation ./game_test_mamontet test_game_reset_or
 add_test(test_mamontet_game_print ./game_test_mamontet test_game_print)
 add_test(test_mamontet_game_is_wrapping ./game_test_mamontet test_game_is_wrapping)
 add_test(test_mamontet_game_new_empty_ext ./game_test_mamontet test_game_new_empty_ext)
-add_test(test_mamontet_game_redo ./game_test_mamontet test_game_redo)
 
 
 add_test(test_isidali_dummy ./game_test_isidali dummy)
@@ -49,6 +48,7 @@ add_test(test_saarous_get_ajacent_square ./game_test_saarous get_ajacent_square)
 add_test(test_saarous_has_half_edge ./game_test_saarous has_half_edge)
 add_test(test_saarous_game_nb_rows ./game_test_saarous game_nb_rows)
 add_test(test_saarous_game_undo ./game_test_saarous game_undo)
+add_test(test_saarous_game_redo ./game_test_saarous game_redo)
 
 target_link_libraries(game_text game)
 target_link_libraries(game_test_isidali game)
