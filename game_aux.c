@@ -343,9 +343,12 @@ bool game_is_well_paired(cgame g) {
   }
   for (int i = 0; i < g->nb_rows; i++) {
     for (int j = 0; j < g->nb_cols; j++) {
-      for (direction dir = NORTH; dir < NB_DIRS; dir++) {
-        if (game_check_edge(g, i, j, dir) == MISMATCH) {
-          return false;
+      if (game_get_piece_shape(g, i, j)!=EMPTY){
+
+        for (direction dir = NORTH; dir < NB_DIRS; dir++) {
+          if (game_check_edge(g, i, j, dir) == MISMATCH) {
+            return false;
+          }
         }
       }
     }
