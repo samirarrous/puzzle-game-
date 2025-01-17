@@ -199,7 +199,6 @@ void game_shuffle_orientation(game g) {
 bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
   if (!game1 || !game2) return false;
 
-  // Vérifier les dimensions
   if (game1->nb_rows != game2->nb_rows || game1->nb_cols != game2->nb_cols) {
     return false;
   }
@@ -208,7 +207,6 @@ bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
   }
   for (uint i = 0; i < game1->nb_rows; i++) {
     for (uint j = 0; j < game1->nb_cols; j++) {
-      // Vérifier les formes
       if (game1->shape[i][j] != game2->shape[i][j]) {
         return false;
       }
