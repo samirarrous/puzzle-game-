@@ -146,9 +146,6 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   if (!g || i >= g->nb_rows || j >= g->nb_cols) return;
 
-  if (g->toredo) queue_clear_full(g->toredo, free);
-  g->toredo = queue_new();
-
   int new_orientation = (g->direction[i][j] + nb_quarter_turns) % 4;
   if (new_orientation < 0) new_orientation += 4;
 
@@ -160,8 +157,13 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   mv->prevor = g->direction[i][j];
 
   g->direction[i][j] = new_orientation;
-
-  queue_push_head(g->toundo, mv);
+  if (g->toundo != NULL){
+    queue_push_head(g->toundo, mv);
+  }
+  else {
+    free (mv);
+  }
+  if (g->toredo) queue_clear_full(g->toredo, free);
 }
 
 bool game_won(cgame g) {

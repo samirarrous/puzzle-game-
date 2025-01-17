@@ -1,52 +1,40 @@
-test_mamontet_dummy 35 4.83539e-05
+test_mamontet_dummy 36 0.000145592
 test_mamontet_get_orientation 1 0.00756967
 test_mamontet_get_shape 1 0.00529285
-test_mamontet_game_won 31 0
+test_mamontet_game_won 32 3.07732e-05
 test_mamontet_game_reset_orientation 1 0.00587598
 test_mamontet_game_shuffle_orientation 1 0.00742302
-test_mamontet_game_print 50 4.60347e-05
+test_mamontet_game_print 51 1.82477e-05
 test_mamontet_game_play_move 1 0.00682116
-test_isidali_dummy 71 6.789e-05
+test_isidali_dummy 72 5.93445e-05
 test_isidali_game_is_empty 0 0
-test_isidali_game_copy 61 6.44853e-05
-test_saarous_dummy 71 2.69325e-05
-test_saarous_is_connected 52 0
-test_saarous_default 68 2.75721e-05
-test_saarous_default_solution 53 0
+test_isidali_game_copy 62 1.36498e-05
+test_saarous_dummy 72 4.09471e-05
+test_saarous_is_connected 53 2.29765e-05
+test_saarous_default 69 1.36219e-05
+test_saarous_default_solution 54 1.58757e-05
 test_saarous_is_well_peired 49 0
-test_saarous_check_edge 53 0
-test_saarous_get_ajacent_square 68 4.23229e-05
-test_saarous_has_half_edge 53 0
-test_isidali_game_new_empty 47 0
-test_isidali_game_new 42 0
-test_isidali_game_equal 59 2.75546e-05
-test_isidali_game_delete 44 0
-test_isidali_game_set_piece_shape 59 2.82399e-05
-test_isidali_game_set_piece_orientation 54 2.96873e-05
+test_saarous_check_edge 54 1.74994e-05
+test_saarous_get_ajacent_square 69 1.3992e-05
+test_saarous_has_half_edge 54 1.60791e-05
+test_isidali_game_new_empty 48 1.95508e-05
+test_isidali_game_new 43 1.98452e-05
+test_isidali_game_equal 60 1.76935e-05
+test_isidali_game_delete 45 2.17019e-05
+test_isidali_game_set_piece_shape 60 1.60034e-05
+test_isidali_game_set_piece_orientation 55 1.65041e-05
 test_mamontet_get_piece_orrientation 15 0.000358063
-test_mamontet_play_move 46 4.03646e-05
-test_mamontet_get_piece_shape 46 3.88661e-05
-test_mamontet_game_shuffle 43 5.66527e-05
-test_mamontet_reset_orientation 46 4.6227e-05
-test_mamontet_get_piece_orientation 31 5.27855e-05
-test_saarous_is_well_paired 0 0
-test_mamontet_game_is_wrapping 15 0.000238239
-test_mamontet_game_new_empty_ext 15 0.00016018
-test_mamontet_game_redo 18 0.000132509
-test_isidali_game_nb_cols 1 0
-test_isidali_game_new_ext 8 0.000203002
-test_saarous_game_nb_rows 1 0
-test_saarous_game_undo 0 0
+test_mamontet_play_move 47 2.13862e-05
+test_mamontet_get_piece_shape 47 1.94326e-05
+test_mamontet_game_shuffle 44 2.37495e-05
+test_mamontet_reset_orientation 47 2.00005e-05
+test_mamontet_get_piece_orientation 32 3.11378e-05
+test_saarous_is_well_paired 1 0.000953151
+test_mamontet_game_is_wrapping 16 5.22029e-05
+test_mamontet_game_new_empty_ext 16 5.77446e-05
+test_mamontet_game_redo 19 4.52242e-05
+test_isidali_game_nb_cols 2 0.000391821
+test_isidali_game_new_ext 9 8.94656e-05
+test_saarous_game_nb_rows 2 0.000506894
+test_saarous_game_undo 1 0.000998405
 ---
-test_mamontet_game_won
-test_isidali_game_new_empty
-test_isidali_game_new
-test_isidali_game_delete
-test_isidali_game_nb_cols
-test_saarous_is_connected
-test_saarous_default_solution
-test_saarous_is_well_paired
-test_saarous_check_edge
-test_saarous_has_half_edge
-test_saarous_game_nb_rows
-test_saarous_game_undo
