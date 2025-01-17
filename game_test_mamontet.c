@@ -66,7 +66,7 @@ int test_dummy(char arg[]) {
   }
   return 0;
 }
-bool test_game_redo() {
+int test_game_redo() {
   game g = game_default();
   game gg = game_copy(g);
   game_play_move(g, 0, 0, 1);
