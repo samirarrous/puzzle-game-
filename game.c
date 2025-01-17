@@ -206,15 +206,12 @@ bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
   if (game1->wrapping != game2->wrapping) {
     return false;
   }
-  // Comparer chaque case
   for (uint i = 0; i < game1->nb_rows; i++) {
     for (uint j = 0; j < game1->nb_cols; j++) {
       // Vérifier les formes
       if (game1->shape[i][j] != game2->shape[i][j]) {
         return false;
       }
-
-      // Vérifier les orientations si nécessaire
       if (!ignore_orientation &&
           game1->direction[i][j] != game2->direction[i][j]) {
         return false;
