@@ -75,7 +75,14 @@ bool test_game_redo() {
   game_play_move(f, 0, 0, 1);
   game_undo(g);
   game_redo(g);
-  return game_equal(g, f, false);
+  if( game_equal(g, f, false)){
+    game_delete(g);
+    game_delete(f);
+    return true;
+  };
+  game_delete(g);
+  game_delete(f);
+  return false;
 }
 int test_game_get_piece_orientation() {
   game g = game_default();
