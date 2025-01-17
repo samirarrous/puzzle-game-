@@ -75,7 +75,7 @@ bool test_game_redo() {
   game_play_move(f, 0, 0, 1);
   game_undo(g);
   game_redo(g);
-  if( game_equal(g, f, false)){
+  if (game_equal(g, f, false)) {
     game_delete(g);
     game_delete(f);
     return true;
