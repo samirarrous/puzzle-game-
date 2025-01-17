@@ -67,19 +67,23 @@ int test_dummy(char arg[]) {
   return 0;
 }
 bool test_game_redo() {
-  game g=game_default();
-  game gg=game_copy(g);
-  game_play_move(g,0,0, 1);
-  game_play_move(gg,0,0, 1);
-  game_play_move(g,0,0, 1);
-  game_play_move(gg,0,0, 1);
+  game g = game_default();
+  game gg = game_copy(g);
+  game_play_move(g, 0, 0, 1);
+  game_play_move(gg, 0, 0, 1);
+  game_play_move(g, 0, 0, 1);
+  game_play_move(gg, 0, 0, 1);
   game_undo(g);
   game_redo(g);
-  bool result=game_equal(g,gg,false);
+  if (game_equal(g, gg, false)) {
+    game_delete(g);
+    game_delete(gg);
+    return 0;
+  }
   game_delete(g);
   game_delete(gg);
 
-  return result;
+  return 1;
 }
 int test_game_get_piece_orientation() {
   game g = game_default();
