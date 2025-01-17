@@ -341,8 +341,8 @@ bool game_is_well_paired(cgame g) {
   if (g == NULL) {
     return false;
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       for (direction dir = NORTH; dir < NB_DIRS; dir++) {
         if (game_check_edge(g, i, j, dir) == MISMATCH) {
           return false;

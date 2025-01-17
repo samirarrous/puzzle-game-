@@ -19,8 +19,8 @@ int test_game_new_empty() {
   }
   assert(g);
 
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < 5; i++) {
+    for (uint j = 0; j < 5; j++) {
       shape shape = game_get_piece_shape(g, i, j);
       direction orientation = game_get_piece_orientation(g, i, j);
       if (shape != EMPTY || orientation != NORTH) {
@@ -34,8 +34,8 @@ int test_game_new_empty() {
 }
 int test_game_empty_bis() {
   game g = game_new_empty();
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < 5; i++) {
+    for (int j = 0; j < 5; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         return EXIT_FAILURE;
       }
@@ -46,8 +46,8 @@ int test_game_empty_bis() {
 
 int test_game_empty() {
   game g = game_new_empty();
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < 5; i++) {
+    for (uint j = 0; j < 5; j++) {
       printf("%d %d coucou", i, j);
       if (game_get_piece_shape(g, i, j) != EMPTY ||
           game_get_piece_orientation(g, i, j) != NORTH) {
@@ -77,20 +77,32 @@ bool test_game_copy(void) {
     game_delete(g2);
     return EXIT_FAILURE;
   }
+  shape shapes[4] = {ENDPOINT, SEGMENT, CORNER, TEE};
+  direction directions[4] = {NORTH, EAST, SOUTH, WEST};
+  game gg = game_new_ext(2, 2, shapes, directions, true);
 
+  game copie = game_copy(g);
+
+  if (game_equal(g, g2, true) == false) {
+    game_delete(g);
+    game_delete(g2);
+    game_delete(gg);
+    game_delete(copie);
+    return EXIT_FAILURE;
+  }
   game_delete(g);
   game_delete(g2);
   return EXIT_SUCCESS;
 }
 
 int test_game_new() {
-  shape shapes[DEFAULT_SIZE * DEFAULT_SIZE] = {EMPTY};
-  direction orientations[DEFAULT_SIZE * DEFAULT_SIZE] = {NORTH};
+  shape shapes[5 * 5] = {EMPTY};
+  direction orientations[5 * 5] = {NORTH};
 
   game g = game_new(shapes, orientations);
 
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < 5; i++) {
+    for (uint j = 0; j < 5; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY ||
           game_get_piece_orientation(g, i, j) != NORTH) {
         game_delete(g);
@@ -113,8 +125,8 @@ int test_game_equal() {
     return EXIT_FAILURE;
   }
 
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < 5; i++) {
+    for (uint j = 0; j < 5; j++) {
       if (game_get_piece_shape(g1, i, j) != game_get_piece_shape(g2, i, j)) {
         game_delete(g1);
         game_delete(g2);
