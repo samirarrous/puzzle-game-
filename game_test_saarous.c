@@ -314,21 +314,21 @@ bool test_game_nb_rows() {
   bool test1 = (game_nb_rows(g) == 5);
   return test1;
 }
-bool test_game_redo(){
-  game g=game_default();
-  game gg=game_copy(g);
-  game_play_move(g,0,0, 1);
-  game_play_move(gg,0,0, 1);
-  game_play_move(g,0,0, 1);
-  game_play_move(gg,0,0, 1);
+bool test_game_redo() {
+  game g = game_default();
+  game f = game_default();
+  game_play_move(g, 0, 0, 1);
+  game_play_move(g, 0, 0, 1);
+  game_play_move(f, 0, 0, 1);
+  game_play_move(f, 0, 0, 1);
   game_undo(g);
   game_redo(g);
-  bool result=game_equal(g,gg,false);
+  bool test = game_equal(g, f, false);
   game_delete(g);
-  game_delete(gg);
+  game_delete(f);
 
-  return result;
-  }
+  return test;
+}
 int test_dummy() { exit(EXIT_SUCCESS); }
 
 int main(int argc, char* argv[]) {
@@ -353,7 +353,7 @@ int main(int argc, char* argv[]) {
     ok = test_has_half_edge();
   } else if (strcmp("game_undo", argv[1]) == 0) {
     ok = test_game_undo();
-  }else if (strcmp("game_redo", argv[1]) == 0) {
+  } else if (strcmp("game_redo", argv[1]) == 0) {
     ok = test_game_redo();
   } else if (strcmp("game_nb_rows", argv[1]) == 0) {
     ok = test_game_nb_rows();
