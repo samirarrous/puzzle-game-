@@ -145,6 +145,7 @@ void game_delete(game g) {
   if (g->toredo) {
     queue_free(g->toredo);
   }
+
   free(g);
 }
 

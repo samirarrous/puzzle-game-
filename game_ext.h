@@ -1,4 +1,4 @@
-  /**
+/**
  * @file game_ext.h
  * @brief Extended Game Functions.
  * @details See @ref index for further details.
