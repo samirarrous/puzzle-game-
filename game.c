@@ -14,17 +14,21 @@
 game game_new(shape *shapes, direction *orientations) {
   game g = (game)malloc(sizeof(struct game_s));
   if (g == NULL) {
-    fprintf(stderr, "Erreur : Impossible d'allouer de la mémoire pour la structure du jeu\n");
+    fprintf(stderr,
+            "Erreur : Impossible d'allouer de la mémoire pour la structure du "
+            "jeu\n");
     exit(EXIT_FAILURE);
   }
-  g->nb_rows = 5; // Nombre de lignes.
-  g->nb_cols = 5; // Nombre de colonnes.
+  g->nb_rows = 5;  // Nombre de lignes.
+  g->nb_cols = 5;  // Nombre de colonnes.
 
   // Allocation des tableaux pour les directions et les formes.
   g->direction = malloc(game_nb_rows(g) * sizeof(direction *));
   g->shape = malloc(game_nb_rows(g) * sizeof(shape *));
   if (g->direction == NULL || g->shape == NULL) {
-    fprintf(stderr, "Erreur : Impossible d'allouer de la mémoire pour les matrices du plateau\n");
+    fprintf(stderr,
+            "Erreur : Impossible d'allouer de la mémoire pour les matrices du "
+            "plateau\n");
     game_delete(g);
     exit(EXIT_FAILURE);
   }
@@ -44,8 +48,10 @@ game game_new(shape *shapes, direction *orientations) {
   for (uint i = 0; i < game_nb_rows(g); i++) {
     for (uint j = 0; j < game_nb_cols(g); j++) {
       uint index = i * game_nb_cols(g) + j;
-      g->shape[i][j] = (shapes != NULL) ? shapes[index] : EMPTY; // Défaut : EMPTY.
-      g->direction[i][j] = (orientations != NULL) ? orientations[index] : NORTH; // Défaut : NORTH.
+      g->shape[i][j] =
+          (shapes != NULL) ? shapes[index] : EMPTY;  // Défaut : EMPTY.
+      g->direction[i][j] = (orientations != NULL) ? orientations[index]
+                                                  : NORTH;  // Défaut : NORTH.
     }
   }
 
@@ -195,7 +201,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
 
   int new_orientation = (g->direction[i][j] + nb_quarter_turns) % 4;
   if (new_orientation < 0) new_orientation += 4;
-  //stocker le mouvement dans la pile undo.
+  // stocker le mouvement dans la pile undo.
   move *mv = malloc(sizeof(move));
   if (!mv) exit(EXIT_FAILURE);
 
@@ -251,7 +257,9 @@ void game_shuffle_orientation(game g) {
 bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
   if (!game1 || !game2) return false;
 
-  if (game_nb_rows(game1) != game_nb_rows(game2) || game_nb_cols(game1) != game_nb_cols(game2) || game_is_wrapping(game1) != game_is_wrapping(game2)) {
+  if (game_nb_rows(game1) != game_nb_rows(game2) ||
+      game_nb_cols(game1) != game_nb_cols(game2) ||
+      game_is_wrapping(game1) != game_is_wrapping(game2)) {
     return false;
   }
   for (uint i = 0; i < game1->nb_rows; i++) {

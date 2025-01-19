@@ -33,7 +33,6 @@ int test_game_new_empty() {
   return EXIT_SUCCESS;
 }
 
-
 int test_game_empty() {
   game g = game_new_empty();
   for (uint i = 0; i < 5; i++) {
@@ -206,10 +205,9 @@ int test_game_nb_cols() {
 int test_game_new_ext() {
   uint nb_rows = 5;
   uint nb_cols = 5;
-  
 
   game g = game_new_ext(nb_rows, nb_cols, NULL, NULL, true);
-  if(g->nb_rows!= nb_rows || g->nb_cols!= nb_cols || g->wrapping != true){
+  if (g->nb_rows != nb_rows || g->nb_cols != nb_cols || g->wrapping != true) {
     game_delete(g);
     return EXIT_FAILURE;
   }

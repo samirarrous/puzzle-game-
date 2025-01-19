@@ -251,8 +251,6 @@ int test_game_print() {
   return 0;
 }
 
-
-
 int test_game_is_wrapping() {
   game g = game_new_empty_ext(5, 5, true);
   if (game_is_wrapping(g) != true) {
@@ -287,7 +285,7 @@ int main(int argc, char *argv[]) {
     ok = test_game_shuffle_orientation() == 0;
   } else if (strcmp(argv[1], "test_game_print") == 0) {
     ok = test_game_print() == 0;
-  
+
   } else if (strcmp(argv[1], "test_game_is_wrapping") == 0) {
     ok = test_game_is_wrapping() == 0;
   } else {

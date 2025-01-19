@@ -1,38 +1,54 @@
 #include "game_aux.h"
+
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
 #include "game_aux.h"
 #include "game_ext.h"
 #include "game_struct.h"
 #include "queue.h"
 // Convertit une pièce et son orientation en un caractère pour l'affichage.
 char* piece_to_char(shape s, direction d) {
-  if (s == EMPTY) { // Si la pièce est vide
+  if (s == EMPTY) {  // Si la pièce est vide
     return " ";
-  } else if (s == ENDPOINT) { // Si la pièce est un point terminal
-    if (d == NORTH) return "^";
-    else if (d == EAST) return ">";
-    else if (d == SOUTH) return "v";
-    else if (d == WEST) return "<";
-  } else if (s == SEGMENT) { // Si la pièce est un segment
-    if (d == NORTH || d == SOUTH) return "|";
-    else if (d == EAST || d == WEST) return "-";
-  } else if (s == CORNER) { // Si la pièce est un coin
-    if (d == NORTH) return "└";
-    else if (d == EAST) return "┌";
-    else if (d == SOUTH) return "┐";
-    else if (d == WEST) return "┘";
-  } else if (s == TEE) { // Si la pièce est un T
-    if (d == NORTH) return "┴";
-    else if (d == EAST) return "├";
-    else if (d == SOUTH) return "┬";
-    else if (d == WEST) return "┤";
-  } else if (s == CROSS) { // Si la pièce est une croix
+  } else if (s == ENDPOINT) {  // Si la pièce est un point terminal
+    if (d == NORTH)
+      return "^";
+    else if (d == EAST)
+      return ">";
+    else if (d == SOUTH)
+      return "v";
+    else if (d == WEST)
+      return "<";
+  } else if (s == SEGMENT) {  // Si la pièce est un segment
+    if (d == NORTH || d == SOUTH)
+      return "|";
+    else if (d == EAST || d == WEST)
+      return "-";
+  } else if (s == CORNER) {  // Si la pièce est un coin
+    if (d == NORTH)
+      return "└";
+    else if (d == EAST)
+      return "┌";
+    else if (d == SOUTH)
+      return "┐";
+    else if (d == WEST)
+      return "┘";
+  } else if (s == TEE) {  // Si la pièce est un T
+    if (d == NORTH)
+      return "┴";
+    else if (d == EAST)
+      return "├";
+    else if (d == SOUTH)
+      return "┬";
+    else if (d == WEST)
+      return "┤";
+  } else if (s == CROSS) {  // Si la pièce est une croix
     return "+";
   }
-  return "?"; // Pour les cas non définis
+  return "?";  // Pour les cas non définis
 }
 
 // Affiche le plateau de jeu avec les coordonnées et les pièces.
@@ -43,7 +59,7 @@ void game_print(cgame g) {
     printf("%d ", x);
   }
   printf("\n   ");
-  
+
   // Ligne de séparation
   for (int x = 0; x < game_nb_cols(g); x++) {
     printf("--");
@@ -52,12 +68,12 @@ void game_print(cgame g) {
 
   // Parcours et affichage des lignes
   for (int y = 0; y < game_nb_rows(g); y++) {
-    printf("%d |", y); // Coordonnée de ligne
+    printf("%d |", y);  // Coordonnée de ligne
     for (int x = 0; x < game_nb_cols(g); x++) {
       // Obtient la pièce et son orientation
       shape s = game_get_piece_shape(g, y, x);
       direction d = game_get_piece_orientation(g, y, x);
-      printf("%s ", piece_to_char(s, d)); // Affiche le caractère correspondant
+      printf("%s ", piece_to_char(s, d));  // Affiche le caractère correspondant
     }
     printf("|\n");
   }
@@ -191,7 +207,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
   }
 
   *pi_next = i;
-  *pj_next = j; // Initialisation des coordonnées suivantes
+  *pj_next = j;  // Initialisation des coordonnées suivantes
 
   // Adapte les coordonnées selon la direction
   switch (d) {
@@ -243,9 +259,10 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 // Vérifie si une case possède une demi-arête dans une direction donnée.
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL || i >= game_nb_rows(g) || j >= game_nb_cols(g)) return false;
-  
+
   // Vérifie selon le type de pièce
-  if (g->shape[i][j] == EMPTY) return false;
+  if (g->shape[i][j] == EMPTY)
+    return false;
   else if (g->shape[i][j] == SEGMENT) {
     return (d == g->direction[i][j] || d == (g->direction[i][j] + 2) % 4);
   } else if (g->shape[i][j] == ENDPOINT) {
@@ -263,7 +280,8 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 // Vérifie l'état d'une arête entre deux cases adjacentes.
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   // Vérifications des limites
-  if (g == NULL || i >= game_nb_rows(g) || j >= game_nb_cols(g)) exit(EXIT_FAILURE);
+  if (g == NULL || i >= game_nb_rows(g) || j >= game_nb_cols(g))
+    exit(EXIT_FAILURE);
 
   bool hashalf1, hashalf2;
 
@@ -271,28 +289,39 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   switch (d) {
     case NORTH:
       hashalf1 = game_has_half_edge(g, i, j, NORTH);
-      hashalf2 = (i == 0 && game_is_wrapping(g)) ? game_has_half_edge(g, game_nb_rows(g) - 1, j, SOUTH) : game_has_half_edge(g, i - 1, j, SOUTH);
+      hashalf2 = (i == 0 && game_is_wrapping(g))
+                     ? game_has_half_edge(g, game_nb_rows(g) - 1, j, SOUTH)
+                     : game_has_half_edge(g, i - 1, j, SOUTH);
       break;
     case SOUTH:
       hashalf1 = game_has_half_edge(g, i, j, SOUTH);
-      hashalf2 = (i == game_nb_rows(g) - 1 && game_is_wrapping(g)) ? game_has_half_edge(g, 0, j, NORTH) : game_has_half_edge(g, i + 1, j, NORTH);
+      hashalf2 = (i == game_nb_rows(g) - 1 && game_is_wrapping(g))
+                     ? game_has_half_edge(g, 0, j, NORTH)
+                     : game_has_half_edge(g, i + 1, j, NORTH);
       break;
     case WEST:
       hashalf1 = game_has_half_edge(g, i, j, WEST);
-      hashalf2 = (j == 0 && game_is_wrapping(g)) ? game_has_half_edge(g, i, game_nb_cols(g) - 1, EAST) : game_has_half_edge(g, i, j - 1, EAST);
+      hashalf2 = (j == 0 && game_is_wrapping(g))
+                     ? game_has_half_edge(g, i, game_nb_cols(g) - 1, EAST)
+                     : game_has_half_edge(g, i, j - 1, EAST);
       break;
     case EAST:
       hashalf1 = game_has_half_edge(g, i, j, EAST);
-      hashalf2 = (j == game_nb_cols(g) - 1 && game_is_wrapping(g)) ? game_has_half_edge(g, i, 0, WEST) : game_has_half_edge(g, i, j + 1, WEST);
+      hashalf2 = (j == game_nb_cols(g) - 1 && game_is_wrapping(g))
+                     ? game_has_half_edge(g, i, 0, WEST)
+                     : game_has_half_edge(g, i, j + 1, WEST);
       break;
     default:
       return NOEDGE;
   }
 
   // Détermine l'état de l'arête
-  if (hashalf1 && hashalf2) return MATCH;
-  else if (hashalf1 || hashalf2) return MISMATCH;
-  else return NOEDGE;
+  if (hashalf1 && hashalf2)
+    return MATCH;
+  else if (hashalf1 || hashalf2)
+    return MISMATCH;
+  else
+    return NOEDGE;
 }
 
 // Vérifie si toutes les arêtes du jeu sont bien appariées.
@@ -300,8 +329,8 @@ bool game_is_well_paired(cgame g) {
   if (g == NULL) return false;
 
   for (int i = 0; i < game_nb_rows(g); i++) {
-    for (int j = 0; j < game_nb_cols(g); j++) { 
-       for (direction dir = NORTH; dir < NB_DIRS; dir++) {
+    for (int j = 0; j < game_nb_cols(g); j++) {
+      for (direction dir = NORTH; dir < NB_DIRS; dir++) {
         if (game_check_edge(g, i, j, dir) == MISMATCH) return false;
       }
     }
@@ -312,7 +341,7 @@ bool game_is_well_paired(cgame g) {
 // Vérifie si toutes les pièces connectées forment un seul composant.
 
 bool game_is_connected(cgame g) {
-  if (g == NULL) exit(EXIT_FAILURE); // Vérification que le jeu n'est pas NULL.
+  if (g == NULL) exit(EXIT_FAILURE);  // Vérification que le jeu n'est pas NULL.
 
   uint rows = game_nb_rows(g);
   uint cols = game_nb_cols(g);
@@ -322,11 +351,13 @@ bool game_is_connected(cgame g) {
   for (uint i = 0; i < rows; i++) {
     visited[i] = malloc(cols * sizeof(bool));
     for (uint j = 0; j < cols; j++) {
-      visited[i][j] = false; // Toutes les cases sont initialement marquées comme non visitées.
+      visited[i][j] = false;  // Toutes les cases sont initialement marquées
+                              // comme non visitées.
     }
   }
 
-  // Recherche d'une première pièce non vide comme point de départ pour le parcours.
+  // Recherche d'une première pièce non vide comme point de départ pour le
+  // parcours.
   uint start_i = 0, start_j = 0;
   bool found_start = false;
 
@@ -341,7 +372,8 @@ bool game_is_connected(cgame g) {
     }
   }
 
-  // Si aucune pièce non vide n'est trouvée, le jeu est considéré comme connecté.
+  // Si aucune pièce non vide n'est trouvée, le jeu est considéré comme
+  // connecté.
   if (!found_start) {
     for (uint i = 0; i < rows; i++) {
       free(visited[i]);
@@ -365,10 +397,9 @@ bool game_is_connected(cgame g) {
 
     for (direction d = 0; d < NB_DIRS; d++) {
       uint ni, nj;
-      if (game_get_ajacent_square(g, i, j, d, &ni, &nj) && 
-          !visited[ni][nj] && 
-          game_get_piece_shape(g, ni, nj) != EMPTY && 
-          game_has_half_edge(g, i, j, d) && 
+      if (game_get_ajacent_square(g, i, j, d, &ni, &nj) && !visited[ni][nj] &&
+          game_get_piece_shape(g, ni, nj) != EMPTY &&
+          game_has_half_edge(g, i, j, d) &&
           game_has_half_edge(g, ni, nj, (d + 2) % NB_DIRS)) {
         stack[top][0] = ni;
         stack[top][1] = nj;
@@ -397,5 +428,5 @@ bool game_is_connected(cgame g) {
   }
   free(visited);
 
-  return true; // Toutes les pièces non vides sont connectées.
+  return true;  // Toutes les pièces non vides sont connectées.
 }

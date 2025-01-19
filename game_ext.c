@@ -4,15 +4,16 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "game_ext.h"
+
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
 #include "game_struct.h"
 
 /**
- * Crée une nouvelle instance de jeu, alloue la mémoire nécessaire pour les structures,
- * initialise les formes et orientations des pièces, et gère les cas d'erreur.
- * Utilise des valeurs par défaut si les données ne sont pas fournies.
+ * Crée une nouvelle instance de jeu, alloue la mémoire nécessaire pour les
+ * structures, initialise les formes et orientations des pièces, et gère les cas
+ * d'erreur. Utilise des valeurs par défaut si les données ne sont pas fournies.
  */
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
@@ -74,7 +75,8 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
       exit(EXIT_FAILURE);
     }
 
-    // Remplissage des tableaux avec les formes et orientations par défaut ou fournies.
+    // Remplissage des tableaux avec les formes et orientations par défaut ou
+    // fournies.
     for (uint j = 0; j < nb_cols; j++) {
       g->shape[i][j] = shapes ? shapes[i * nb_cols + j] : EMPTY;
       g->direction[i][j] = orientations ? orientations[i * nb_cols + j] : NORTH;
@@ -98,7 +100,8 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
 }
 
 /**
- * Crée une instance de jeu vide en utilisant des valeurs par défaut pour les formes et orientations.
+ * Crée une instance de jeu vide en utilisant des valeurs par défaut pour les
+ * formes et orientations.
  */
 game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   return game_new_ext(nb_rows, nb_cols, NULL, NULL, wrapping);
@@ -135,7 +138,8 @@ uint game_nb_rows(cgame g) {
 }
 
 /**
- * Annule le dernier coup effectué, restaure l'état précédent et enregistre ce coup dans la pile des coups refaits.
+ * Annule le dernier coup effectué, restaure l'état précédent et enregistre ce
+ * coup dans la pile des coups refaits.
  */
 void game_undo(game g) {
   if (g == NULL || queue_is_empty(g->toundo)) {
@@ -168,7 +172,8 @@ void game_undo(game g) {
 }
 
 /**
- * Rejoue le dernier coup annulé, restaure l'état précédent et enregistre ce coup dans la pile des coups annulés.
+ * Rejoue le dernier coup annulé, restaure l'état précédent et enregistre ce
+ * coup dans la pile des coups annulés.
  */
 void game_redo(game g) {
   if (g == NULL || g->toredo == NULL) {
@@ -184,8 +189,9 @@ void game_redo(game g) {
   }
 
   // Vérification de la validité des indices du mouvement.
-  if (last_undone_move->i >= game_nb_rows(g) || last_undone_move->j >= game_nb_cols(g) ||
-      last_undone_move->i < 0 || last_undone_move->j < 0) {
+  if (last_undone_move->i >= game_nb_rows(g) ||
+      last_undone_move->j >= game_nb_cols(g) || last_undone_move->i < 0 ||
+      last_undone_move->j < 0) {
     fprintf(stderr, "Erreur : indices de mouvement invalides\n");
     free(last_undone_move);
     return;
@@ -204,7 +210,8 @@ void game_redo(game g) {
   undo_move->prevor = g->direction[last_undone_move->i][last_undone_move->j];
 
   // Mise à jour de l'orientation et enregistrement dans la pile undo.
-  g->direction[last_undone_move->i][last_undone_move->j] = last_undone_move->prevor;
+  g->direction[last_undone_move->i][last_undone_move->j] =
+      last_undone_move->prevor;
   queue_push_head(g->toundo, undo_move);
 
   // Libération du mouvement refait.
