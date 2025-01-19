@@ -50,13 +50,11 @@ int test_game_empty() {
 bool test_game_copy(void) {
   game g = game_default();
   if (g == NULL) {
-    game_delete(g);
     return EXIT_FAILURE;
   }
 
   game g2 = game_copy(g);
   if (g2 == NULL) {
-    game_delete(g);
     return EXIT_FAILURE;
   }
 
