@@ -4,11 +4,12 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-
+#include "game_ext.h"
 #include "game.h"
 #include "game_aux.h"
-#include "game_ext.h"
 #include "game_struct.h"
+
+
 
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
@@ -51,12 +52,12 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
       exit(EXIT_FAILURE);
     }
     g->shape[i] = malloc(nb_cols * sizeof(shape));
-    if (g->shape[i] == NULL) {
+    if ( g->shape[i] == NULL) {
       for (uint j = 0; j < i; j++) {
         free(g->shape[j]);
       }
       for (uint i = 0; i < nb_rows; i++) {
-        if (g->direction[i] != NULL) {
+        if (g->direction[i]!=NULL){
           free(g->direction[i]);
         }
       }
@@ -110,6 +111,7 @@ uint game_nb_rows(cgame g) {
   }
   return g->nb_rows;
 }
+
 void game_undo(game g) {
   if (g == NULL || queue_is_empty(g->toundo)) {
     return;
@@ -138,7 +140,7 @@ void game_undo(game g) {
 
 void game_redo(game g) {
   // Check if the game or redo queue is NULL or empty
-  if (g == NULL || g->toredo == NULL) {
+  if (g == NULL || g->toredo == NULL ) {
     fprintf(stderr, "Aucun coup à rejouer\n");
     return;
   }

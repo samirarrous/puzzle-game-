@@ -329,6 +329,25 @@ bool test_game_redo() {
 
   return test;
 }
+bool test_game_new_empty_ext() {
+  game g = game_new_empty_ext(5, 5, true);
+  if (g == NULL) {
+    return false;
+  }
+
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
+      shape shape = g->shape[i][j];
+      direction orientation = g->direction[i][j];
+      if (shape != EMPTY || orientation != NORTH) {
+        game_delete(g);
+        return false;
+      }
+    }
+  }
+  game_delete(g);
+  return true;
+}
 int test_dummy() { exit(EXIT_SUCCESS); }
 
 int main(int argc, char* argv[]) {
@@ -355,6 +374,8 @@ int main(int argc, char* argv[]) {
     ok = test_game_undo();
   } else if (strcmp("game_redo", argv[1]) == 0) {
     ok = test_game_redo();
+  } else if (strcmp("game_new_empty_ext", argv[1]) == 0) {
+    ok = test_game_new_empty_ext();
   } else if (strcmp("game_nb_rows", argv[1]) == 0) {
     ok = test_game_nb_rows();
   } else {
