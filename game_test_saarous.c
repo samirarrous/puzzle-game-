@@ -136,60 +136,43 @@ bool test_check_edge() {
   return test1 && test2;
 }
 
-void test_is_well_paired() {
+bool test_is_well_paired() {
   game g = game_new_empty();
 
-  if (!game_is_well_paired(g)) {
-    exit(EXIT_FAILURE);
-  }
+    bool test1 = !game_is_well_paired(g); 
 
-  if (game_is_well_paired(game_default()) ||
-      !game_is_well_paired(game_default_solution())) {
-    exit(EXIT_FAILURE);
-  }
+    bool test2 = !(game_is_well_paired(game_default()) || 
+                  !game_is_well_paired(game_default_solution())); 
 
-  game_set_piece_shape(g, 2, 2, CORNER);
-  if (game_is_well_paired(g)) {
-    exit(EXIT_FAILURE);
-  }
+    game_set_piece_shape(g, 2, 2, CORNER);
+    bool test3 = !game_is_well_paired(g); 
 
-  game_set_piece_shape(g, 2, 3, CORNER);
-  game_set_piece_orientation(g, 2, 3, WEST);
-  game_set_piece_shape(g, 1, 2, CORNER);
-  game_set_piece_orientation(g, 1, 2, EAST);
-  game_set_piece_shape(g, 1, 3, CORNER);
-  game_set_piece_orientation(g, 1, 3, SOUTH);
+    game_set_piece_shape(g, 2, 3, CORNER);
+    game_set_piece_orientation(g, 2, 3, WEST);
+    game_set_piece_shape(g, 1, 2, CORNER);
+    game_set_piece_orientation(g, 1, 2, EAST);
+    game_set_piece_shape(g, 1, 3, CORNER);
+    game_set_piece_orientation(g, 1, 3, SOUTH);
 
-  game_print(g);
-  if (!game_is_well_paired(g)) {
-    exit(EXIT_FAILURE);
-  }
+    bool test4 = game_is_well_paired(g); 
 
-  game_set_piece_shape(g, 1, 3, TEE);
-  game_print(g);
-  if (game_is_well_paired(g)) {
-    exit(EXIT_FAILURE);
-  }
+    game_set_piece_shape(g, 1, 3, TEE);
+    
+    bool test5 = !game_is_well_paired(g); 
 
-  game_set_piece_shape(g, 1, 3, CORNER);
-  game_set_piece_shape(g, 3, 0, SEGMENT);
-  game_set_piece_shape(g, 2, 0, ENDPOINT);
-  if (game_is_well_paired(g)) {
-    exit(EXIT_FAILURE);
-  }
+    game_set_piece_shape(g, 1, 3, CORNER);
+    game_set_piece_shape(g, 3, 0, SEGMENT);
+    game_set_piece_shape(g, 2, 0, ENDPOINT);
+    bool test6 = !game_is_well_paired(g); 
 
-  game_set_piece_shape(g, 4, 0, ENDPOINT);
-  if (game_is_well_paired(g)) {
-    exit(EXIT_FAILURE);
-  }
+    game_set_piece_shape(g, 4, 0, ENDPOINT);
+    bool test7 = !game_is_well_paired(g); 
 
-  game_set_piece_orientation(g, 2, 0, SOUTH);
-  game_print(g);
-  if (!game_is_well_paired(g)) {
-    exit(EXIT_FAILURE);
-  }
+    game_set_piece_orientation(g, 2, 0, SOUTH);
+    bool test8 = game_is_well_paired(g); 
 
-  game_delete(g);
+    game_delete(g); 
+    return test1 && test2 && test3 && test4 && test5 && test6 && test7 && test8;
 }
 
 bool test_default_solution() {
