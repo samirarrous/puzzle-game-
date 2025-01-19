@@ -313,11 +313,14 @@ bool test_game_redo() {
   return test;
 }
 bool test_game_new_empty_ext() {
-  game g = game_new_empty_ext(5, 5, true);
+  game g = game_new_empty_ext(5, 5, false);
   if (g == NULL) {
     return false;
   }
-
+  if(g->nb_rows!= 5 || g->nb_cols!= 5 || g->wrapping == true){
+    game_delete(g);
+    return false;
+  }
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
       shape shape = g->shape[i][j];
