@@ -117,8 +117,8 @@ bool test_get_ajacent_square() {
   bool test4 = !game_get_ajacent_square(g, 0, 0, WEST, &pi_next, &pj_next);
   game_delete(g);
   game f = game_new_empty_ext(5, 5, true);
-  bool test5 = game_get_ajacent_square(g, 0, 0, NORTH, &pi_next, &pj_next);
-  bool test6 = game_get_ajacent_square(g, 0, 0, WEST, &pi_next, &pj_next);
+  bool test5 = game_get_ajacent_square(f, 0, 0, NORTH, &pi_next, &pj_next);
+  bool test6 = game_get_ajacent_square(f, 0, 0, WEST, &pi_next, &pj_next);
   game_delete(f);
   return test1 && test2 && test3 && test4 && test5 && test6;
 }
