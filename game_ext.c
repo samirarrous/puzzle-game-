@@ -151,7 +151,7 @@ void game_redo(game g) {
     return;
   }
 
-  if (last_undone_move->i >= g->nb_rows || last_undone_move->j >= g->nb_cols ||
+  if (last_undone_move->i >= game_nb_rows(g) || last_undone_move->j >= game_nb_cols(g) ||
       last_undone_move->i < 0 || last_undone_move->j < 0) {
     fprintf(stderr, "Erreur : indices de mouvement invalides\n");
     free(last_undone_move);
