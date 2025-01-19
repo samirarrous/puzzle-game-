@@ -32,23 +32,12 @@ int test_game_new_empty() {
   game_delete(g);
   return EXIT_SUCCESS;
 }
-int test_game_empty_bis() {
-  game g = game_new_empty();
-  for (int i = 0; i < 5; i++) {
-    for (int j = 0; j < 5; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY) {
-        return EXIT_FAILURE;
-      }
-    }
-  }
-  return EXIT_SUCCESS;
-}
+
 
 int test_game_empty() {
   game g = game_new_empty();
   for (uint i = 0; i < 5; i++) {
     for (uint j = 0; j < 5; j++) {
-      printf("%d %d coucou", i, j);
       if (game_get_piece_shape(g, i, j) != EMPTY ||
           game_get_piece_orientation(g, i, j) != NORTH) {
         game_delete(g);
@@ -217,11 +206,13 @@ int test_game_nb_cols() {
 int test_game_new_ext() {
   uint nb_rows = 5;
   uint nb_cols = 5;
-  shape shapes[25] = {EMPTY};
-  direction orientations[25] = {NORTH};
+  
 
-  game g = game_new_ext(nb_rows, nb_cols, shapes, orientations, true);
-
+  game g = game_new_ext(nb_rows, nb_cols, NULL, NULL, true);
+  if(g->nb_rows!= nb_rows || g->nb_cols!= nb_cols || g->wrapping != true){
+    game_delete(g);
+    return EXIT_FAILURE;
+  }
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY ||
@@ -246,7 +237,7 @@ int main(int argc, char *argv[]) {
   }
   if (strcmp(argv[1], "game_new_empty") == 0) {
     // return test_game_new_empty();
-    return test_game_empty_bis();
+    return test_game_empty();
   }
 
   if (strcmp(argv[1], "game_copy") == 0) {

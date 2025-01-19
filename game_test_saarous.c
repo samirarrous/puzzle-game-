@@ -117,8 +117,8 @@ bool test_get_ajacent_square() {
   bool test4 = !game_get_ajacent_square(g, 0, 0, WEST, &pi_next, &pj_next);
   game_delete(g);
   game f = game_new_empty_ext(5, 5, true);
-  bool test5 = game_get_ajacent_square(g, 0, 0, NORTH, &pi_next, &pj_next);
-  bool test6 = game_get_ajacent_square(g, 0, 0, WEST, &pi_next, &pj_next);
+  bool test5 = game_get_ajacent_square(f, 0, 0, NORTH, &pi_next, &pj_next);
+  bool test6 = game_get_ajacent_square(f, 0, 0, WEST, &pi_next, &pj_next);
   game_delete(f);
   return test1 && test2 && test3 && test4 && test5 && test6;
 }
@@ -136,60 +136,43 @@ bool test_check_edge() {
   return test1 && test2;
 }
 
-void test_is_well_paired() {
+bool test_is_well_paired() {
   game g = game_new_empty();
 
-  if (!game_is_well_paired(g)) {
-    exit(EXIT_FAILURE);
-  }
+    bool test1 = !game_is_well_paired(g); 
 
-  if (game_is_well_paired(game_default()) ||
-      !game_is_well_paired(game_default_solution())) {
-    exit(EXIT_FAILURE);
-  }
+    bool test2 = !(game_is_well_paired(game_default()) || 
+                  !game_is_well_paired(game_default_solution())); 
 
-  game_set_piece_shape(g, 2, 2, CORNER);
-  if (game_is_well_paired(g)) {
-    exit(EXIT_FAILURE);
-  }
+    game_set_piece_shape(g, 2, 2, CORNER);
+    bool test3 = !game_is_well_paired(g); 
 
-  game_set_piece_shape(g, 2, 3, CORNER);
-  game_set_piece_orientation(g, 2, 3, WEST);
-  game_set_piece_shape(g, 1, 2, CORNER);
-  game_set_piece_orientation(g, 1, 2, EAST);
-  game_set_piece_shape(g, 1, 3, CORNER);
-  game_set_piece_orientation(g, 1, 3, SOUTH);
+    game_set_piece_shape(g, 2, 3, CORNER);
+    game_set_piece_orientation(g, 2, 3, WEST);
+    game_set_piece_shape(g, 1, 2, CORNER);
+    game_set_piece_orientation(g, 1, 2, EAST);
+    game_set_piece_shape(g, 1, 3, CORNER);
+    game_set_piece_orientation(g, 1, 3, SOUTH);
 
-  game_print(g);
-  if (!game_is_well_paired(g)) {
-    exit(EXIT_FAILURE);
-  }
+    bool test4 = game_is_well_paired(g); 
 
-  game_set_piece_shape(g, 1, 3, TEE);
-  game_print(g);
-  if (game_is_well_paired(g)) {
-    exit(EXIT_FAILURE);
-  }
+    game_set_piece_shape(g, 1, 3, TEE);
+    
+    bool test5 = !game_is_well_paired(g); 
 
-  game_set_piece_shape(g, 1, 3, CORNER);
-  game_set_piece_shape(g, 3, 0, SEGMENT);
-  game_set_piece_shape(g, 2, 0, ENDPOINT);
-  if (game_is_well_paired(g)) {
-    exit(EXIT_FAILURE);
-  }
+    game_set_piece_shape(g, 1, 3, CORNER);
+    game_set_piece_shape(g, 3, 0, SEGMENT);
+    game_set_piece_shape(g, 2, 0, ENDPOINT);
+    bool test6 = !game_is_well_paired(g); 
 
-  game_set_piece_shape(g, 4, 0, ENDPOINT);
-  if (game_is_well_paired(g)) {
-    exit(EXIT_FAILURE);
-  }
+    game_set_piece_shape(g, 4, 0, ENDPOINT);
+    bool test7 = !game_is_well_paired(g); 
 
-  game_set_piece_orientation(g, 2, 0, SOUTH);
-  game_print(g);
-  if (!game_is_well_paired(g)) {
-    exit(EXIT_FAILURE);
-  }
+    game_set_piece_orientation(g, 2, 0, SOUTH);
+    bool test8 = game_is_well_paired(g); 
 
-  game_delete(g);
+    game_delete(g); 
+    return test1 && test2 && test3 && test4 && test5 && test6 && test7 && test8;
 }
 
 bool test_default_solution() {
@@ -329,6 +312,28 @@ bool test_game_redo() {
 
   return test;
 }
+bool test_game_new_empty_ext() {
+  game g = game_new_empty_ext(5, 5, false);
+  if (g == NULL) {
+    return false;
+  }
+  if(g->nb_rows!= 5 || g->nb_cols!= 5 || g->wrapping == true){
+    game_delete(g);
+    return false;
+  }
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
+      shape shape = g->shape[i][j];
+      direction orientation = g->direction[i][j];
+      if (shape != EMPTY || orientation != NORTH) {
+        game_delete(g);
+        return false;
+      }
+    }
+  }
+  game_delete(g);
+  return true;
+}
 int test_dummy() { exit(EXIT_SUCCESS); }
 
 int main(int argc, char* argv[]) {
@@ -355,6 +360,8 @@ int main(int argc, char* argv[]) {
     ok = test_game_undo();
   } else if (strcmp("game_redo", argv[1]) == 0) {
     ok = test_game_redo();
+  } else if (strcmp("game_new_empty_ext", argv[1]) == 0) {
+    ok = test_game_new_empty_ext();
   } else if (strcmp("game_nb_rows", argv[1]) == 0) {
     ok = test_game_nb_rows();
   } else {

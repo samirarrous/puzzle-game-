@@ -10,102 +10,98 @@
 #include "game_struct.h"
 #include "queue.h"
 
+// Crée un nouveau jeu avec des formes et orientations spécifiées.
 game game_new(shape *shapes, direction *orientations) {
   game g = (game)malloc(sizeof(struct game_s));
   if (g == NULL) {
-    fprintf(stderr, "Error: Cannot allocate memory for game structure\n");
-    return NULL;
+    fprintf(stderr, "Erreur : Impossible d'allouer de la mémoire pour la structure du jeu\n");
+    exit(EXIT_FAILURE);
   }
-  g->nb_rows = 5;
-  g->nb_cols = 5;
+  g->nb_rows = 5; // Nombre de lignes.
+  g->nb_cols = 5; // Nombre de colonnes.
 
-  g->direction = (direction **)calloc(g->nb_rows, sizeof(direction *));
-  g->shape = (shape **)calloc(g->nb_rows, sizeof(shape *));
+  // Allocation des tableaux pour les directions et les formes.
+  g->direction = malloc(game_nb_rows(g) * sizeof(direction *));
+  g->shape = malloc(game_nb_rows(g) * sizeof(shape *));
   if (g->direction == NULL || g->shape == NULL) {
-    fprintf(stderr, "Error: Cannot allocate memory for board matrices\n");
+    fprintf(stderr, "Erreur : Impossible d'allouer de la mémoire pour les matrices du plateau\n");
     game_delete(g);
-    return NULL;
+    exit(EXIT_FAILURE);
   }
 
-  for (uint i = 0; i < g->nb_rows; i++) {
-    g->direction[i] = (direction *)calloc(g->nb_cols, sizeof(direction));
-    g->shape[i] = (shape *)calloc(g->nb_cols, sizeof(shape));
+  // Allocation pour chaque ligne.
+  for (uint i = 0; i < game_nb_rows(g); i++) {
+    g->direction[i] = malloc(game_nb_cols(g) * sizeof(direction));
+    g->shape[i] = malloc(game_nb_cols(g) * sizeof(shape));
     if (g->direction[i] == NULL || g->shape[i] == NULL) {
-      fprintf(stderr, "Error: Memory allocation failed at row %u\n", i);
+      fprintf(stderr, "Erreur : Allocation mémoire échouée à la ligne %u\n", i);
       game_delete(g);
-      return NULL;
+      exit(EXIT_FAILURE);
     }
   }
 
-  for (uint i = 0; i < g->nb_rows; i++) {
-    for (uint j = 0; j < g->nb_cols; j++) {
-      uint index = i * g->nb_cols + j;
-      g->shape[i][j] = (shapes != NULL) ? shapes[index] : EMPTY;
-      g->direction[i][j] = (orientations != NULL) ? orientations[index] : NORTH;
+  // Initialisation des formes et orientations.
+  for (uint i = 0; i < game_nb_rows(g); i++) {
+    for (uint j = 0; j < game_nb_cols(g); j++) {
+      uint index = i * game_nb_cols(g) + j;
+      g->shape[i][j] = (shapes != NULL) ? shapes[index] : EMPTY; // Défaut : EMPTY.
+      g->direction[i][j] = (orientations != NULL) ? orientations[index] : NORTH; // Défaut : NORTH.
     }
   }
 
   return g;
 }
 
+// Crée un jeu vide.
 game game_new_empty(void) {
   game g = game_new(NULL, NULL);
-  if (!g) return NULL;
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
   g->toundo = queue_new();
   g->toredo = queue_new();
   if (!g->toundo || !g->toredo) {
-    if (g->toundo) queue_free(g->toundo);
-    if (g->toredo) queue_free(g->toredo);
     game_delete(g);
-    return NULL;
+    exit(EXIT_FAILURE);
   }
 
   return g;
 }
+
+// Copie un jeu.
 game game_copy(cgame g) {
   if (!g) {
-    fprintf(stderr, "Erreur : le jeu source est NULL.\n");
+    fprintf(stderr, "Erreur : Le jeu source est NULL.\n");
     exit(EXIT_FAILURE);
   }
 
-  // Allocation de la structure game
   game copie = malloc(sizeof(struct game_s));
   if (!copie) {
-    fprintf(stderr, "Erreur : allocation mémoire échouée pour la copie.\n");
+    fprintf(stderr, "Erreur : Allocation mémoire échouée pour la copie.\n");
     exit(EXIT_FAILURE);
   }
 
-  // Copie des attributs simples
-  copie->nb_rows = g->nb_rows;
-  copie->nb_cols = g->nb_cols;
-  copie->wrapping = g->wrapping;
+  // Copie des dimensions et des attributs.
+  copie->nb_rows = game_nb_rows(g);
+  copie->nb_cols = game_nb_cols(g);
+  copie->wrapping = game_is_wrapping(g);
 
-  // Allocation des tableaux direction et shape
+  // Allocation des tableaux direction et shape.
   copie->direction = malloc(copie->nb_rows * sizeof(direction *));
   copie->shape = malloc(copie->nb_rows * sizeof(shape *));
   if (!copie->direction || !copie->shape) {
-    fprintf(stderr, "Erreur : allocation mémoire échouée pour les tableaux.\n");
-    free(copie->direction);
-    free(copie->shape);
-    free(copie);
+    fprintf(stderr, "Erreur : Allocation mémoire échouée pour les tableaux.\n");
+    game_delete(copie);
     exit(EXIT_FAILURE);
   }
 
-  // Allocation et copie des données dans les tableaux
+  // Copie des données des tableaux.
   for (uint i = 0; i < copie->nb_rows; i++) {
     copie->direction[i] = malloc(copie->nb_cols * sizeof(direction));
     copie->shape[i] = malloc(copie->nb_cols * sizeof(shape));
     if (!copie->direction[i] || !copie->shape[i]) {
-      fprintf(stderr, "Erreur : allocation mémoire échouée pour une ligne.\n");
-
-      // Libération des ressources allouées en cas d'erreur
-      for (uint j = 0; j <= i; j++) {
-        free(copie->direction[j]);
-        free(copie->shape[j]);
-      }
-      free(copie->direction);
-      free(copie->shape);
-      free(copie);
+      fprintf(stderr, "Erreur : Allocation mémoire échouée pour une ligne.\n");
+      game_delete(copie);
       exit(EXIT_FAILURE);
     }
 
@@ -115,19 +111,19 @@ game game_copy(cgame g) {
     }
   }
 
-  // Initialisation des piles à NULL
   copie->toundo = queue_new();
   copie->toredo = queue_new();
 
   return copie;
 }
 
+// Supprime un jeu et libère la mémoire.
 void game_delete(game g) {
   if (g == NULL) {
-    return;
+    exit(EXIT_FAILURE);
   }
   if (g->direction != NULL) {
-    for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint i = 0; i < game_nb_rows(g); i++) {
       if (g->direction[i] != NULL) {
         free(g->direction[i]);
       }
@@ -149,51 +145,57 @@ void game_delete(game g) {
   free(g);
 }
 
+// Définit la forme d'une pièce.
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
   if (g == NULL) {
-    fprintf(stderr, "Error: NULL game pointer\n");
+    fprintf(stderr, "Erreur : Pointeur de jeu NULL\n");
     return;
   }
-  if (i >= g->nb_rows || j >= g->nb_cols) {
-    fprintf(stderr, "Error: Invalid coordinates (i=%u, j=%u)\n", i, j);
+  if (i >= game_nb_rows(g) || j >= game_nb_cols(g)) {
+    fprintf(stderr, "Erreur : Coordonnées invalides (i=%u, j=%u)\n", i, j);
     return;
   }
 
   g->shape[i][j] = s;
 }
 
+// Définit l'orientation d'une pièce.
 void game_set_piece_orientation(game g, uint i, uint j, direction o) {
   if (g == NULL) {
-    fprintf(stderr, "Error: NULL game pointer\n");
-    return;
+    fprintf(stderr, "Erreur : Pointeur de jeu NULL\n");
+    exit(EXIT_FAILURE);
   }
-  if (i >= g->nb_rows || j >= g->nb_cols) {
-    fprintf(stderr, "Error: Invalid coordinates (i=%u, j=%u)\n", i, j);
-    return;
+  if (i >= game_nb_rows(g) || j >= game_nb_cols(g)) {
+    fprintf(stderr, "Erreur : Coordonnées invalides\n");
+    exit(EXIT_FAILURE);
   }
   if (o < NORTH || o > WEST) {
-    fprintf(stderr, "Error: Invalid direction (%d)\n", o);
-    return;
+    fprintf(stderr, "Erreur : Orientation invalide (%d)\n", o);
+    exit(EXIT_FAILURE);
   }
 
   g->direction[i][j] = o;
 }
+
+// Récupère la forme d'une pièce.
 shape game_get_piece_shape(cgame g, uint i, uint j) {
-  if (!g || i >= g->nb_rows || j >= g->nb_cols) exit(EXIT_FAILURE);
+  if (!g || i >= game_nb_rows(g) || j >= game_nb_cols(g)) exit(EXIT_FAILURE);
   return g->shape[i][j];
 }
 
+// Récupère l'orientation d'une pièce.
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-  if (!g || i >= g->nb_rows || j >= g->nb_cols) exit(EXIT_FAILURE);
+  if (!g || i >= game_nb_rows(g) || j >= game_nb_cols(g)) exit(EXIT_FAILURE);
   return g->direction[i][j];
 }
 
+// Joue un mouvement.
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-  if (!g || i >= g->nb_rows || j >= g->nb_cols) return;
+  if (!g || i >= game_nb_rows(g) || j >= game_nb_cols(g)) return;
 
   int new_orientation = (g->direction[i][j] + nb_quarter_turns) % 4;
   if (new_orientation < 0) new_orientation += 4;
-
+  //stocker le mouvement dans la pile undo.
   move *mv = malloc(sizeof(move));
   if (!mv) exit(EXIT_FAILURE);
 
@@ -210,6 +212,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   if (g->toredo) queue_clear_full(g->toredo, free);
 }
 
+// Vérifie si le jeu est gagné.
 bool game_won(cgame g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
@@ -220,35 +223,35 @@ bool game_won(cgame g) {
   return true;
 }
 
+// Réinitialise les orientations.
 void game_reset_orientation(game g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
-  for (uint i = 0; i < g->nb_cols; i++) {
-    for (uint j = 0; j < g->nb_rows; j++) {
+  for (uint i = 0; i < game_nb_cols(g); i++) {
+    for (uint j = 0; j < game_nb_rows(g); j++) {
       g->direction[i][j] = NORTH;
     }
   }
 }
 
+// Mélange les orientations.
 void game_shuffle_orientation(game g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
-  for (uint i = 0; i < g->nb_cols; i++) {
-    for (uint j = 0; j < g->nb_rows; j++) {
+  for (uint i = 0; i < game_nb_cols(g); i++) {
+    for (uint j = 0; j < game_nb_rows(g); j++) {
       g->direction[i][j] = rand() % NB_DIRS;
     }
   }
 }
 
+// Compare deux jeux pour vérifier s'ils sont identiques.
 bool game_equal(cgame game1, cgame game2, bool ignore_orientation) {
   if (!game1 || !game2) return false;
 
-  if (game1->nb_rows != game2->nb_rows || game1->nb_cols != game2->nb_cols) {
-    return false;
-  }
-  if (game1->wrapping != game2->wrapping) {
+  if (game_nb_rows(game1) != game_nb_rows(game2) || game_nb_cols(game1) != game_nb_cols(game2) || game_is_wrapping(game1) != game_is_wrapping(game2)) {
     return false;
   }
   for (uint i = 0; i < game1->nb_rows; i++) {
