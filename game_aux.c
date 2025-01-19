@@ -300,11 +300,9 @@ bool game_is_well_paired(cgame g) {
   if (g == NULL) return false;
 
   for (int i = 0; i < game_nb_rows(g); i++) {
-    for (int j = 0; j < game_nb_cols(g); j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY) {
-        for (direction dir = NORTH; dir < NB_DIRS; dir++) {
-          if (game_check_edge(g, i, j, dir) == MISMATCH) return false;
-        }
+    for (int j = 0; j < game_nb_cols(g); j++) { 
+       for (direction dir = NORTH; dir < NB_DIRS; dir++) {
+        if (game_check_edge(g, i, j, dir) == MISMATCH) return false;
       }
     }
   }
@@ -314,35 +312,38 @@ bool game_is_well_paired(cgame g) {
 // Vérifie si toutes les pièces connectées forment un seul composant.
 
 bool game_is_connected(cgame g) {
-  // Vérifie si le jeu est connecté. Retourne true si toutes les pièces non vides sont connectées via leurs bords correspondants.
-
   if (g == NULL) exit(EXIT_FAILURE); // Vérification que le jeu n'est pas NULL.
 
+  uint rows = game_nb_rows(g);
+  uint cols = game_nb_cols(g);
+
   // Initialisation de la matrice de booléens pour suivre les cases visitées.
-  bool** visited = malloc(game_nb_cols(g) * sizeof(bool*));
-  for (uint i = 0; i < game_nb_cols(g); i++) {
-    visited[i] = malloc(game_nb_rows(g) * sizeof(bool));
-    for (uint j = 0; j < game_nb_rows(g); j++) {
+  bool** visited = malloc(rows * sizeof(bool*));
+  for (uint i = 0; i < rows; i++) {
+    visited[i] = malloc(cols * sizeof(bool));
+    for (uint j = 0; j < cols; j++) {
       visited[i][j] = false; // Toutes les cases sont initialement marquées comme non visitées.
     }
   }
 
   // Recherche d'une première pièce non vide comme point de départ pour le parcours.
   uint start_i = 0, start_j = 0;
-  for (uint i = 0; i < game_nb_cols(g); i++) {
-    for (uint j = 0; j < game_nb_rows(g); j++) {
+  bool found_start = false;
+
+  for (uint i = 0; i < rows && !found_start; i++) {
+    for (uint j = 0; j < cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         start_i = i;
         start_j = j;
-        i = game_nb_cols(g); // Sortie de la boucle extérieure.
+        found_start = true;
         break;
       }
     }
   }
 
-  // Si aucune pièce n'est trouvée (toutes les cases sont vides), le jeu est considéré comme connecté.
-  if (game_get_piece_shape(g, start_i, start_j) == EMPTY) {
-    for (uint i = 0; i < game_nb_cols(g); i++) {
+  // Si aucune pièce non vide n'est trouvée, le jeu est considéré comme connecté.
+  if (!found_start) {
+    for (uint i = 0; i < rows; i++) {
       free(visited[i]);
     }
     free(visited);
@@ -350,35 +351,38 @@ bool game_is_connected(cgame g) {
   }
 
   // Initialisation d'une pile pour effectuer un parcours en profondeur (DFS).
-  uint stack[game_nb_cols(g) * game_nb_rows(g)][2], top = 0;
-  stack[top][0] = start_i, stack[top][1] = start_j, top++; // Ajout du point de départ à la pile.
-  visited[start_i][start_j] = true; // Marque la case de départ comme visitée.
+  uint stack[rows * cols][2];
+  uint top = 0;
+  stack[top][0] = start_i;
+  stack[top][1] = start_j;
+  top++;
+  visited[start_i][start_j] = true;
 
   // Parcours en profondeur pour explorer toutes les pièces connectées.
   while (top > 0) {
-    uint i = stack[--top][0], j = stack[top][1]; // Dépile une case.
-    for (direction d = 0; d < NB_DIRS; d++) {
-      // Calcul des coordonnées voisines dans la direction d.
-      uint ni = i + (d == SOUTH ? 1 : d == NORTH ? -1 : 0);
-      uint nj = j + (d == EAST ? 1 : d == WEST ? -1 : 0);
+    uint i = stack[--top][0];
+    uint j = stack[top][1];
 
-      // Vérifie si la case voisine est valide, non vide, non visitée et connectée via des bords compatibles.
-      if (ni < game_nb_cols(g) && nj < game_nb_rows(g) &&
-          game_get_piece_shape(g, ni, nj) != EMPTY && !visited[ni][nj] &&
-          game_has_half_edge(g, i, j, d) &&
+    for (direction d = 0; d < NB_DIRS; d++) {
+      uint ni, nj;
+      if (game_get_ajacent_square(g, i, j, d, &ni, &nj) && 
+          !visited[ni][nj] && 
+          game_get_piece_shape(g, ni, nj) != EMPTY && 
+          game_has_half_edge(g, i, j, d) && 
           game_has_half_edge(g, ni, nj, (d + 2) % NB_DIRS)) {
-        stack[top][0] = ni, stack[top][1] = nj, top++; // Ajout de la case voisine à la pile.
-        visited[ni][nj] = true; // Marque la case voisine comme visitée.
+        stack[top][0] = ni;
+        stack[top][1] = nj;
+        top++;
+        visited[ni][nj] = true;
       }
     }
   }
 
   // Vérifie si toutes les pièces non vides ont été visitées.
-  for (uint i = 0; i < game_nb_cols(g); i++) {
-    for (uint j = 0; j < game_nb_rows(g); j++) {
+  for (uint i = 0; i < rows; i++) {
+    for (uint j = 0; j < cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {
-        // Libère la mémoire et retourne false si une pièce non visitée est trouvée.
-        for (uint k = 0; k < game_nb_cols(g); k++) {
+        for (uint k = 0; k < rows; k++) {
           free(visited[k]);
         }
         free(visited);
@@ -388,7 +392,7 @@ bool game_is_connected(cgame g) {
   }
 
   // Libère la mémoire allouée pour la matrice visited.
-  for (uint i = 0; i < game_nb_cols(g); i++) {
+  for (uint i = 0; i < rows; i++) {
     free(visited[i]);
   }
   free(visited);
