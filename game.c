@@ -19,8 +19,8 @@ game game_new(shape *shapes, direction *orientations) {
   g->nb_rows = 5;
   g->nb_cols = 5;
 
-  g->direction = (direction **)calloc(g->nb_rows, sizeof(direction *));
-  g->shape = (shape **)calloc(g->nb_rows, sizeof(shape *));
+  g->direction = malloc(g->nb_rows* sizeof(direction *));
+  g->shape = malloc(g->nb_rows* sizeof(shape *));
   if (g->direction == NULL || g->shape == NULL) {
     fprintf(stderr, "Error: Cannot allocate memory for board matrices\n");
     game_delete(g);
@@ -28,8 +28,8 @@ game game_new(shape *shapes, direction *orientations) {
   }
 
   for (uint i = 0; i < g->nb_rows; i++) {
-    g->direction[i] = (direction *)calloc(g->nb_cols, sizeof(direction));
-    g->shape[i] = (shape *)calloc(g->nb_cols, sizeof(shape));
+    g->direction[i] = malloc(g->nb_cols* sizeof(direction));
+    g->shape[i] = malloc(g->nb_cols* sizeof(shape));
     if (g->direction[i] == NULL || g->shape[i] == NULL) {
       fprintf(stderr, "Error: Memory allocation failed at row %u\n", i);
       game_delete(g);
@@ -50,12 +50,12 @@ game game_new(shape *shapes, direction *orientations) {
 
 game game_new_empty(void) {
   game g = game_new(NULL, NULL);
-  if (!g) return NULL;
+  if (g==NULL) {
+    exit(EXIT_FAILURE);
+  }
   g->toundo = queue_new();
   g->toredo = queue_new();
   if (!g->toundo || !g->toredo) {
-    if (g->toundo) queue_free(g->toundo);
-    if (g->toredo) queue_free(g->toredo);
     game_delete(g);
     return NULL;
   }
@@ -85,9 +85,7 @@ game game_copy(cgame g) {
   copie->shape = malloc(copie->nb_rows * sizeof(shape *));
   if (!copie->direction || !copie->shape) {
     fprintf(stderr, "Erreur : allocation mémoire échouée pour les tableaux.\n");
-    free(copie->direction);
-    free(copie->shape);
-    free(copie);
+    game_delete(copie);
     exit(EXIT_FAILURE);
   }
 
@@ -97,15 +95,7 @@ game game_copy(cgame g) {
     copie->shape[i] = malloc(copie->nb_cols * sizeof(shape));
     if (!copie->direction[i] || !copie->shape[i]) {
       fprintf(stderr, "Erreur : allocation mémoire échouée pour une ligne.\n");
-
-      // Libération des ressources allouées en cas d'erreur
-      for (uint j = 0; j <= i; j++) {
-        free(copie->direction[j]);
-        free(copie->shape[j]);
-      }
-      free(copie->direction);
-      free(copie->shape);
-      free(copie);
+      game_delete(copie);
       exit(EXIT_FAILURE);
     }
 
@@ -124,7 +114,7 @@ game game_copy(cgame g) {
 
 void game_delete(game g) {
   if (g == NULL) {
-    return;
+    exit(EXIT_FAILURE);
   }
   if (g->direction != NULL) {
     for (uint i = 0; i < g->nb_rows; i++) {
