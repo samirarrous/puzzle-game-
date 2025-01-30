@@ -13,6 +13,7 @@ add_executable(game_text game_text.c)
 add_executable(game_test_isidali game_test_isidali.c)
 add_executable(game_test_saarous game_test_saarous.c)
 add_executable(game_test_mamontet game_test_mamontet.c)
+add_executable(game_test_keslimani game_test_keslimani.c)
 
 add_test(test_mamontet_dummy ./game_test_mamontet dummy)
 add_test(test_mamontet_get_piece_orientation ./game_test_mamontet test_game_get_piece_orientation)
@@ -55,3 +56,6 @@ target_link_libraries(game_text game)
 target_link_libraries(game_test_isidali game)
 target_link_libraries(game_test_saarous game)
 target_link_libraries(game_test_mamontet game)
+target_link_libraries(game_test_keslimani game)
+
+
