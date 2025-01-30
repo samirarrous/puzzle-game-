@@ -5,6 +5,7 @@
     -Montet Matthys
     -Arous Samir
     -Sidali Imane
+    -SLIMANI Kenza
 
 # Projet Jeu de Connexions
 
