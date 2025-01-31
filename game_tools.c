@@ -10,6 +10,7 @@
 #include "game_ext.h"
 #include "game_struct.h"
 #include "game_tools.h"
+<<<<<<< HEAD
 #include "queue.h"
 
 
@@ -40,9 +41,7 @@ static shape parse_piece_shape(char c) {
         case '+': return CROSS;
         default: return EMPTY;
     }
-}
 
-// Helper function to convert direction to number
 static int dir_to_num(direction d) {
     switch (d) {
         case NORTH: return 0;
