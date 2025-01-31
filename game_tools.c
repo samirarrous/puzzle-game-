@@ -7,12 +7,41 @@
  * @param filename input file
  * @return the loaded game
  **/
+
+
+
+
+
 game game_load(char *filename) {
-    // Implémentation vide pour l'instant
+
+
+
+/**
+    FILE *file = fopen("input", "r");
+    if (!file) {
+        fprintf(stderr, "Erreur: Impossible d'ouvrir le fichier %s\n", filename);
+        exit(EXIT_FAILURE);
+    }
+ **/
+
+
+
     return NULL; 
 }
 
 void game_save(cgame g, char *filename) {
+
+
+
+/**
+    FILE *file = fopen("output", "w");
+    if (!file) {
+        fprintf(stderr, "Erreur: Impossible d'ouvrir le fichier %s\n", filename);
+        exit(EXIT_FAILURE);
+    }
+**/
+
+
 
 }
 
