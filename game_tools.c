@@ -19,7 +19,7 @@ game game_load(char *filename) {
 /**
     FILE *file = fopen("input", "r");
     if (!file) {
-        fprintf(stderr, "Erreur: Impossible d'ouvrir le fichier %s\n", filename);
+        fprintf(stderr, "Erreur: Impossible d'ouvrir le fichier %s\n", input);
         exit(EXIT_FAILURE);
     }
  **/
@@ -36,7 +36,7 @@ void game_save(cgame g, char *filename) {
 /**
     FILE *file = fopen("output", "w");
     if (!file) {
-        fprintf(stderr, "Erreur: Impossible d'ouvrir le fichier %s\n", filename);
+        fprintf(stderr, "Erreur: Impossible d'ouvrir le fichier %s\n", output);
         exit(EXIT_FAILURE);
     }
 **/
