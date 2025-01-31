@@ -1,4 +1,4 @@
-#define _GNU_SOURCE
+#define _GNU_SOURCE  /* for getline */
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -10,12 +10,7 @@
 #include "game_ext.h"
 #include "game_struct.h"
 #include "game_tools.h"
-<<<<<<< HEAD
 #include "queue.h"
-
-
-//Tout d'abord, on instaure des fonctions auxilières pour nous aider : 
-
 
 static char* read_line(FILE* f) {
     char* line = NULL;
@@ -41,6 +36,7 @@ static shape parse_piece_shape(char c) {
         case '+': return CROSS;
         default: return EMPTY;
     }
+}
 
 static int dir_to_num(direction d) {
     switch (d) {
