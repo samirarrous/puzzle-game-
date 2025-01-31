@@ -1,6 +1,6 @@
 #include "game_tools.h"
 #include <stdlib.h> // Pour malloc, free, etc.
-
+#include <string.h>
 /**
  * @brief Creates a game by loading its description from a text file.
  * @details See details in the file format description.
