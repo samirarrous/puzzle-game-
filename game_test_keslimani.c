@@ -6,6 +6,8 @@
 #include "game.h"
 
 
+int test_dummy() { return EXIT_SUCCESS; }
+
 int test_game_load() {
     
 
@@ -105,7 +107,7 @@ int test_game_random() {
     }
 
     // Cas où il y a trop de pièces vides
-    g = game_random(nb_rows, nb_cols, wrapping, 100, nb_extra); // 100 est plus que nb_rows * nb_cols - 2
+    g = game_random(nb_rows, nb_cols, wrapping, 100, nb_extra); 
     if (g) {
         printf("Erreur: NULL attendu pour trop de pièces vides\n");
         return 1; 
@@ -133,25 +135,24 @@ int test_game_random() {
 
 
 int main(int argc, char *argv[]) {
-    fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
-    bool ok = false;
 
-    if (strcmp(argv[1], "test_game_load") == 0) {
-        ok = test_game_load() == 0;
-    } else if (strcmp(argv[1], "test_game_save") == 0) {
-        ok = test_game_save() == 0;
-    } else if (strcmp(argv[1], "test_game_random") == 0) {
-        ok = test_game_random() == 0;
-    } else {
-        fprintf(stderr, "Erreur : test \"%s\" non trouvé !\n", argv[1]);
-        exit(EXIT_FAILURE);
-    }
-
-    if (ok) {
-        fprintf(stderr, "Test \"%s\" terminé : SUCCÈS\n", argv[1]);
-        return EXIT_SUCCESS;
-    } else {
-        fprintf(stderr, "Test \"%s\" terminé : ÉCHEC\n", argv[1]);
+    if (argc != 2) {
         return EXIT_FAILURE;
     }
+
+    if (strcmp(argv[1], "dummy") == 0) {
+        return test_dummy();
+    }
+    int res;
+
+    if (strcmp(argv[1], "test_game_load") == 0) {
+        res = test_game_load();
+        }
+    if (strcmp(argv[1], "test_game_save") == 0) {
+        res = test_game_save(); 
+        }
+    if (strcmp(argv[1], "test_game_random") == 0) {
+        res = test_game_random() ;
+    } 
+    return res;
 }
