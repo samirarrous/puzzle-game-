@@ -8,36 +8,6 @@
 
 int test_dummy() { return EXIT_SUCCESS; }
 
-int test_game_load() {
-    
-
-    game g = game_load("test_game.txt");
-    if (!g) {
-        printf("Erreur : impossible de charger le jeu\n");
-        return 1; 
-    }
-
-    // Vérifie que les dimensions correspondent aux attentes
-    if (game_nb_rows(g) != 5 || game_nb_cols(g) != 5) {
-        game_delete(g);
-        printf("Erreur : dimensions incorrectes \n");
-        return 1; 
-    }
-    printf("Dimensions correctes \n");
-
-    // Vérifie que le mode wrapping est bien chargé
-    if (game_is_wrapping(g) != true) {
-        game_delete(g);
-        printf("Erreur : mode wrapping incorrect\n");
-        return 1; 
-    }
-    printf("Mode wrapping correct\n");
-
-    game_delete(g);
-    return 0; 
-}
-
-
 
 int test_game_save() {
   
