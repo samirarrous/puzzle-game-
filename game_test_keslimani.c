@@ -20,10 +20,10 @@ int test_game_load() {
     // Vérifie que les dimensions correspondent aux attentes
     if (game_nb_rows(g) != 5 || game_nb_cols(g) != 5) {
         game_delete(g);
-        printf("Erreur : dimensions incorrectes (attendu 5x5)\n");
+        printf("Erreur : dimensions incorrectes \n");
         return 1; 
     }
-    printf("Dimensions correctes (5x5)\n");
+    printf("Dimensions correctes \n");
 
     // Vérifie que le mode wrapping est bien chargé
     if (game_is_wrapping(g) != true) {
@@ -102,21 +102,21 @@ int test_game_random() {
     // Cas de dimensions correctes, et paramètres valides
     g = game_random(nb_rows, nb_cols, wrapping, nb_empty, nb_extra);
     if (!g) {
-        printf("Erreur : NULL retourné\n");
+        printf("Erreur : la génération du jeu a échoué malgré des paramètres valides\n");
         return 1;
     }
 
     // Cas où il y a trop de pièces vides
-    g = game_random(nb_rows, nb_cols, wrapping, 100, nb_extra); 
+    g = game_random(nb_rows, nb_cols, wrapping,26, nb_extra); 
     if (g) {
-        printf("Erreur: NULL attendu pour trop de pièces vides\n");
+        printf("Erreur : nombre excessif de pièces vides\n");
         return 1; 
     }
 
     // Cas où la grille est trop petite (1x1)
     game g = game_random(1, 1, wrapping, nb_empty, nb_extra);
     if (g) {
-        printf("Erreur : NULL attendu pour une grille de 1x1\n");
+        printf("Erreur : une grille 1x1 ne devrait pas être valide\n");
         return 1; 
     }
     
@@ -126,7 +126,7 @@ int test_game_random() {
         printf("Erreur : mode wrapping incorrect\n");
         return 1;
     }
-    printf("Mode wrapping correct (attendu : %d)\n", wrapping);
+    printf("Mode wrapping correct \n");
 
     game_delete(g);
     return 0;
