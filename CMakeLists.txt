@@ -52,6 +52,11 @@ add_test(test_saarous_game_undo ./game_test_saarous game_undo)
 add_test(test_saarous_game_redo ./game_test_saarous game_redo)
 add_test(test_saarous_game_new_empty_ext ./game_test_saarous game_new_empty_ext)
 
+
+add_test(test_keslimani_game_load ./game_test_keslimani  game_load)
+add_test(test_keslimani_game_save ./game_test_keslimani  game_save)
+add_test(test_keslimani_game_random ./game_test_keslimani game_random)
+
 target_link_libraries(game_text game)
 target_link_libraries(game_test_isidali game)
 target_link_libraries(game_test_saarous game)
