@@ -107,7 +107,7 @@ int test_game_random() {
     }
 
     // Cas où il y a trop de pièces vides
-    g = game_random(nb_rows, nb_cols, wrapping,26, nb_extra); 
+    g = game_random(nb_rows, nb_cols, wrapping,25, nb_extra); 
     if (g) {
         printf("Erreur : nombre excessif de pièces vides\n");
         return 1; 
