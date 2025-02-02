@@ -63,6 +63,7 @@ Le projet inclut plusieurs suites de tests :
 - `game_test_isidali` 
 - `game_test_saarous` 
 - `game_test_mamontet` 
+- `game_test_keslimani`
 
 Pour exécuter les tests :
 ```bash
