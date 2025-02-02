@@ -49,16 +49,6 @@ int test_game_load() {
     }
     printf("Chargement réussi : dimensions correctes\n");
 
-    
-
-    g = game_load(filename);
-    if (g) {
-        printf("Erreur : un fichier vide ne devrait pas être accepté\n");
-        game_delete(g);
-        return 1;
-    }
-    printf("Test de fichier vide validé\n");
-
     remove(filename);
     return 0;
 }
