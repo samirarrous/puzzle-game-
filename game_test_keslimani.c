@@ -9,6 +9,69 @@
 int test_dummy() { return EXIT_SUCCESS; }
 
 
+#include <stdio.h>
+#include <stdlib.h>
+
+int test_game_load() {
+    const char* filename = "input.txt";
+    FILE* f;
+
+    // Création d'un fichier de test valide
+    f = fopen(filename, "w");
+    if (!f) {
+        printf("Erreur : impossible de créer le fichier de test\n");
+        return 1;
+    }
+    fprintf(f, "5 5 1\n"); // 5x5, mode wrapping activé
+    fclose(f);
+
+    // Vérification que le fichier est bien lisible
+    f = fopen(filename, "r");
+    if (!f) {
+        printf("Erreur : le fichier ne peut pas être lu\n");
+        return 1;
+    }
+    fclose(f);
+
+    // Test : Chargement d'un fichier valide
+    game g = game_load(filename);
+    if (!g) {
+        printf("Erreur : échec du chargement d'un fichier valide\n");
+        return 1;
+    }
+
+    // Vérification des dimensions
+    if (game_nb_rows(g) != 5 || game_nb_cols(g) != 5) {
+        printf("Erreur : dimensions incorrectes après le chargement\n");
+        game_delete(g);
+        return 1;
+    }
+    printf("Chargement réussi : dimensions correctes\n");
+
+    // Test : Fichier avec des données manquantes
+    f = fopen(filename, "w");
+    if (!f) {
+        printf("Erreur : impossible d'écrire dans le fichier\n");
+        game_delete(g);
+        return 1;
+    }
+    fprintf(f, "5 5\n"); // il manque le mode wrapping
+    fclose(f);
+
+
+    g = game_load(filename);
+    if (g) {
+        printf("Erreur : un fichier vide ne devrait pas être accepté\n");
+        game_delete(g);
+        return 1;
+    }
+    printf("Test de fichier vide validé\n");
+
+    remove(filename);
+    return 0;
+}
+
+
 int test_game_save() {
   
 
