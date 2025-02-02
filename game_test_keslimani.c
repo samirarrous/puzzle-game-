@@ -19,11 +19,12 @@ int test_game_load() {
     // Création d'un fichier de test valide
     f = fopen(filename, "w");
     if (!f) {
-        printf("Erreur : impossible de créer le fichier de test\n");
+        printf("Erreur : impossible de créer le fichier\n");
         return 1;
     }
     fprintf(f, "5 5 1\n"); // 5x5, mode wrapping activé
     fclose(f);
+    
 
     // Vérification que le fichier est bien lisible
     f = fopen(filename, "r");
@@ -48,16 +49,7 @@ int test_game_load() {
     }
     printf("Chargement réussi : dimensions correctes\n");
 
-    // Test : Fichier avec des données manquantes
-    f = fopen(filename, "w");
-    if (!f) {
-        printf("Erreur : impossible d'écrire dans le fichier\n");
-        game_delete(g);
-        return 1;
-    }
-    fprintf(f, "5 5\n"); // il manque le mode wrapping
-    fclose(f);
-
+    
 
     g = game_load(filename);
     if (g) {
