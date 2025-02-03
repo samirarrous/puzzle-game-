@@ -5,12 +5,9 @@
 #include <string.h>
 #include "game.h"
 
-
+// dummy testing
 int test_dummy() { return EXIT_SUCCESS; }
 
-
-#include <stdio.h>
-#include <stdlib.h>
 
 int test_game_load() {
     const char* filename = "input.txt";
