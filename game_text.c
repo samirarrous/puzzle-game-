@@ -1,13 +1,23 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "game_tools.h"
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
 #include "queue.h"
 
-int main() {
-  game g = game_default();
+int main(int argc, char* argv[]) {
+  game g;
+  if (argc > 1) {
+    g = game_load(argv[1]);
+    if (g == NULL) {
+      printf("Failed to load game from file '%s'.\n", argv[1]);
+      return EXIT_FAILURE;
+    }
+  } else {
+    g = game_default();
+  }
   while (!game_won(g)) {
     game_print(g);
     printf("Entrez 'h' pour afficher l'aide\n ");
@@ -50,6 +60,12 @@ int main() {
       if (c == 'a') {
         game_play_move(g, i, j, -1);
       }
+    }
+    if (c == 's') {
+      char filename[256];
+      scanf("%s", filename);
+      game_save(g, filename);
+      printf("Game saved to '%s'.\n", filename);
     }
   }
 
