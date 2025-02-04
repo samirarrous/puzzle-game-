@@ -4,13 +4,14 @@
 #include <assert.h>
 #include <string.h>
 #include "game.h"
+#include "game_tools.h"
 
 // dummy testing
 int test_dummy() { return EXIT_SUCCESS; }
 
 
 int test_game_load() {
-    const char* filename = "input.txt";
+    char* filename = "input.txt";
     FILE* f;
 
     // Création d'un fichier de test valide
@@ -102,7 +103,11 @@ int test_game_random() {
     uint nb_rows = 5, nb_cols = 5;
     bool wrapping = false;
     uint nb_empty = 5, nb_extra = 3;
-
+    game g = game_random(1, 1, wrapping, nb_empty, nb_extra);
+    if (g) {
+        printf("Erreur : une grille 1x1 ne devrait pas être valide\n");
+        return 1; 
+    }
     // Test des dimensions du jeu
     if (game_nb_rows(g) != nb_rows || game_nb_cols(g) != nb_cols) {
         game_delete(g);
@@ -126,11 +131,7 @@ int test_game_random() {
     }
 
     // Cas où la grille est trop petite (1x1)
-    game g = game_random(1, 1, wrapping, nb_empty, nb_extra);
-    if (g) {
-        printf("Erreur : une grille 1x1 ne devrait pas être valide\n");
-        return 1; 
-    }
+    
     
     // Test de la detection du mode wrapping
     if (game_is_wrapping(g) != wrapping) {
