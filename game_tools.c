@@ -13,19 +13,6 @@
 #include "game_struct.h"
 #include "queue.h"
 
-static char* read_line(FILE* f) {
-  char* line = NULL;
-  size_t len = 0;
-  if (getline(&line, &len, f) == -1) {
-    free(line);
-    return NULL;
-  }
-  size_t length = strlen(line);
-  if (length > 0 && line[length - 1] == '\n') {
-    line[length - 1] = '\0';
-  }
-  return line;
-}
 
 static shape char_to_shape(char c) {
   switch (c) {
@@ -42,6 +29,26 @@ static shape char_to_shape(char c) {
     case 'X':
       return CROSS;
   }
+}
+static char shape_to_char(shape s) {
+    switch (s) {
+        case EMPTY: return 'E';
+        case ENDPOINT: return 'N';
+        case SEGMENT: return 'S';
+        case CORNER: return 'C';
+        case TEE: return 'T';
+        case CROSS: return 'X';
+        default: return '?';
+    }
+}
+static char direction_to_char(direction d) {
+    switch (d) {
+        case 0: return 'N';
+        case 1: return 'E';
+        case 2: return 'S';
+        case 3: return 'W';
+        default: return '?';
+    }
 }
 
 static int char_to_direction(char c) {

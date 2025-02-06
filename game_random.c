@@ -38,15 +38,8 @@ int main(int argc, char *argv[]) {
   game_print(g);
 
   if (filename) {
-    /* On laisse la fonction game_save s'occuper de l'ouverture et de la
-     * fermeture du fichier. */
-    if (!game_save(g, filename)) {
-      fprintf(stderr, "Error: Unable to save the game to %s.\n", filename);
-      game_delete(g);
-      return EXIT_FAILURE;
-    }
+    game_save(g , filename);
   }
-
   game_delete(g);
   return EXIT_SUCCESS;
 }
