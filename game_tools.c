@@ -13,23 +13,18 @@
 #include "game_struct.h"
 #include "queue.h"
 
-
 static shape char_to_shape(char c) {
   switch (c) {
-    case 'E':
-      return EMPTY;
-    case 'N':
-      return ENDPOINT;
-    case 'S':
-      return SEGMENT;
-    case 'C':
-      return CORNER;
-    case 'T':
-      return TEE;
-    case 'X':
-      return CROSS;
+    case 'E': return EMPTY;
+    case 'N': return ENDPOINT;
+    case 'S': return SEGMENT;
+    case 'C': return CORNER;
+    case 'T': return TEE;
+    case 'X': return CROSS;
+    default: return EMPTY;
   }
 }
+
 static char shape_to_char(shape s) {
     switch (s) {
         case EMPTY: return 'E';
@@ -38,45 +33,45 @@ static char shape_to_char(shape s) {
         case CORNER: return 'C';
         case TEE: return 'T';
         case CROSS: return 'X';
-        default: return '?';
-    }
-}
-static char direction_to_char(direction d) {
-    switch (d) {
-        case 0: return 'N';
-        case 1: return 'E';
-        case 2: return 'S';
-        case 3: return 'W';
-        default: return '?';
+        default: return 'E';
     }
 }
 
-static int char_to_direction(char c) {
+static char direction_to_char(direction d) {
+    switch (d) {
+        case NORTH: return 'N';
+        case EAST: return 'E';
+        case SOUTH: return 'S';
+        case WEST: return 'W';
+        default: return 'N';
+    }
+}
+
+static direction char_to_direction(char c) {
   switch (c) {
-    case 'N':
-      return 0;
-    case 'E':
-      return 1;
-    case 'S':
-      return 2;
-    case 'W':
-      return 3;
-   
+    case 'N': return NORTH;
+    case 'E': return EAST;
+    case 'S': return SOUTH;
+    case 'W': return WEST;
+    default: return NORTH;
   }
 }
 
 game game_load(char* filename) {
-  FILE *file = fopen(filename, "r");
+    FILE *file = fopen(filename, "r");
     if (!file) {
         fprintf(stderr, "Error: Unable to open file %s for reading.\n", filename);
         return NULL;
     }
 
     uint nb_rows, nb_cols;
-    bool wrapping;
-    fscanf(file, "%u %u %d", &nb_rows, &nb_cols, (int*)&wrapping);
+    int wrapping_int;
+    if (fscanf(file, "%u %u %d", &nb_rows, &nb_cols, &wrapping_int) != 3) {
+        fclose(file);
+        return NULL;
+    }
 
-    game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
+    game g = game_new_empty_ext(nb_rows, nb_cols, wrapping_int ? true : false);
     if (!g) {
         fclose(file);
         return NULL;
@@ -85,7 +80,11 @@ game game_load(char* filename) {
     for (uint i = 0; i < nb_rows; i++) {
         for (uint j = 0; j < nb_cols; j++) {
             char shape_char, dir_char;
-            fscanf(file, " %c%c", &shape_char, &dir_char);
+            if (fscanf(file, " %c%c", &shape_char, &dir_char) != 2) {
+                game_delete(g);
+                fclose(file);
+                return NULL;
+            }
             shape s = char_to_shape(shape_char);
             direction d = char_to_direction(dir_char);
             game_set_piece_shape(g, i, j, s);
@@ -98,13 +97,13 @@ game game_load(char* filename) {
 }
 
 void game_save(cgame g, char* filename) {
-  FILE *file = fopen(filename, "w");
+    FILE *file = fopen(filename, "w");
     if (!file) {
         fprintf(stderr, "Error: Unable to open file %s for writing.\n", filename);
         return;
     }
 
-    fprintf(file, "%u %u %d\n", game_nb_rows(g), game_nb_cols(g), game_is_wrapping(g));
+    fprintf(file, "%u %u %d\n", game_nb_rows(g), game_nb_cols(g), game_is_wrapping(g) ? 1 : 0);
     for (uint i = 0; i < game_nb_rows(g); i++) {
         for (uint j = 0; j < game_nb_cols(g); j++) {
             shape s = game_get_piece_shape(g, i, j);
