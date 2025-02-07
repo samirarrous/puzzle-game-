@@ -148,6 +148,7 @@ void game_save(cgame g, char *filename) {
     fprintf(file, "\n");
   }
   fclose(file);
+  game_delete(g);
 }
 
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
