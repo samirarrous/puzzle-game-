@@ -1,9 +1,12 @@
+#define _GNU_SOURCE /* for getline */
+
 #include "game_tools.h"
 
 #include <assert.h>
-#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <time.h>
 
 #include "add_edge.c"
 #include "game.h"
@@ -12,128 +15,120 @@
 #include "game_struct.h"
 #include "queue.h"
 
-char shape_to_char(shape s) {
-  switch (s) {
-    case SEGMENT:
-      return 'S';
-
-    case CROSS:
-      return 'X';
-
-    case TEE:
-      return 'T';
-
-    case ENDPOINT:
-      return 'N';
-    case EMPTY:
-      return 'E';
-    case CORNER:
-      return 'C';
-
-    default:
-      fprintf(stderr, "Erreur : Forme inconnue (%d)\n", s);
-      exit(EXIT_FAILURE);
-  }
-}
-
-// Convertit une orientation (direction) en caractère
-char direction_to_char(direction d) {
-  switch (d) {
-    case NORTH:
-      return 'N';  // Nord → 'N'
-    case EAST:
-      return 'E';  // Est → 'E'
-    case SOUTH:
-      return 'S';  // Sud → 'S'
-    case WEST:
-      return 'W';  // Ouest → 'W'
-    default:
-      fprintf(stderr, "Erreur : Orientation inconnue (%d)\n", d);
-      exit(EXIT_FAILURE);
-  }
-}
-
-shape translate_char_to_shape(char a) {
-  switch (a) {
-    case 'C':
-      return CORNER;
-    case 'T':
-      return TEE;
+static shape char_to_shape(char c) {
+  switch (c) {
     case 'E':
       return EMPTY;
     case 'N':
       return ENDPOINT;
     case 'S':
       return SEGMENT;
+    case 'C':
+      return CORNER;
+    case 'T':
+      return TEE;
     case 'X':
       return CROSS;
     default:
-      fprintf(stderr, "Erreur : Forme inconnue '%c'\n", a);
       exit(EXIT_FAILURE);
   }
 }
 
-// Correction 2: Type de retour corrigé (direction au lieu de shape)
-direction translate_char_to_direction(char a) {
-  switch (a) {
+static char shape_to_char(shape s) {
+  switch (s) {
+    case EMPTY:
+      return 'E';
+    case ENDPOINT:
+      return 'N';
+    case SEGMENT:
+      return 'S';
+    case CORNER:
+      return 'C';
+    case TEE:
+      return 'T';
+    case CROSS:
+      return 'X';
+    default:
+      exit(EXIT_FAILURE);
+  }
+}
+
+static char direction_to_char(direction d) {
+  switch (d) {
+    case NORTH:
+      return 'N';
+    case EAST:
+      return 'E';
+    case SOUTH:
+      return 'S';
+    case WEST:
+      return 'W';
+    default:
+      exit(EXIT_FAILURE);
+  }
+}
+
+static direction char_to_direction(char c) {
+  switch (c) {
     case 'N':
       return NORTH;
-    case 'S':
-      return SOUTH;
     case 'E':
       return EAST;
+    case 'S':
+      return SOUTH;
     case 'W':
       return WEST;
     default:
-      fprintf(stderr, "Erreur : Orientation inconnue '%c'\n", a);
       exit(EXIT_FAILURE);
   }
 }
 
-//------------------------------------------------------------------
-// game_load corrigé
-//------------------------------------------------------------------
-game game_load(char* filename) {
-  FILE* file = fopen(filename, "r");
+game game_load(char *filename) {
+  FILE *file = fopen(filename, "r");
   if (!file) {
-    fprintf(stderr, "Error: Cannot open file %s\n", filename);
-    exit(EXIT_FAILURE);
+    fprintf(stderr, "Error: Unable to open file %s for reading.\n", filename);
+    return NULL;
   }
 
-  uint nb_rows, nb_cols, wrapping;
-  int ret = fscanf(file, "%u %u %u", &nb_rows, &nb_cols, &wrapping);
-  assert(ret == 3);
-  bool res_wrapping = (wrapping != 0);
+  uint nb_rows, nb_cols;
+  int wrapping_int;
+  if (fscanf(file, "%u %u %d", &nb_rows, &nb_cols, &wrapping_int) != 3) {
+    fclose(file);
+    return NULL;
+  }
 
-  shape* shapes = malloc(nb_rows * nb_cols * sizeof(shape));
-  direction* dirs = malloc(nb_rows * nb_cols * sizeof(direction));
+  game g = game_new_empty_ext(nb_rows, nb_cols, wrapping_int ? true : false);
+  if (!g) {
+    fclose(file);
+    return NULL;
+  }
 
-  // Correction 3: Appel des fonctions renommées
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
-      char s, d;
-      ret = fscanf(file, " %c%c", &s, &d);
-      assert(ret == 2);
-      shapes[i * nb_cols + j] = translate_char_to_shape(s);
-      dirs[i * nb_cols + j] = translate_char_to_direction(d);
+      char shape_char, dir_char;
+      if (fscanf(file, " %c%c", &shape_char, &dir_char) != 2) {
+        game_delete(g);
+        fclose(file);
+        return NULL;
+      }
+      shape s = char_to_shape(shape_char);
+      direction d = char_to_direction(dir_char);
+      game_set_piece_shape(g, i, j, s);
+      game_set_piece_orientation(g, i, j, d);
     }
   }
 
   fclose(file);
-  game g = game_new_ext(nb_rows, nb_cols, shapes, dirs, res_wrapping);
-  free(shapes);
-  free(dirs);
   return g;
 }
 
-void game_save(cgame g, char* filename) {
-  FILE* file = fopen(filename, "w");
+void game_save(cgame g, char *filename) {
+  FILE *file = fopen(filename, "w");
   if (!file) {
     fprintf(stderr, "Erreur : Impossible de créer le fichier %s\n", filename);
     exit(EXIT_FAILURE);
   }
 
-  // Écrire les métadonnées (lignes, colonnes, wrapping)
   fprintf(file, "%u %u %u\n", game_nb_rows(g), game_nb_cols(g),
           game_is_wrapping(g) ? 1 : 0);  // Convertir bool → 0/1
 
@@ -146,19 +141,15 @@ void game_save(cgame g, char* filename) {
 
       // Écrire la paire de caractères (ex: "CW", "TN")
       fprintf(file, "%c%c", shape_to_char(s), direction_to_char(d));
-
-      // Ajouter un espace sauf après la dernière colonne
       if (j < game_nb_cols(g) - 1) {
         fprintf(file, " ");
       }
     }
-    fprintf(file, "\n");  // Nouvelle ligne après chaque ligne
+    fprintf(file, "\n");
   }
-
   fclose(file);
 }
 
-// Convertit une forme (shape) en caractère
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
                  uint nb_extra) {
   if (nb_rows * nb_cols < 2 || nb_empty > (nb_rows * nb_cols - 2)) return NULL;
@@ -197,7 +188,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
       uint i, j;
       direction d;
     } Candidate;
-    Candidate* candidates = NULL;
+    Candidate *candidates = NULL;
     size_t count = 0;
 
     for (uint x = 0; x < nb_rows; x++)
@@ -237,7 +228,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
       uint i, j;
       direction d;
     } ExtraCandidate;
-    ExtraCandidate* extras = NULL;
+    ExtraCandidate *extras = NULL;
     size_t count = 0;
 
     for (uint x = 0; x < nb_rows; x++)
