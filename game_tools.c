@@ -12,6 +12,7 @@
 #include "game_ext.h"
 #include "game_struct.h"
 #include "queue.h"
+#define OPPOSITE_DIR(d) (((d) + 2) % NB_DIRS)
 
 static shape char_to_shape(char c) {
   switch (c) {
@@ -116,52 +117,121 @@ void game_save(cgame g, char* filename) {
     fclose(file);
 }
 
-game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
-                 uint nb_extra) {
-  if (nb_rows * nb_cols < 2 || nb_empty > (nb_rows * nb_cols - 2)) return NULL;
+game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint nb_extra) {
+    // Validate input parameters
+    if (nb_rows * nb_cols < 2 || nb_empty > (nb_rows * nb_cols - 2)) 
+        return NULL;
 
-  srand(time(NULL));
+    // Create an empty game
+    game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
+    if (!g) return NULL;
 
-  game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
-  if (!g) return NULL;
+    // Place initial endpoints
+    uint i, j, ni, nj;
+    direction d;
+    bool placed = false;
 
-  uint leaves_placed = 0;
-  while (leaves_placed < 2) {
-    uint i = rand() % nb_rows;
-    uint j = rand() % nb_cols;
-    if (game_get_piece_shape(g, i, j) == EMPTY) {
-      game_set_piece_shape(g, i, j, ENDPOINT);
-      game_set_piece_orientation(g, i, j, (direction)(rand() % NB_DIRS));
-      leaves_placed++;
+    // Try to place initial endpoints
+    for (int attempts = 0; attempts < 100; attempts++) {
+        i = rand() % nb_rows;
+        j = rand() % nb_cols;
+        d = rand() % NB_DIRS;
+
+        // Try to find an adjacent square
+        if (game_get_ajacent_square(g, i, j, d, &ni, &nj)) {
+            game_set_piece_shape(g, i, j, ENDPOINT);
+            game_set_piece_orientation(g, i, j, d);
+            game_set_piece_shape(g, ni, nj, ENDPOINT);
+            game_set_piece_orientation(g, ni, nj, OPPOSITE_DIR(d));
+            placed = true;
+            break;
+        }
     }
-  }
 
-  const shape pieces[] = {SEGMENT, CORNER, TEE, CROSS};
-  const uint num_piece_types = sizeof(pieces) / sizeof(pieces[0]);
+    if (!placed) {
+        game_delete(g);
+        return NULL;
+    }
 
-  for (uint i = 0; i < nb_rows; i++) {
-    for (uint j = 0; j < nb_cols; j++) {
-      if (game_get_piece_shape(g, i, j) == EMPTY) {
-        if (nb_empty > 0 && (rand() % (nb_rows * nb_cols)) < nb_empty) {
-          nb_empty--;
-          continue;
+    // Expand the game
+    int desired = nb_rows * nb_cols - nb_empty;
+    int current = 2;
+
+    while (current < desired) {
+        // Find potential candidates for expansion
+        uint candidate_i = 0, candidate_j = 0;
+        direction candidate_dir = NORTH;
+        bool found_candidate = false;
+
+        for (uint x = 0; x < nb_rows && !found_candidate; x++) {
+            for (uint y = 0; y < nb_cols && !found_candidate; y++) {
+                if (game_get_piece_shape(g, x, y) != EMPTY) {
+                    for (direction dir = 0; dir < NB_DIRS && !found_candidate; dir++) {
+                        // Check if this piece has an unconnected half-edge
+                        if (!game_has_half_edge(g, x, y, dir)) {
+                            uint adj_i, adj_j;
+                            // Check if adjacent square exists and is empty
+                            if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
+                                game_get_piece_shape(g, adj_i, adj_j) == EMPTY) {
+                                candidate_i = x;
+                                candidate_j = y;
+                                candidate_dir = dir;
+                                found_candidate = true;
+                            }
+                        }
+                    }
+                }
+            }
         }
 
-        shape s = pieces[rand() % num_piece_types];
-        direction d = (direction)(rand() % NB_DIRS);
-        game_set_piece_shape(g, i, j, s);
-        game_set_piece_orientation(g, i, j, d);
-      }
-    }
-  }
+        // If no candidate found, game generation fails
+        if (!found_candidate) {
+            game_delete(g);
+            return NULL;
+        }
 
-  for (uint extra = 0; extra < nb_extra; extra++) {
-    uint i = rand() % nb_rows;
-    uint j = rand() % nb_cols;
-    if (game_get_piece_shape(g, i, j) != EMPTY) {
-      game_play_move(g, i, j, rand() % 4);
+        // Attempt to add a new piece
+        uint adj_i, adj_j;
+        if (game_get_ajacent_square(g, candidate_i, candidate_j, candidate_dir, &adj_i, &adj_j)) {
+            // Choose a piece shape (simple selection)
+            shape new_shape = (current % 4) + 1;  // Cycle through non-empty shapes
+            game_set_piece_shape(g, adj_i, adj_j, new_shape);
+            
+            // Set orientation to match the connection
+            game_set_piece_orientation(g, adj_i, adj_j, OPPOSITE_DIR(candidate_dir));
+            current++;
+        } else {
+            game_delete(g);
+            return NULL;
+        }
     }
-  }
 
-  return g;
+    // Add extra cycles (simplified)
+    for (uint e = 0; e < nb_extra; e++) {
+        bool added_cycle = false;
+        for (uint x = 0; x < nb_rows && !added_cycle; x++) {
+            for (uint y = 0; y < nb_cols && !added_cycle; y++) {
+                if (game_get_piece_shape(g, x, y) != EMPTY) {
+                    for (direction dir = 0; dir < NB_DIRS && !added_cycle; dir++) {
+                        if (!game_has_half_edge(g, x, y, dir)) {
+                            uint adj_i, adj_j;
+                            if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
+                                game_get_piece_shape(g, adj_i, adj_j) != EMPTY &&
+                                !game_has_half_edge(g, adj_i, adj_j, OPPOSITE_DIR(dir))) {
+                                // Rotate pieces to create a cycle
+                                game_play_move(g, x, y, 1);
+                                game_play_move(g, adj_i, adj_j, 1);
+                                added_cycle = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        // If no cycle could be added, stop trying
+        if (!added_cycle) break;
+    }
+
+    return g;
 }
