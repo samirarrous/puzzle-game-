@@ -38,7 +38,7 @@ int main(int argc, char *argv[]) {
   game_print(g);
 
   if (filename) {
-    game_save(g , filename);
+    game_save(g, filename);
   }
   game_delete(g);
   return EXIT_SUCCESS;
