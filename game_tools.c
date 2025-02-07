@@ -134,7 +134,6 @@ void game_save(cgame g, char *filename) {
   // Écrire la grille caractère par caractère
   for (uint i = 0; i < game_nb_rows(g); i++) {
     for (uint j = 0; j < game_nb_cols(g); j++) {
-      
       shape s = game_get_piece_shape(g, i, j);
       direction d = game_get_piece_orientation(g, i, j);
 
@@ -146,7 +145,6 @@ void game_save(cgame g, char *filename) {
     fprintf(file, "\n");
   }
   fclose(file);
-  
 }
 
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,

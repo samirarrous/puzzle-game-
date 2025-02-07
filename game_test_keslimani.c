@@ -52,7 +52,6 @@ int test_game_load() {
 
 int test_game_save() { return 0; }
 
-
 int main(int argc, char* argv[]) {
   if (argc != 2) {
     return EXIT_FAILURE;
