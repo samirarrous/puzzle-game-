@@ -212,6 +212,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   g->direction[i][j] = new_orientation;
   if (g->toundo != NULL) {
     queue_push_head(g->toundo, mv);
+    free(mv);
   } else {
     free(mv);
   }

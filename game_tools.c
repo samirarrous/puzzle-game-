@@ -128,18 +128,16 @@ void game_save(cgame g, char *filename) {
     fprintf(stderr, "Erreur : Impossible de créer le fichier %s\n", filename);
     exit(EXIT_FAILURE);
   }
-
   fprintf(file, "%u %u %u\n", game_nb_rows(g), game_nb_cols(g),
           game_is_wrapping(g) ? 1 : 0);  // Convertir bool → 0/1
 
   // Écrire la grille caractère par caractère
   for (uint i = 0; i < game_nb_rows(g); i++) {
     for (uint j = 0; j < game_nb_cols(g); j++) {
-      // Récupérer la forme et l'orientation
+      
       shape s = game_get_piece_shape(g, i, j);
       direction d = game_get_piece_orientation(g, i, j);
 
-      // Écrire la paire de caractères (ex: "CW", "TN")
       fprintf(file, "%c%c", shape_to_char(s), direction_to_char(d));
       if (j < game_nb_cols(g) - 1) {
         fprintf(file, " ");
