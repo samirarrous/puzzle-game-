@@ -84,6 +84,8 @@ static direction char_to_direction(char c) {
 }
 
 game game_load(char *filename) {
+  if (!filename) return NULL;
+
   FILE *file = fopen(filename, "r");
   if (!file) {
     fprintf(stderr, "Error: Unable to open file %s for reading.\n", filename);
@@ -123,16 +125,24 @@ game game_load(char *filename) {
 }
 
 void game_save(cgame g, char *filename) {
+  if (!g || !filename) {
+    fprintf(stderr, "Error: Invalid game or filename.\n");
+    return;
+  }
+
   FILE *file = fopen(filename, "w");
   if (!file) {
     fprintf(stderr, "Error: Unable to open file %s for writing.\n", filename);
     return;
   }
 
-  fprintf(file, "%u %u %d\n", game_nb_rows(g), game_nb_cols(g),
-          game_is_wrapping(g) ? 1 : 0);
-  for (uint i = 0; i < game_nb_rows(g); i++) {
-    for (uint j = 0; j < game_nb_cols(g); j++) {
+  uint rows = game_nb_rows(g);
+  uint cols = game_nb_cols(g);
+  
+  fprintf(file, "%u %u %d\n", rows, cols, game_is_wrapping(g) ? 1 : 0);
+  
+  for (uint i = 0; i < rows; i++) {
+    for (uint j = 0; j < cols; j++) {
       shape s = game_get_piece_shape(g, i, j);
       direction d = game_get_piece_orientation(g, i, j);
       fprintf(file, "%c%c ", shape_to_char(s), direction_to_char(d));
