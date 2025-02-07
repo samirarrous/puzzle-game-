@@ -251,4 +251,3 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
 
   return g;
 }
-
