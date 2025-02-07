@@ -129,7 +129,6 @@ void game_save(cgame g, char *filename) {
     exit(EXIT_FAILURE);
   }
 
-  // Écrire les métadonnées (lignes, colonnes, wrapping)
   fprintf(file, "%u %u %u\n", game_nb_rows(g), game_nb_cols(g),
           game_is_wrapping(g) ? 1 : 0);  // Convertir bool → 0/1
 
@@ -146,7 +145,7 @@ void game_save(cgame g, char *filename) {
         fprintf(file, " ");
       }
     }
-    fprintf(file, "\n");  // Nouvelle ligne après chaque ligne
+    fprintf(file, "\n");
   }
   fclose(file);
 }

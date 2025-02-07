@@ -50,10 +50,7 @@ int test_game_load() {
   return 0;
 }
 
-int test_game_save() {
-  
-  return 0;
-}
+int test_game_save() { return 0; }
 
 int test_game_random() {
   uint nb_rows = 5, nb_cols = 5;

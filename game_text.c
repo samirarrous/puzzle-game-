@@ -62,7 +62,7 @@ int main(int argc, char* argv[]) {
       }
     }
     if (c == 's') {
-      char filename[256];
+      char filename[120];
       scanf("%s", filename);
       game_save(g, filename);
       printf("Game saved to '%s'.\n", filename);
