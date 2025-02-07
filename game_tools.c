@@ -2,18 +2,18 @@
 
 #include "game_tools.h"
 
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <assert.h>
+
+#include "add_edge.c"
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
 #include "game_struct.h"
 #include "queue.h"
-#include "add_edge.c"
-
 
 static shape char_to_shape(char c) {
   switch (c) {
@@ -30,7 +30,7 @@ static shape char_to_shape(char c) {
     case 'X':
       return CROSS;
     default:
-      return EMPTY;
+      exit(EXIT_FAILURE);
   }
 }
 
@@ -49,7 +49,7 @@ static char shape_to_char(shape s) {
     case CROSS:
       return 'X';
     default:
-      return 'E';
+      exit(EXIT_FAILURE);
   }
 }
 
@@ -64,7 +64,7 @@ static char direction_to_char(direction d) {
     case WEST:
       return 'W';
     default:
-      return 'N';
+      exit(EXIT_FAILURE);
   }
 }
 
@@ -79,76 +79,68 @@ static direction char_to_direction(char c) {
     case 'W':
       return WEST;
     default:
-      return NORTH;
+      exit(EXIT_FAILURE);
   }
 }
 
-game game_load(char* filename) {
- FILE* file = fopen(filename, "r");
- if (!file) {
- fprintf(stderr, "Error: Cannot open file %s\n", filename);
- exit(EXIT_FAILURE);
- }
+game game_load(char *filename) {
+  FILE *file = fopen(filename, "r");
+  if (!file) {
+    fprintf(stderr, "Error: Unable to open file %s for reading.\n", filename);
+    return NULL;
+  }
 
- uint nb_rows, nb_cols, wrapping;
- int ret = fscanf(file, "%u %u %u", &nb_rows, &nb_cols, &wrapping);
- assert(ret == 3);
- bool res_wrapping = (wrapping != 0);
+  uint nb_rows, nb_cols;
+  int wrapping_int;
+  if (fscanf(file, "%u %u %d", &nb_rows, &nb_cols, &wrapping_int) != 3) {
+    fclose(file);
+    return NULL;
+  }
 
- shape* shapes = malloc(nb_rows * nb_cols * sizeof(shape));
- direction* dirs = malloc(nb_rows * nb_cols * sizeof(direction));
+  game g = game_new_empty_ext(nb_rows, nb_cols, wrapping_int ? true : false);
+  if (!g) {
+    fclose(file);
+    return NULL;
+  }
 
- // Correction 3: Appel des fonctions renommées
- for (uint i = 0; i < nb_rows; i++) {
- for (uint j = 0; j < nb_cols; j++) {
- char s, d;
- ret = fscanf(file, " %c%c", &s, &d);
- assert(ret == 2);
- shapes[i * nb_cols + j] = char_to_shape(s);
- dirs[i * nb_cols + j] = char_to_direction(d);
- }
- }
+  for (uint i = 0; i < nb_rows; i++) {
+    for (uint j = 0; j < nb_cols; j++) {
+      char shape_char, dir_char;
+      if (fscanf(file, " %c%c", &shape_char, &dir_char) != 2) {
+        game_delete(g);
+        fclose(file);
+        return NULL;
+      }
+      shape s = char_to_shape(shape_char);
+      direction d = char_to_direction(dir_char);
+      game_set_piece_shape(g, i, j, s);
+      game_set_piece_orientation(g, i, j, d);
+    }
+  }
 
- fclose(file);
- game g = game_new_ext(nb_rows, nb_cols, shapes, dirs, res_wrapping);
- free(shapes);
- free(dirs);
- return g;
+  fclose(file);
+  return g;
 }
 
+void game_save(cgame g, char *filename) {
+  FILE *file = fopen(filename, "w");
+  if (!file) {
+    fprintf(stderr, "Error: Unable to open file %s for writing.\n", filename);
+    return;
+  }
 
-void game_save(cgame g, char* filename) {
- FILE* file = fopen(filename, "w");
- if (!file) {
- fprintf(stderr, "Erreur : Impossible de créer le fichier %s\n", filename);
- exit(EXIT_FAILURE);
- }
+  fprintf(file, "%u %u %d\n", game_nb_rows(g), game_nb_cols(g),
+          game_is_wrapping(g) ? 1 : 0);
+  for (uint i = 0; i < game_nb_rows(g); i++) {
+    for (uint j = 0; j < game_nb_cols(g); j++) {
+      shape s = game_get_piece_shape(g, i, j);
+      direction d = game_get_piece_orientation(g, i, j);
+      fprintf(file, "%c%c ", shape_to_char(s), direction_to_char(d));
+    }
+    fprintf(file, "\n");
+  }
 
- // Écrire les métadonnées (lignes, colonnes, wrapping)
- fprintf(file, "%u %u %u\n", 
- game_nb_rows(g), 
- game_nb_cols(g), 
- game_is_wrapping(g) ? 1 : 0); // Convertir bool → 0/1
-
- // Écrire la grille caractère par caractère
- for (uint i = 0; i < game_nb_rows(g); i++) {
- for (uint j = 0; j < game_nb_cols(g); j++) {
- // Récupérer la forme et l'orientation
- shape s = game_get_piece_shape(g, i, j);
- direction d = game_get_piece_orientation(g, i, j);
-
- // Écrire la paire de caractères (ex: "CW", "TN")
- fprintf(file, "%c%c", shape_to_char(s), direction_to_char(d));
- 
- // Ajouter un espace sauf après la dernière colonne
- if (j < game_nb_cols(g) - 1) {
- fprintf(file, " ");
- }
- }
- fprintf(file, "\n"); // Nouvelle ligne après chaque ligne
- }
-
- fclose(file);
+  fclose(file);
 }
 
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
