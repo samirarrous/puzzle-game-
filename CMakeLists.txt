@@ -8,7 +8,7 @@ include(CTest)
 enable_testing()
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99 -Wall -g")
-add_library(game game.c game_aux.c game_ext.c queue.c game_tools.c add_edge.c)
+add_library(game game.c game_aux.c game_ext.c queue.c game_tools.c )
 add_executable(game_text game_text.c)
 add_executable(game_random game_random.c)
 add_executable(game_test_isidali game_test_isidali.c)
