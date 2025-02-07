@@ -142,15 +142,12 @@ void game_save(cgame g, char *filename) {
 
       // Écrire la paire de caractères (ex: "CW", "TN")
       fprintf(file, "%c%c", shape_to_char(s), direction_to_char(d));
-
-      // Ajouter un espace sauf après la dernière colonne
       if (j < game_nb_cols(g) - 1) {
         fprintf(file, " ");
       }
     }
     fprintf(file, "\n");  // Nouvelle ligne après chaque ligne
   }
-
   fclose(file);
 }
 
