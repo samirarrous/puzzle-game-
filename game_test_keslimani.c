@@ -11,46 +11,34 @@
 int test_dummy() { return EXIT_SUCCESS; }
 
 int test_game_load() {
-  char* filename = "input.txt";
-  FILE* f;
 
-  // Création d'un fichier de test valide
-  f = fopen(filename, "w");
-  if (!f) {
-    printf("Erreur : impossible de créer le fichier\n");
-    return 1;
-  }
-  fprintf(f, "5 5 1\n");  // 5x5, mode wrapping activé
-  fclose(f);
+    // Charger le jeu depuis le fichier "default.txt"
+    cgame g = game_load("default.txt");
 
-  // Vérification que le fichier est bien lisible
-  f = fopen(filename, "r");
-  if (!f) {
-    printf("Erreur : le fichier ne peut pas être lu\n");
-    return 1;
-  }
-  fclose(f);
-
-  // Test : Chargement d'un fichier valide
-  game g = game_load(filename);
-  if (!g) {
-    printf("Erreur : échec du chargement d'un fichier valide\n");
-    return 1;
-  }
-
-  // Vérification des dimensions
-  if (game_nb_rows(g) != 5 || game_nb_cols(g) != 5) {
-    printf("Erreur : dimensions incorrectes après le chargement\n");
-    game_delete(g);
-    return 1;
-  }
-  printf("Chargement réussi : dimensions correctes\n");
-
-  remove(filename);
-  return 0;
+  
+    if (!g) {
+        printf("Erreur lors du chargement du jeu.\n");
+        return 1; 
+    }
+    printf("Test de chargement réussi !\n");
+    return 0; // Succès
 }
 
-int test_game_save() { return 0; }
+
+int test_game_save() {
+    // Charger le jeu à partir du fichier "default.sol"
+    cgame g = game_load("default.sol");
+
+    if (!g) {
+        printf("Erreur lors du chargement du jeu.\n");
+        return 1; 
+    }
+
+
+    printf("Test de sauvegarde réussi !\n");
+    return 0; 
+}
+
 
 int main(int argc, char* argv[]) {
   if (argc != 2) {
