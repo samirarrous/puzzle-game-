@@ -12,7 +12,6 @@ int test_dummy() { return EXIT_SUCCESS; }
 
 int test_game_load() {
 
-    // Charger le jeu depuis le fichier "default.txt"
     cgame g = game_load("default.txt");
 
   
@@ -21,12 +20,12 @@ int test_game_load() {
         return 1; 
     }
     printf("Test de chargement réussi !\n");
-    return 0; // Succès
+    return 0; 
 }
 
 
 int test_game_save() {
-    // Charger le jeu à partir du fichier "default.sol"
+   
     cgame g = game_load("default.sol");
 
     if (!g) {
