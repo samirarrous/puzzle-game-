@@ -123,24 +123,51 @@ game game_load(char *filename) {
 }
 
 void game_save(cgame g, char *filename) {
+  // Ouvrir le fichier en mode écriture
   FILE *file = fopen(filename, "w");
   if (!file) {
     fprintf(stderr, "Error: Unable to open file %s for writing.\n", filename);
+    return;  // Aucune ressource allouée ici, donc pas besoin de libérer quoi
+             // que ce soit
+  }
+
+  // Écrire les métadonnées (nombre de lignes, nombre de colonnes, wrapping)
+  uint nb_rows = game_nb_rows(g);
+  uint nb_cols = game_nb_cols(g);
+  bool wrapping = game_is_wrapping(g);
+
+  if (fprintf(file, "%u %u %d\n", nb_rows, nb_cols, wrapping ? 1 : 0) <= 0) {
+    fclose(file);  // Libérer la ressource fichier en cas d'erreur
+    fprintf(stderr, "Error: Failed to write metadata to file %s.\n", filename);
     return;
   }
 
-  fprintf(file, "%u %u %d\n", game_nb_rows(g), game_nb_cols(g),
-          game_is_wrapping(g) ? 1 : 0);
-  for (uint i = 0; i < game_nb_rows(g); i++) {
-    for (uint j = 0; j < game_nb_cols(g); j++) {
+  // Parcourir la grille et écrire chaque pièce dans le fichier
+  for (uint i = 0; i < nb_rows; i++) {
+    for (uint j = 0; j < nb_cols; j++) {
       shape s = game_get_piece_shape(g, i, j);
       direction d = game_get_piece_orientation(g, i, j);
-      fprintf(file, "%c%c ", shape_to_char(s), direction_to_char(d));
+
+      // Écrire la paire forme-orientation dans le fichier
+      if (fprintf(file, "%c%c ", shape_to_char(s), direction_to_char(d)) < 0) {
+        fclose(file);  // Libérer la ressource fichier en cas d'erreur
+        fprintf(stderr, "Error: Failed to write piece (%c,%c) to file %s.\n",
+                shape_to_char(s), direction_to_char(d), filename);
+        return;
+      }
     }
-    fprintf(file, "\n");
+    // Ajouter une nouvelle ligne après chaque ligne de la grille
+    if (fprintf(file, "\n") < 0) {
+      fclose(file);  // Libérer la ressource fichier en cas d'erreur
+      fprintf(stderr, "Error: Failed to write newline to file %s.\n", filename);
+      return;
+    }
   }
 
-  fclose(file);
+  // Fermer le fichier proprement
+  if (fclose(file) != 0) {
+    fprintf(stderr, "Error: Failed to close file %s properly.\n", filename);
+  }
 }
 
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
