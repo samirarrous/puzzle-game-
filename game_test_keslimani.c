@@ -13,14 +13,13 @@ int test_dummy() { return EXIT_SUCCESS; }
 int test_game_load() {
 
     cgame g = game_load("default.txt");
+    cgame g2 = game_default();  //should be the same as default.txt
 
-  
-    if (!g) {
-        printf("Erreur lors du chargement du jeu.\n");
+    if (!game_equal(g, g2, false) || !g) {
+        printf("Erreur lors du chargement du jeu: jeu incorrect.\n");
         return 1; 
     }
-    printf("Test de chargement réussi !\n");
-    return 0; 
+    return 0;
 }
 
 
