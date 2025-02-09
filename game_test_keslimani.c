@@ -5,38 +5,34 @@
 #include <string.h>
 
 #include "game.h"
+#include "game_aux.h"
 #include "game_tools.h"
 
 // dummy testing
 int test_dummy() { return EXIT_SUCCESS; }
 
 int test_game_load() {
+  cgame g = game_load("default.txt");
+  cgame g2 = game_default();  // should be the same as default.txt
 
-    cgame g = game_load("default.txt");
-    cgame g2 = game_default();  //should be the same as default.txt
-
-    if (!game_equal(g, g2, false) || !g) {
-        printf("Erreur lors du chargement du jeu: jeu incorrect.\n");
-        return 1; 
-    }
-    return 0;
+  if (!game_equal(g, g2, false) || !g) {
+    printf("Erreur lors du chargement du jeu: jeu incorrect.\n");
+    return 1;
+  }
+  return 0;
 }
-
 
 int test_game_save() {
-   
-    cgame g = game_load("default.sol");
+  cgame g = game_load("default.sol");
 
-    if (!g) {
-        printf("Erreur lors du chargement du jeu.\n");
-        return 1; 
-    }
+  if (!g) {
+    printf("Erreur lors du chargement du jeu.\n");
+    return 1;
+  }
 
-
-    printf("Test de sauvegarde réussi !\n");
-    return 0; 
+  printf("Test de sauvegarde réussi !\n");
+  return 0;
 }
-
 
 int main(int argc, char* argv[]) {
   if (argc != 2) {
