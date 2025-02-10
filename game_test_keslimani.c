@@ -13,9 +13,9 @@ int test_dummy() { return EXIT_SUCCESS; }
 void get_game_dimensions(const char *filename, int *rows, int *cols) {
   FILE *file = fopen(filename, "r");
   if (!file) {
-      printf("Erreur: impossible d'ouvrir le fichier %s\n", filename);
-      *rows = *cols = -1;  // Valeurs invalides en cas d'erreur
-      return;
+    printf("Erreur: impossible d'ouvrir le fichier %s\n", filename);
+    *rows = *cols = -1;  // Valeurs invalides en cas d'erreur
+    return;
   }
 
   char line[1024];  // Buffer pour lire une ligne
@@ -23,17 +23,17 @@ void get_game_dimensions(const char *filename, int *rows, int *cols) {
   *cols = -1;
 
   while (fgets(line, sizeof(line), file)) {
-      (*rows)++;  // On compte les lignes
+    (*rows)++;  // On compte les lignes
 
-      if (*cols == -1) {  // Première ligne -> on compte les colonnes
-          char *token = strtok(line, " ");
-          int count = 0;
-          while (token) {
-              count++;
-              token = strtok(NULL, " ");
-          }
-          *cols = count;
+    if (*cols == -1) {  // Première ligne -> on compte les colonnes
+      char *token = strtok(line, " ");
+      int count = 0;
+      while (token) {
+        count++;
+        token = strtok(NULL, " ");
       }
+      *cols = count;
+    }
   }
   fclose(file);
 }
@@ -42,7 +42,7 @@ int test_game_load() {
   cgame g2 = game_default();  // should be the same as default.txt
 
 <<<<<<< HEAD
-    cgame g = game_load("default.txt");
+  cgame g = game_load("default.txt");
   int rows, cols;
   get_game_dimensions("default.txt", &rows, &cols);
 
@@ -52,14 +52,15 @@ int test_game_load() {
   }
 
   if (game_nb_rows(g) != rows || game_nb_cols(g) != cols) {
-    printf("Les dimensions du jeu ne correspondent pas aux dimensions attendues.\n");
+    printf(
+        "Les dimensions du jeu ne correspondent pas aux dimensions "
+        "attendues.\n");
     return 1;
   }
 
   printf("Test de chargement réussi !\n");
-  return 0; //test, si ne marche pas backup pour l'ancienne version
+  return 0;  // test, si ne marche pas backup pour l'ancienne version
 }
-
 
 void test_game_save() {
   cgame g = game_load("default.txt");
@@ -74,8 +75,7 @@ void test_game_save() {
   assert(game_nb_cols(g) == game_nb_cols(g_loaded));
   return 0;
   printf("test_game_save passed.\n");
-=======
-  if (!game_equal(g, g2, false) || !g) {
+  == == == = if (!game_equal(g, g2, false) || !g) {
     printf("Erreur lors du chargement du jeu: jeu incorrect.\n");
     return 1;
   }
@@ -95,7 +95,7 @@ int test_game_save() {
 >>>>>>> 98de57ce2e590997b044a84ab6a05f9666c1fea4
 }
 
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
   if (argc != 2) {
     return EXIT_FAILURE;
   }
