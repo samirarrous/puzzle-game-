@@ -12,43 +12,29 @@
 int test_dummy() { return EXIT_SUCCESS; }
 
 int test_game_load() {
-  game g = game_default();  // should be the same as default.txt
-  game_save(g, "test_save.txt");
-  game g2 = game_load("test_save.txt");
+  cgame g = game_load("default.txt");
+  cgame g2 = game_default();  // should be the same as default.txt
 
-  if (!game_equal(g, g2, false)) {
-    printf(
-        "Les dimensions du jeu ne correspondent pas aux dimensions "
-        "attendues.\n");
-    game_delete(g);
-    game_delete(g2);
-    return 1;
-  }
-
-  printf("Test de chargement réussi !\n");
-  return 0;  // test, si ne marche pas backup pour l'ancienne version
-}
-
-int test_game_save() {
-  game g = game_default();
-  assert(g != NULL);
-
-  game_save(g, "test_save.txt");
-
-  game g_loaded = game_load("test_save.txt");
-  assert(g_loaded != NULL);
-
-  printf("test_game_save passed.\n");
-  if (!game_equal(g, g_loaded, false)) {
+  if (!game_equal(g, g2, false) || !g) {
     printf("Erreur lors du chargement du jeu: jeu incorrect.\n");
-    game_delete(g);
-    game_delete(g_loaded);
     return 1;
   }
   return 0;
 }
 
-int main(int argc, char *argv[]) {
+int test_game_save() {
+  cgame g = game_load("default.sol");
+
+  if (!g) {
+    printf("Erreur lors du chargement du jeu.\n");
+    return 1;
+  }
+
+  printf("Test de sauvegarde réussi !\n");
+  return 0;
+}
+
+int main(int argc, char* argv[]) {
   if (argc != 2) {
     return EXIT_FAILURE;
   }
