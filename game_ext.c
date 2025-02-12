@@ -155,7 +155,8 @@ void game_undo(game g) {
   // Création d'un mouvement pour sauvegarder l'état avant restauration.
   move *redo_move = malloc(sizeof(move));
   if (redo_move == NULL) {
-    free(last_move);  // Libération de `last_move` en cas d'échec d'allocation pour `redo_move`.
+    free(last_move);  // Libération de `last_move` en cas d'échec d'allocation
+                      // pour `redo_move`.
     return;
   }
 
@@ -170,7 +171,6 @@ void game_undo(game g) {
   // Libération du mouvement précédent.
   free(last_move);  // Libération de `last_move` après avoir effectué l'undo.
 }
-
 
 /**
  * Rejoue le dernier coup annulé, restaure l'état précédent et enregistre ce
@@ -194,7 +194,8 @@ void game_redo(game g) {
       last_undone_move->j >= game_nb_cols(g) || last_undone_move->i < 0 ||
       last_undone_move->j < 0) {
     fprintf(stderr, "Erreur : indices de mouvement invalides\n");
-    free(last_undone_move);  // Libération de `last_undone_move` en cas d'erreur d'indice.
+    free(last_undone_move);  // Libération de `last_undone_move` en cas d'erreur
+                             // d'indice.
     return;
   }
 
@@ -202,7 +203,8 @@ void game_redo(game g) {
   move *undo_move = malloc(sizeof(move));
   if (undo_move == NULL) {
     fprintf(stderr, "Erreur d'allocation mémoire\n");
-    free(last_undone_move);  // Libération de `last_undone_move` en cas d'erreur d'allocation.
+    free(last_undone_move);  // Libération de `last_undone_move` en cas d'erreur
+                             // d'allocation.
     exit(EXIT_FAILURE);
   }
 
@@ -216,7 +218,7 @@ void game_redo(game g) {
   queue_push_head(g->toundo, undo_move);
 
   // Libération des mouvements.
-  free(last_undone_move);  // Libération du mouvement annulé après l'avoir refait.
+  free(last_undone_move);  // Libération du mouvement annulé après l'avoir
+                           // refait.
   free(undo_move);         // Libération du mouvement enregistré dans l'undo.
 }
-
