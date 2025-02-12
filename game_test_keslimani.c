@@ -18,26 +18,24 @@ bool test_game_load() {
     printf("Erreur : Impossible de créer le fichier %s\n", test_filename);
     return false;
   }
-  fprintf(file, "5 5 0\n");           // nb_rows, nb_cols, wrapping
-  fprintf(file, "CW NN NW CN NS\n");  // Row 1
-  fprintf(file, "TS TW TN TE TE\n");  // Row 2
-  fprintf(file, "NE NN TW NW SE\n");  // Row 3
-  fprintf(file, "NS TS TN CW SN\n");  // Row 4
-  fprintf(file, "NE TW NS NE NS\n");  // Row 5
+  fprintf(file, "5 5 0\n");
+  fprintf(file, "CW NN NW CN NS\n");
+  fprintf(file, "TS TW TN TE TE\n");
+  fprintf(file, "NE NN TW NW SE\n");
+  fprintf(file, "NS TS TN CW SN\n");
+  fprintf(file, "NE TW NS NE NS\n");
   fclose(file);
 
-  // Charger le jeu à partir du fichier
   game g = game_load(test_filename);
 
-  // Vérifier les dimensions et le wrapping
-  assert(game_equal(g, g2, false));
+  bool test = game_equal(g, g2, true);
 
   game_delete(g);
   game_delete(g2);
   // Supprimer le fichier de test
   remove(test_filename);
 
-  return true;
+  return test;
 }
 
 // Fonction de test pour game_save
@@ -46,17 +44,15 @@ bool test_game_save() {
 
   game_save(g1, "test_game_load.txt");
   game g2 = game_load("test_game_load.txt");
-  // game_print(g1);
-  // game_print(g2);
+
   if (g2 == NULL) {
     printf("Erreur : Impossible de lire le fichier \n");
     game_delete(g1);
     game_delete(g2);
     return false;
   }
-  bool test = game_equal(g1, g2, true);
+  bool test = game_equal(g1, g2, false);
 
-  // printf("c'est reussit");
   game_delete(g1);
   game_delete(g2);
   return test;
