@@ -11,7 +11,7 @@
 bool test_game_load() {
   // Nom du fichier de test
   char* test_filename = "default.txt";
-
+  game g2 = game_default();
   // Créer un fichier de test avec des données prédéfinies
   FILE* file = fopen(test_filename, "w");
   if (file == NULL) {
@@ -30,31 +30,10 @@ bool test_game_load() {
   game g = game_load(test_filename);
 
   // Vérifier les dimensions et le wrapping
-  assert(game_nb_rows(g) == 5);
-  assert(game_nb_cols(g) == 5);
-  assert(game_is_wrapping(g) == false);
+  assert(game_equal(g, g2, false));
 
-  // Vérifier les formes et les directions pour chaque position
-  assert(game_get_piece_shape(g, 0, 0) == CORNER);
-  assert(game_get_piece_orientation(g, 0, 0) == WEST);
-
-  assert(game_get_piece_shape(g, 0, 1) == ENDPOINT);
-  assert(game_get_piece_orientation(g, 0, 1) == NORTH);
-
-  assert(game_get_piece_shape(g, 0, 2) == ENDPOINT);
-  assert(game_get_piece_orientation(g, 0, 2) == WEST);
-
-  assert(game_get_piece_shape(g, 0, 3) == CORNER);
-  assert(game_get_piece_orientation(g, 0, 3) == NORTH);
-
-  assert(game_get_piece_shape(g, 0, 4) == ENDPOINT);
-  assert(game_get_piece_orientation(g, 0, 4) == SOUTH);
-
-  // Continuer avec les vérifications pour chaque ligne et colonne...
-
-  // Libérer les ressources du jeu
   game_delete(g);
-
+  game_delete(g2);
   // Supprimer le fichier de test
   remove(test_filename);
 
