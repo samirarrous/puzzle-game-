@@ -345,3 +345,11 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
 
   return g;
 }
+
+bool game_solve(game g){
+  return;
+}
+
+uint game_nb_solutions(cgame g){
+  return;
+}
