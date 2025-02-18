@@ -1,60 +1,72 @@
 #include <stdio.h>
 #include <stdlib.h>
-
+#include <string.h>
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
 #include "game_tools.h"
+#include "game_struct.h"
 #include "queue.h"
 
+void print_usage(char* program_name) {
+    fprintf(stderr, "Usage: %s <option> <input> [<output>]\n", program_name);
+    fprintf(stderr, "Options:\n");
+    fprintf(stderr, "  -s: find first solution\n");
+    fprintf(stderr, "  -c: count all solutions\n");
+}
 
 int main(int argc, char* argv[]) {
+    // Check argument count
     if (argc < 3 || argc > 4) {
-        fprintf(stderr, "Usage : %s -s|-c <input> [<output>]\n", argv[0]);
+        print_usage(argv[0]);
         return EXIT_FAILURE;
     }
 
-    char* option = argv[1];
-    char* input_file = argv[2];
-    char* output_file = (argc == 4) ? argv[3] : NULL;
+    // Parse option
+    if (strcmp(argv[1], "-s") != 0 && strcmp(argv[1], "-c") != 0) {
+        print_usage(argv[0]);
+        return EXIT_FAILURE;
+    }
+    bool solve_mode = (strcmp(argv[1], "-s") == 0);
 
-    game g = game_load(input_file);
+    // Load game from input file
+    game g = game_load(argv[2]);
     if (!g) {
-        fprintf(stderr, "Erreur : Impossible de charger le jeu depuis %s.\n", input_file);
+        fprintf(stderr, "Error: Failed to load game from file %s\n", argv[2]);
         return EXIT_FAILURE;
     }
 
-    if (strcmp(option, "-s") == 0) {
-        game solution = game_solve(g);
-        if (!solution) {
-            fprintf(stderr, "Aucune solution trouvée.\n");
+    // Process according to mode
+    if (solve_mode) {
+        // Find solution
+        bool has_solution = game_solve(g);
+        if (!has_solution) {
             game_delete(g);
             return EXIT_FAILURE;
         }
-        if (output_file) {
-            save_solution_to_file(solution, output_file);
+
+        // Save solution if output file specified, otherwise print
+        if (argc == 4) {
+            game_save(g, argv[3]);
         } else {
-            game_print(solution);
+            game_print(g);
         }
-        game_delete(solution);
-    } else if (strcmp(option, "-c") == 0) {
-        int count = game_nb_solutions(g);
-        if (output_file) {
-            FILE* file = fopen(output_file, "w");
-            if (!file) {
-                fprintf(stderr, "Erreur : Impossible d'ouvrir le fichier %s en écriture.\n", output_file);
+    } else { // Count solutions mode
+        uint solutions = game_nb_solutions(g);
+        
+        // Write count to output file or stdout
+        if (argc == 4) {
+            FILE* out = fopen(argv[3], "w");
+            if (!out) {
+                fprintf(stderr, "Error: Failed to open output file %s\n", argv[3]);
                 game_delete(g);
                 return EXIT_FAILURE;
             }
-            fprintf(file, "%d\n", count);
-            fclose(file);
+            fprintf(out, "%u\n", solutions);
+            fclose(out);
         } else {
-            printf("%d\n", count);
+            printf("%u\n", solutions);
         }
-    } else {
-        fprintf(stderr, "Option invalide : %s\n", option);
-        game_delete(g);
-        return EXIT_FAILURE;
     }
 
     game_delete(g);

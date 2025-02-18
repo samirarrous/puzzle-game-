@@ -11,6 +11,7 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99 -Wall -g")
 add_library(game game.c game_aux.c game_ext.c queue.c game_tools.c )
 add_executable(game_text game_text.c)
 add_executable(game_random game_random.c)
+add_executable(game_solve game_solve.c)
 add_executable(game_test_isidali game_test_isidali.c)
 add_executable(game_test_saarous game_test_saarous.c)
 add_executable(game_test_mamontet game_test_mamontet.c)
@@ -58,12 +59,10 @@ add_test(test_keslimani_game_save ./game_test_keslimani  game_save)
 
 
 target_link_libraries(game_text game)
+target_link_libraries(game_solve game)
 target_link_libraries(game_random game)
 target_link_libraries(game_test_isidali game)
 target_link_libraries(game_test_saarous game)
 target_link_libraries(game_test_mamontet game)
 target_link_libraries(game_test_keslimani game)
-
-
-
 
