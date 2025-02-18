@@ -345,11 +345,52 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
 
   return g;
 }
+typedef void (*SolutionCallback)(game, void*);
 
-bool game_solve(game g){
-  return;
+static bool explore_solutions(game g, int pos, int* count, SolutionCallback callback, void* data, bool find_first) {
+    if (pos >= game_nb_cols(g) * game_nb_rows(g)) {
+        if (game_won(g)) {
+            if (callback) callback(g, data);
+            if (count) (*count)++;
+            return find_first;
+        }
+        return false;
+    }
+
+    int x = pos % game_nb_cols(g);
+    int y = pos / game_nb_cols(g);
+    shape p = game_get_piece_shape(g, x, y);
+    int rotations = (p == CROSS) ? 1 : (p == SEGMENT ? 2 : 4);  
+
+    for (int r = 0; r < rotations; r++) {
+        game_set_piece_orientation(g, x, y, r);
+        if (explore_solutions(g, pos + 1, count, callback, data, find_first)) {
+            return true;
+        }
+    }
+    return false;
 }
 
-uint game_nb_solutions(cgame g){
-  return;
+typedef struct {
+    int count;
+} CountData;
+
+uint game_nb_solutions(cgame g) {
+    CountData data = {0};
+    explore_solutions((game)g, 0, &data.count, NULL, NULL, false);
+    return data.count;
+}
+
+typedef struct {
+    bool found;
+} SolveData;
+
+static void solve_callback(game g, void* data) {
+    ((SolveData*)data)->found = true;
+}
+
+bool game_solve(game g) {
+    SolveData data = {false};
+    explore_solutions(g, 0, NULL, solve_callback, &data, true);
+    return data.found;
 }
