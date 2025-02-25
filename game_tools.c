@@ -345,52 +345,82 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
 
   return g;
 }
-typedef void (*SolutionCallback)(game, void*);
 
-static bool explore_solutions(game g, int pos, int* count, SolutionCallback callback, void* data, bool find_first) {
-    if (pos >= game_nb_cols(g) * game_nb_rows(g)) {
-        if (game_won(g)) {
-            if (callback) callback(g, data);
-            if (count) (*count)++;
-            return find_first;
-        }
-        return false;
-    }
-
-    int x = pos % game_nb_cols(g);
-    int y = pos / game_nb_cols(g);
-    shape p = game_get_piece_shape(g, x, y);
-    int rotations = (p == CROSS) ? 1 : (p == SEGMENT ? 2 : 4);  
-
-    for (int r = 0; r < rotations; r++) {
-        game_set_piece_orientation(g, x, y, r);
-        if (explore_solutions(g, pos + 1, count, callback, data, find_first)) {
-            return true;
-        }
-    }
-    return false;
+static bool _solve_recursive(game g, uint i, uint j, uint *count, bool *found) {
+  uint nb_rows = game_nb_rows(g);
+  uint nb_cols = game_nb_cols(g);
+  
+  
+  if (i >= nb_rows) {
+      if (game_won(g)) {
+          if (count) (*count)++;
+          if (found) *found = true;
+          return true;
+      }
+      return false;
+  }
+  
+  uint next_i = i;
+  uint next_j = j + 1;
+  if (next_j >= nb_cols) {
+      next_i++;
+      next_j = 0;
+  }
+  
+  shape s = game_get_piece_shape(g, i, j);
+  
+  if (s == EMPTY) {
+      return _solve_recursive(g, next_i, next_j, count, found);
+  }
+  
+  // If the piece is SEGMENT or CROSS, avoid symmetries
+  int max_dirs = NB_DIRS;
+  if (s == SEGMENT) max_dirs = 2;  // SEGMENT has symmetry every 2 quarter turns
+  if (s == CROSS) max_dirs = 1;    // CROSS has symmetry for all orientations
+  
+  // Test all possible orientations
+  for (direction d = 0; d < max_dirs; d++) {
+      // Change the orientation of the piece
+      game_set_piece_orientation(g, i, j, d);
+      // Move to the next cell
+      _solve_recursive(g, next_i, next_j, count, found);
+      
+      // If we are looking for just one solution and we have found it, stop
+      if (found && *found) {
+          return true;
+      }
+  }
+  
+  return false;
 }
-
-typedef struct {
-    int count;
-} CountData;
 
 uint game_nb_solutions(cgame g) {
-    CountData data = {0};
-    explore_solutions((game)g, 0, &data.count, NULL, NULL, false);
-    return data.count;
-}
-
-typedef struct {
-    bool found;
-} SolveData;
-
-static void solve_callback(game g, void* data) {
-    ((SolveData*)data)->found = true;
+  if (!g) return 0;
+  
+  // On crée une copie du jeu pour ne pas modifier l'original
+  game copy = game_copy(g);
+  if (!copy) return 0;
+  
+  // On initialise le compteur
+  uint count = 0;
+  
+  // On lance la récursion
+  _solve_recursive(copy, 0, 0, &count, NULL);
+  
+  // On libère la copie
+  game_delete(copy);
+  
+  return count;
 }
 
 bool game_solve(game g) {
-    SolveData data = {false};
-    explore_solutions(g, 0, NULL, solve_callback, &data, true);
-    return data.found;
+  if (!g) return false;
+  
+  // On initialise le flag
+  bool found = false;
+  
+  // On lance la récursion
+  _solve_recursive(g, 0, 0, NULL, &found);
+  
+  return found;
 }

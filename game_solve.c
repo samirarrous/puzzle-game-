@@ -16,6 +16,7 @@ void print_usage(char* program_name) {
 }
 
 int main(int argc, char* argv[]) {
+    
     // Check argument count
     if (argc < 3 || argc > 4) {
         print_usage(argv[0]);
@@ -28,9 +29,10 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
     bool solve_mode = (strcmp(argv[1], "-s") == 0);
-
+    
     // Load game from input file
     game g = game_load(argv[2]);
+    game_print(g);
     if (!g) {
         fprintf(stderr, "Error: Failed to load game from file %s\n", argv[2]);
         return EXIT_FAILURE;
