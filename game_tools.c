@@ -417,12 +417,21 @@ uint game_nb_solutions(cgame g) {
 
 bool game_solve(game g) {
   if (!g) return false;
-
+  game g2 = game_copy(g);
   // On initialise le flag
   bool found = false;
 
   // On lance la récursion
-  _solve_recursive(g, 0, 0, NULL, &found);
+  _solve_recursive(g2, 0, 0, NULL, &found);
 
+  if (found) {
+    for (int i = 0; i < game_nb_rows(g); i++) {
+      for (int j = 0; j < game_nb_cols(g); j++) {
+        game_set_piece_orientation(g, i, j,
+                                   game_get_piece_orientation(g2, i, j));
+        game_set_piece_shape(g, i, j, game_get_piece_shape(g2, i, j));
+      }
+    }
+  }
   return found;
 }
