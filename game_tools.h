@@ -6,18 +6,18 @@
  *
  **/
 
- #ifndef __GAME_TOOLS_H__
- #define __GAME_TOOLS_H__
- #include <stdbool.h>
- #include <stdio.h>
- 
- #include "game.h"
- 
- /**
-  * @name Game Tools
-  * @{
-  */
- 
+#ifndef __GAME_TOOLS_H__
+#define __GAME_TOOLS_H__
+#include <stdbool.h>
+#include <stdio.h>
+
+#include "game.h"
+
+/**
+ * @name Game Tools
+ * @{
+ */
+
 /**
  * @brief Creates a game by loading its description from a text file.
  * @details See details in the file format description.
@@ -49,30 +49,28 @@ void game_save(cgame g, char *filename);
  */
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
                  uint nb_extra);
- /**
-  * @brief Computes the solution of a given game.
-  * @param g the game to solve
-  * @details The game @p g is updated with the first solution found. If there are
-  * no solution for this game, @p g must be unchanged.
-  * @return true if a solution is found, false otherwise
-  */
- bool game_solve(game g);
- 
- /**
-  * @brief Computes the total number of solutions of a given game.
-  * @param g the game
-  * @details Solutions with pieces in symmetrical positions (SEGMENT or CROSS)
-  * should be counted only once.
-  * @post The game @p g must be unchanged.
-  * @return the number of solutions
-  */
- 
- uint game_nb_solutions(cgame g);
- 
- 
- /**
-  * @}
-  */
- 
- #endif  // __GAME_TOOLS_H__
- 
+/**
+ * @brief Computes the solution of a given game.
+ * @param g the game to solve
+ * @details The game @p g is updated with the first solution found. If there are
+ * no solution for this game, @p g must be unchanged.
+ * @return true if a solution is found, false otherwise
+ */
+bool game_solve(game g);
+
+/**
+ * @brief Computes the total number of solutions of a given game.
+ * @param g the game
+ * @details Solutions with pieces in symmetrical positions (SEGMENT or CROSS)
+ * should be counted only once.
+ * @post The game @p g must be unchanged.
+ * @return the number of solutions
+ */
+
+uint game_nb_solutions(cgame g);
+
+/**
+ * @}
+ */
+
+#endif  // __GAME_TOOLS_H__
