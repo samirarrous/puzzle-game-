@@ -382,19 +382,40 @@ static bool _solve_recursive(game g, uint i, uint j, uint *count, bool *found) {
 
   // Test all possible orientations
   for (direction d = 0; d < max_dirs; d++) {
-    // Change the orientation of the piece
+    // Changer l'orientation de la pièce
     game_set_piece_orientation(g, i, j, d);
-    if (i != 0 && j != 0) {
-      if (game_check_edge(g, i, j, NORTH) != MISMATCH &&
-          game_check_edge(g, i, j, WEST) != MISMATCH) {
-        _solve_recursive(g, next_i, next_j, count, found);
+
+    bool valid = true;
+
+    // Vérifications selon la position de la pièce :
+    if (i == 0 &&
+        j !=
+            0) {  // Première ligne, colonne non nulle : vérifier seulement WEST
+      if (game_check_edge(g, i, j, WEST) == MISMATCH) {
+        valid = false;
       }
-    } else {
-      _solve_recursive(g, next_i, next_j, count, found);
+    } else if (j == 0 && i != 0) {  // Première colonne, ligne non nulle :
+                                    // vérifier seulement NORTH
+      if (game_check_edge(g, i, j, NORTH) == MISMATCH) {
+        valid = false;
+      }
+    } else if (i != 0 && j != 0) {  // Ni première ligne ni première colonne :
+                                    // vérifier NORTH et WEST
+      if (game_check_edge(g, i, j, NORTH) == MISMATCH ||
+          game_check_edge(g, i, j, WEST) == MISMATCH) {
+        valid = false;
+      }
     }
-    // If we are looking for just one solution and we have found it, stop
-    if (found && *found) {
-      return true;
+
+    // Si la configuration est valide, continuer la résolution récursive
+    if (valid) {
+      _solve_recursive(g, next_i, next_j, count, found);
+
+      // Si nous cherchons une seule solution et que nous l'avons trouvée,
+      // arrêter
+      if (found && *found) {
+        return true;
+      }
     }
   }
 
