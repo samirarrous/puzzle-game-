@@ -384,9 +384,14 @@ static bool _solve_recursive(game g, uint i, uint j, uint *count, bool *found) {
   for (direction d = 0; d < max_dirs; d++) {
     // Change the orientation of the piece
     game_set_piece_orientation(g, i, j, d);
-    // Move to the next cell
-    _solve_recursive(g, next_i, next_j, count, found);
-
+    if (i != 0 && j != 0) {
+      if (game_check_edge(g, i, j, NORTH) != MISMATCH &&
+          game_check_edge(g, i, j, WEST) != MISMATCH) {
+        _solve_recursive(g, next_i, next_j, count, found);
+      }
+    } else {
+      _solve_recursive(g, next_i, next_j, count, found);
+    }
     // If we are looking for just one solution and we have found it, stop
     if (found && *found) {
       return true;
@@ -420,7 +425,6 @@ bool game_solve(game g) {
   game g2 = game_copy(g);
   // On initialise le flag
   bool found = false;
-
   // On lance la récursion
   _solve_recursive(g2, 0, 0, NULL, &found);
 
@@ -429,7 +433,6 @@ bool game_solve(game g) {
       for (int j = 0; j < game_nb_cols(g); j++) {
         game_set_piece_orientation(g, i, j,
                                    game_get_piece_orientation(g2, i, j));
-        game_set_piece_shape(g, i, j, game_get_piece_shape(g2, i, j));
       }
     }
   }
