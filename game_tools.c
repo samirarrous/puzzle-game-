@@ -276,13 +276,9 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   // Expansion
   int desired = nb_rows * nb_cols - nb_empty;
   int current = 2;
+  size_t max_candidates = nb_rows * nb_cols * NB_DIRS;
+  Candidate *candidates = malloc(max_candidates * sizeof(Candidate));
   while (current < desired) {
-    // Collecte des candidats
-    typedef struct {
-      uint i, j;
-      direction d;
-    } Candidate;
-    Candidate *candidates = NULL;
     size_t count = 0;
 
     for (uint x = 0; x < nb_rows; x++)
@@ -293,8 +289,6 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
               uint adj_i, adj_j;
               if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
                   game_get_piece_shape(g, adj_i, adj_j) == EMPTY) {
-                candidates =
-                    realloc(candidates, (count + 1) * sizeof(Candidate));
                 candidates[count++] = (Candidate){x, y, dir};
               }
             }
@@ -313,16 +307,10 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
       free(candidates);
       return NULL;
     }
-    free(candidates);
   }
 
   // Ajout de cycles
   for (uint e = 0; e < nb_extra; e++) {
-    typedef struct {
-      uint i, j;
-      direction d;
-    } ExtraCandidate;
-    ExtraCandidate *extras = NULL;
     size_t count = 0;
 
     for (uint x = 0; x < nb_rows; x++)
@@ -334,18 +322,17 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
               if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
                   game_get_piece_shape(g, adj_i, adj_j) != EMPTY &&
                   !game_has_half_edge(g, adj_i, adj_j, OPPOSITE_DIR(dir))) {
-                extras = realloc(extras, (count + 1) * sizeof(ExtraCandidate));
-                extras[count++] = (ExtraCandidate){x, y, dir};
+                candidates[count++] = (Candidate){x, y, dir};
               }
             }
 
     if (count == 0) break;
     size_t idx = rand() % count;
-    ExtraCandidate sel = extras[idx];
+    Candidate sel = candidates[idx];
     _add_edge(g, sel.i, sel.j, sel.d);
-    free(extras);
   }
 
+  free(candidates);
   return g;
 }
 
