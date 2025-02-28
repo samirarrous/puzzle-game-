@@ -276,9 +276,13 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   // Expansion
   int desired = nb_rows * nb_cols - nb_empty;
   int current = 2;
-  size_t max_candidates = nb_rows * nb_cols * NB_DIRS;
-  Candidate *candidates = malloc(max_candidates * sizeof(Candidate));
   while (current < desired) {
+    // Collecte des candidats
+    typedef struct {
+      uint i, j;
+      direction d;
+    } Candidate;
+    Candidate *candidates = NULL;
     size_t count = 0;
 
     for (uint x = 0; x < nb_rows; x++)
@@ -289,6 +293,8 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
               uint adj_i, adj_j;
               if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
                   game_get_piece_shape(g, adj_i, adj_j) == EMPTY) {
+                candidates =
+                    realloc(candidates, (count + 1) * sizeof(Candidate));
                 candidates[count++] = (Candidate){x, y, dir};
               }
             }
@@ -307,10 +313,16 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
       free(candidates);
       return NULL;
     }
+    free(candidates);
   }
 
   // Ajout de cycles
   for (uint e = 0; e < nb_extra; e++) {
+    typedef struct {
+      uint i, j;
+      direction d;
+    } ExtraCandidate;
+    ExtraCandidate *extras = NULL;
     size_t count = 0;
 
     for (uint x = 0; x < nb_rows; x++)
@@ -322,17 +334,18 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
               if (game_get_ajacent_square(g, x, y, dir, &adj_i, &adj_j) &&
                   game_get_piece_shape(g, adj_i, adj_j) != EMPTY &&
                   !game_has_half_edge(g, adj_i, adj_j, OPPOSITE_DIR(dir))) {
-                candidates[count++] = (Candidate){x, y, dir};
+                extras = realloc(extras, (count + 1) * sizeof(ExtraCandidate));
+                extras[count++] = (ExtraCandidate){x, y, dir};
               }
             }
 
     if (count == 0) break;
     size_t idx = rand() % count;
-    Candidate sel = candidates[idx];
+    ExtraCandidate sel = extras[idx];
     _add_edge(g, sel.i, sel.j, sel.d);
+    free(extras);
   }
 
-  free(candidates);
   return g;
 }
 
@@ -369,21 +382,37 @@ static bool _solve_recursive(game g, uint i, uint j, uint *count, bool *found) {
 
   // Test all possible orientations
   for (direction d = 0; d < max_dirs; d++) {
+    // Changer l'orientation de la pièce
     game_set_piece_orientation(g, i, j, d);
 
     bool valid = true;
 
-    // Check edges only if necessary
-    if (i > 0 && game_check_edge(g, i, j, NORTH) == MISMATCH) {
-      valid = false;
-    }
-    if (j > 0 && game_check_edge(g, i, j, WEST) == MISMATCH) {
-      valid = false;
+    // Vérifications selon la position de la pièce :
+    if (i == 0 &&
+        j !=
+            0) {  // Première ligne, colonne non nulle : vérifier seulement WEST
+      if (game_check_edge(g, i, j, WEST) == MISMATCH) {
+        valid = false;
+      }
+    } else if (j == 0 && i != 0) {  // Première colonne, ligne non nulle :
+                                    // vérifier seulement NORTH
+      if (game_check_edge(g, i, j, NORTH) == MISMATCH) {
+        valid = false;
+      }
+    } else if (i != 0 && j != 0) {  // Ni première ligne ni première colonne :
+                                    // vérifier NORTH et WEST
+      if (game_check_edge(g, i, j, NORTH) == MISMATCH ||
+          game_check_edge(g, i, j, WEST) == MISMATCH) {
+        valid = false;
+      }
     }
 
+    // Si la configuration est valide, continuer la résolution récursive
     if (valid) {
       _solve_recursive(g, next_i, next_j, count, found);
 
+      // Si nous cherchons une seule solution et que nous l'avons trouvée,
+      // arrêter
       if (found && *found) {
         return true;
       }
