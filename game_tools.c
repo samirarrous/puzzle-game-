@@ -451,7 +451,10 @@ bool game_solve(game g) {
 
   if (found) {
     for (int i = 0; i < game_nb_rows(g); i++) {
-      for (int j = 0; j < game_nb_cols(g); j++) {
+      for (int j = 0; j < game_nb_cols
+
+                      (g);
+           j++) {
         game_set_piece_orientation(g, i, j,
                                    game_get_piece_orientation(g2, i, j));
       }
