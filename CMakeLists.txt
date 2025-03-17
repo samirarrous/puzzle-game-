@@ -5,9 +5,26 @@ cmake_minimum_required(VERSION 3.5)
 project(game_text C)
 
 include(CTest)
+
 enable_testing()
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99 -Wall -g")
+
+
+## find SDL2
+include(sdl2.cmake)
+message(STATUS "SDL2 include dir: ${SDL2_ALL_INC}")
+message(STATUS "SDL2 all libraries: ${SDL2_ALL_LIBS}")
+
+
+## compilation rules
+include_directories(${SDL2_ALL_INC})
+
+add_executable(demo main.c demo.c)
+target_link_libraries(demo ${SDL2_ALL_LIBS} m)
+add_executable(model main.c model.c)
+target_link_libraries(model ${SDL2_ALL_LIBS} m)
+
 add_library(game game.c game_aux.c game_ext.c queue.c game_tools.c )
 add_executable(game_text game_text.c)
 add_executable(game_random game_random.c)
@@ -66,3 +83,4 @@ target_link_libraries(game_test_saarous game)
 target_link_libraries(game_test_mamontet game)
 target_link_libraries(game_test_keslimani game)
 
+file(COPY res DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
