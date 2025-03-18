@@ -78,49 +78,71 @@ Env* init(SDL_Window* win, SDL_Renderer* ren, int argc, char* argv[]) {
 
 /* PUT YOUR CODE HERE TO RENDER TEXTURES, ... */
 void render(SDL_Window* win, SDL_Renderer* ren, Env* env) {
-  SDL_Rect rect;
-
-  /* get current window size */
+  /* Récupérer la taille actuelle de la fenêtre */
   int w, h;
   SDL_GetWindowSize(win, &w, &h);
 
-  /* render background texture */
-  SDL_RenderCopy(ren, env->background, NULL, NULL); /* stretch it */
+  /* Dessiner l'arrière-plan */
+  SDL_RenderCopy(ren, env->background, NULL, NULL); /* Étirer l'arrière-plan */
 
-  /* render text texture */
-  SDL_QueryTexture(env->text, NULL, NULL, &rect.w, &rect.h);
-  rect.x = w / 2 - rect.w / 2;
-  rect.y = h / 2 - rect.h / 2;
-  SDL_RenderCopy(ren, env->text, NULL, &rect);
+  /* Dessiner le texte */
+  SDL_Rect text_rect;
+  SDL_QueryTexture(env->text, NULL, NULL, &text_rect.w, &text_rect.h);
+  text_rect.x = w / 2 - text_rect.w / 2;
+  text_rect.y = h / 2 - text_rect.h / 2;
+  SDL_RenderCopy(ren, env->text, NULL, &text_rect);
 
-  /* render mario texture */
-  SDL_QueryTexture(env->mario, NULL, NULL, &rect.w, &rect.h);
-  rect.x = env->mario_x - rect.w / 2;
-  rect.y = env->mario_y - rect.h / 2;
-  SDL_RenderCopy(ren, env->mario, NULL, &rect);
+  /* Calculer la taille maximale d'une grille carrée */
+  int grid_size = (w < h) ? w : h;  // Prendre la plus petite dimension
+  int margin_x = (w - grid_size) / 2;  // Marge horizontale pour centrer
+  int margin_y = (h - grid_size) / 2;  // Marge verticale pour centrer
 
-  /* render bomb texture */
-  SDL_QueryTexture(env->bomb, NULL, NULL, &rect.w, &rect.h);
-  rect.x = env->bomb_x - rect.w / 2;
-  rect.y = env->bomb_y - rect.h / 2;
-  SDL_RenderCopy(ren, env->bomb, NULL, &rect);
+  /* Définir les dimensions de la grille */
+  int grid_rows = 5;    // Nombre de lignes
+  int grid_cols = 5;    // Nombre de colonnes
+  int cell_size = grid_size / grid_rows;  // Taille d'une cellule
 
-  /* render a triangle with lines */
-  SDL_SetRenderDrawColor(ren, 255, 0, 0, SDL_ALPHA_OPAQUE); /* red */
+  /* Dessiner une grille remplie avec des images de Mario */
+  for (int i = 0; i < grid_rows; i++) {
+    for (int j = 0; j < grid_cols; j++) {
+      SDL_Rect cell = {
+          .x = margin_x + j * cell_size,  // Position x de la cellule
+          .y = margin_y + i * cell_size,  // Position y de la cellule
+          .w = cell_size,                 // Largeur de la cellule
+          .h = cell_size                  // Hauteur de la cellule
+      };
+
+      /* Dessiner le fond blanc de la cellule */
+      SDL_SetRenderDrawColor(ren, 255, 255, 255, 255);  // Blanc
+      SDL_RenderFillRect(ren, &cell);
+
+      /* Dessiner le contour noir de la cellule */
+      SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);  // Noir
+      SDL_RenderDrawRect(ren, &cell);
+
+      /* Dessiner l'image de Mario dans la cellule */
+      SDL_RenderCopy(ren, env->mario, NULL, &cell);
+    }
+  }
+
+  /* Dessiner un triangle avec des lignes */
+  SDL_SetRenderDrawColor(ren, 255, 0, 0, SDL_ALPHA_OPAQUE); /* Rouge */
   SDL_RenderDrawLine(ren, 320, 200, 300, 240);
   SDL_RenderDrawLine(ren, 300, 240, 340, 240);
   SDL_RenderDrawLine(ren, 340, 240, 320, 200);
 
-  /* render a circle with points */
+  /* Dessiner un cercle avec des points */
   const float pi = 3.14159265358979323846264338327950288419716939937510;
-  float step = 2 * pi / 300; /* smoothing */
+  float step = 2 * pi / 300; /* Lissage */
   for (float theta = 0.0; theta <= 2 * pi; theta += step) {
     int x1 = 400 + 50 * cosf(theta) + 0.5;
     int y1 = 400 + 50 * sinf(theta) + 0.5;
     SDL_RenderDrawPoint(ren, x1, y1);
   }
-}
 
+  /* Réinitialiser la couleur du renderer */
+  SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);  // Noir par défaut
+}
 /* **************************************************************** */
 
 /* PUT YOUR CODE HERE TO PROCESS EVENTS */
