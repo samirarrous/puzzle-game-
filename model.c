@@ -150,9 +150,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
             game_play_move(env->g,row,col,1);
             game_print(env->g);
 
-            /* Mettre à jour la rotation de la cellule cliquée */
-            int index = row * grid_cols + col;  // Index linéaire dans le tableau
-            env->cell_rotations[index] = (env->cell_rotations[index] + 90) % 360;
+      
         }
     }
 
