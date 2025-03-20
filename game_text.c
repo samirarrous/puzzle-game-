@@ -47,8 +47,8 @@ int main(int argc, char* argv[]) {
     } else if (c == 'y') {
       game_redo(g);
     } else if (c == 'r') {
-      game_delete(g);  // Free the current game before resetting
-      g = game_default();
+        // Free the current game before resetting
+      game_shuffle_orientation(g);
     } else if (c == 'q') {
       game_delete(g);
       printf("Au revoir !\n");

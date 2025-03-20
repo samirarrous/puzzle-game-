@@ -34,7 +34,6 @@ struct Env_t {
     SDL_Texture *corner;
     SDL_Texture *cross;
           // Texture de Mario (ou autre image)
-    int *cell_rotations;    // Tableau des rotations (en degrés) pour chaque cellule
 };
 
 typedef struct Env_t Env;
@@ -125,27 +124,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
         return NULL;
     }
 
-    /* Initialiser les rotations des cellules */
-    int grid_rows = game_nb_rows(env->g);    // Nombre de lignes
-    int grid_cols = game_nb_cols(env->g);    // Nombre de colonnes
-    env->cell_rotations = malloc(grid_rows * grid_cols * sizeof(int));
-    if (!env->cell_rotations) {
-        fprintf(stderr, "Failed to allocate memory for cell rotations.\n");
-        SDL_DestroyTexture(env->background);
-        SDL_DestroyTexture(env->endp);
-        SDL_DestroyTexture(env->seg);
-        SDL_DestroyTexture(env->end);
-        SDL_DestroyTexture(env->t);
-        SDL_DestroyTexture(env->corner);
-        SDL_DestroyTexture(env->cross);
-        free(env);
-        return NULL;
-    }
-
-    for (int i = 0; i < grid_rows * grid_cols; i++) {
-        env->cell_rotations[i] = 0;  // Initialiser toutes les rotations à 0
-    }
-
+ 
     return env;
 }
 /* **************************************************************** */
@@ -187,7 +166,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
             SDL_RenderDrawRect(ren, &cell);
 
             /* Appliquer la rotation spécifique à la cellule */
-            int index = i * grid_cols + j;  // Index linéaire dans le tableau
+            
             int orientation = game_get_piece_orientation(env -> g,i,j);
             int shape = game_get_piece_shape(env->g,i,j);
             switch (shape)
@@ -251,9 +230,35 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 
       
         }
+    
+    } else if (e->type == SDL_KEYDOWN) {
+        switch (e->key.keysym.sym) {
+            case SDLK_z:
+            game_undo(env->g);
+            break;
+            case SDLK_r:
+            game_shuffle_orientation(env->g);
+            break;
+            case SDLK_y:
+            game_redo(env->g);
+            break;  
+            case SDLK_s:
+            char filename[256];
+            if (scanf("%255s", filename) != 1) {  // Ensure a string is read
+            printf("Erreur lors de la saisie du nom de fichier.\n");
+            
+            break;
+            case SDLK_ESCAPE:
+            return true;
+            break;
+            
+        }
+
     }
 
-    return false;
+    
+}
+return false;
 }
 
 /* **************************************************************** */
@@ -271,8 +276,6 @@ void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     if (env->corner) SDL_DestroyTexture(env->corner);
     if (env->cross) SDL_DestroyTexture(env->cross);
 
-    /* Libérer le tableau des rotations */
-    if (env->cell_rotations) free(env->cell_rotations);
 
     /* Libérer l'état du jeu */
     if (env->g) game_delete(env->g);
