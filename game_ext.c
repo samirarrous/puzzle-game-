@@ -177,48 +177,47 @@ void game_undo(game g) {
  * coup dans la pile des coups annulés.
  */
 void game_redo(game g) {
-  if (g == NULL || g->toredo == NULL) {
-    fprintf(stderr, "Aucun coup à rejouer\n");
-    return;
+  if (g == NULL || queue_is_empty(g->toredo)) {
+      fprintf(stderr, "Aucun coup à rejouer\n");
+      return;
   }
 
   // Récupération du dernier coup annulé.
   move *last_undone_move = queue_pop_head(g->toredo);
   if (last_undone_move == NULL) {
-    fprintf(stderr, "Erreur : aucun coup disponible\n");
-    return;
+      fprintf(stderr, "Erreur : aucun coup disponible\n");
+      return;
   }
 
   // Vérification de la validité des indices du mouvement.
   if (last_undone_move->i >= game_nb_rows(g) ||
-      last_undone_move->j >= game_nb_cols(g) || last_undone_move->i < 0 ||
-      last_undone_move->j < 0) {
-    fprintf(stderr, "Erreur : indices de mouvement invalides\n");
-    free(last_undone_move);  // Libération de `last_undone_move` en cas d'erreur
-                             // d'indice.
-    return;
+      last_undone_move->j >= game_nb_cols(g) ||
+      last_undone_move->i < 0 || last_undone_move->j < 0) {
+      fprintf(stderr, "Erreur : indices de mouvement invalides\n");
+      free(last_undone_move);  // Libération en cas d'indices invalides
+      return;
   }
 
-  // Création d'un mouvement pour sauvegarder l'état avant restauration.
+  // Création d'un mouvement pour sauvegarder l'état actuel.
   move *undo_move = malloc(sizeof(move));
   if (undo_move == NULL) {
-    fprintf(stderr, "Erreur d'allocation mémoire\n");
-    free(last_undone_move);  // Libération de `last_undone_move` en cas d'erreur
-                             // d'allocation.
-    exit(EXIT_FAILURE);
+      fprintf(stderr, "Erreur d'allocation mémoire\n");
+      free(last_undone_move);  // Libération en cas d'échec d'allocation
+      exit(EXIT_FAILURE);
   }
 
+  // Enregistrement de l'état actuel dans `undo_move`.
   undo_move->i = last_undone_move->i;
   undo_move->j = last_undone_move->j;
   undo_move->prevor = g->direction[last_undone_move->i][last_undone_move->j];
 
-  // Mise à jour de l'orientation et enregistrement dans la pile undo.
+  // Mise à jour de l'orientation avec le mouvement annulé.
   g->direction[last_undone_move->i][last_undone_move->j] =
       last_undone_move->prevor;
+
+  // Ajout de `undo_move` à la pile `toundo`.
   queue_push_head(g->toundo, undo_move);
 
-  // Libération des mouvements.
-  free(last_undone_move);  // Libération du mouvement annulé après l'avoir
-                           // refait.
-  free(undo_move);         // Libération du mouvement enregistré dans l'undo.
+  // Libération de `last_undone_move` (si nécessaire).
+  free(last_undone_move);
 }

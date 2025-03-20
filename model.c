@@ -16,16 +16,22 @@
 #define BACKGROUND "res/background.png"
 #define ENDP "res/endp.png"
 #define BOMB "res/bomb.png"
-#define SEG "res/seg.jpg"
-#define END "res/end.jpg"
+#define SEG "res/seg.png"
+#define END "res/end.png"
 #define T "res/t.png"
-#define CORNER "res/corner.jpg"
-#define CROSS "res/cross.jpg"
+#define CORNER "res/corner.png"
+#define CROSS "res/cross.png"
+#define SEGC "res/segc.png"
+
+#define TC "res/tc.png"
+#define CORNERC "res/cornerc.png"
+#define CROSSC "res/crossc.png"
 /* **************************************************************** */
 
 // Définition de la structure Env
 struct Env_t {
     game g;                // État du jeu
+    bool won;              // Indique si le jeu est gagné
     SDL_Texture *background; // Texture d'arrière-plan
     SDL_Texture *endp;
     SDL_Texture *end;
@@ -33,7 +39,12 @@ struct Env_t {
     SDL_Texture *seg;
     SDL_Texture *corner;
     SDL_Texture *cross;
-          // Texture de Mario (ou autre image)
+    SDL_Texture *segc;      // Nouvelle texture pour SEG connecté
+          // Nouvelle texture pour END connecté
+    SDL_Texture *tc;        // Nouvelle texture pour T connecté
+    SDL_Texture *cornerc;   // Nouvelle texture pour CORNER connecté
+    SDL_Texture *crossc;    // Nouvelle texture pour CROSS connecté
+    bool **connected;      // Tableau pour indiquer si une case est connectée
 };
 
 typedef struct Env_t Env;
@@ -52,6 +63,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
         free(env);
         return NULL;
     }
+    env->won = false;
 
     /* Charger les textures */
     env->background = IMG_LoadTexture(ren, BACKGROUND);
@@ -70,75 +82,86 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
     }
 
     env->seg = IMG_LoadTexture(ren, SEG);
-    if (!env->seg) {
-        fprintf(stderr, "IMG_LoadTexture: %s\n", SEG);
-        SDL_DestroyTexture(env->background);
-        SDL_DestroyTexture(env->endp);
-        free(env);
-        return NULL;
-    }
-
     env->end = IMG_LoadTexture(ren, END);
-    if (!env->end) {
-        fprintf(stderr, "IMG_LoadTexture: %s\n", END);
-        SDL_DestroyTexture(env->background);
-        SDL_DestroyTexture(env->endp);
-        SDL_DestroyTexture(env->seg);
-        free(env);
-        return NULL;
-    }
-
     env->t = IMG_LoadTexture(ren, T);
-    if (!env->t) {
-        fprintf(stderr, "IMG_LoadTexture: %s\n", T);
-        SDL_DestroyTexture(env->background);
-        SDL_DestroyTexture(env->endp);
-        SDL_DestroyTexture(env->seg);
-        SDL_DestroyTexture(env->end);
-        free(env);
-        return NULL;
-    }
-
     env->corner = IMG_LoadTexture(ren, CORNER);
-    if (!env->corner) {
-        fprintf(stderr, "IMG_LoadTexture: %s\n", CORNER);
-        SDL_DestroyTexture(env->background);
-        SDL_DestroyTexture(env->endp);
-        SDL_DestroyTexture(env->seg);
-        SDL_DestroyTexture(env->end);
-        SDL_DestroyTexture(env->t);
-        free(env);
-        return NULL;
-    }
-
     env->cross = IMG_LoadTexture(ren, CROSS);
-    if (!env->cross) {
-        fprintf(stderr, "IMG_LoadTexture: %s\n", CROSS);
-        SDL_DestroyTexture(env->background);
-        SDL_DestroyTexture(env->endp);
-        SDL_DestroyTexture(env->seg);
-        SDL_DestroyTexture(env->end);
-        SDL_DestroyTexture(env->t);
-        SDL_DestroyTexture(env->corner);
-        free(env);
+
+    // Charger les nouvelles textures pour les pièces connectées
+    env->segc = IMG_LoadTexture(ren, SEGC);
+    
+    env->tc = IMG_LoadTexture(ren, TC);
+    env->cornerc = IMG_LoadTexture(ren, CORNERC);
+    env->crossc = IMG_LoadTexture(ren, CROSSC);
+
+    // Vérifier si les nouvelles textures ont été chargées correctement
+    if (!env->segc || !env->tc || !env->cornerc || !env->crossc) {
+        fprintf(stderr, "Erreur lors du chargement des textures connectées.\n");
+        clean(win, ren, env); // Nettoyer les ressources déjà allouées
         return NULL;
     }
 
- 
+    // Initialiser le tableau connected
+    uint nb_rows = game_nb_rows(env->g);
+    uint nb_cols = game_nb_cols(env->g);
+    env->connected = malloc(nb_rows * sizeof(bool *));
+    for (uint i = 0; i < nb_rows; i++) {
+        env->connected[i] = calloc(nb_cols, sizeof(bool));
+    }
+
     return env;
 }
 /* **************************************************************** */
+void update_connections(Env *env) {
+    uint nb_rows = game_nb_rows(env->g);
+    uint nb_cols = game_nb_cols(env->g);
 
+    // Réinitialiser le tableau connected
+    for (uint i = 0; i < nb_rows; i++) {
+        for (uint j = 0; j < nb_cols; j++) {
+            if (game_get_piece_shape(env->g, i, j) != ENDPOINT) {
+                env->connected[i][j] = false;
+            } else {
+                env->connected[i][j] = true; // Les endpoints sont toujours connectés
+            }
+        }
+    }
+
+    bool updated;
+    uint ni, nj;
+
+    do {
+        updated = false;
+
+        // Vérifier les connexions entre les cases
+        for (uint i = 0; i < nb_rows; i++) {
+            for (uint j = 0; j < nb_cols; j++) {
+                if (!env->connected[i][j]) { // Ignorer les cases déjà connectées
+                    for (int d = 0; d < 4; d++) {
+                        if (game_get_ajacent_square(env->g, i, j, d, &ni, &nj)) {
+                            if (env->connected[ni][nj] &&
+                                game_check_edge(env->g, i, j, d) == MATCH) {
+                                env->connected[i][j] = true;
+                                updated = true;
+                                break; // Sortir de la boucle des directions
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    } while (updated); // Continuer jusqu'à ce qu'il n'y ait plus de mises à jour
+}
 // Fonction de rendu
 void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     int w, h;
     SDL_GetWindowSize(win, &w, &h);
 
     /* Dessiner l'arrière-plan */
-    SDL_RenderCopy(ren, env->background, NULL, NULL); /* Étirer l'arrière-plan */
+    SDL_RenderCopy(ren, env->background, NULL, NULL);
 
     /* Calculer la taille maximale d'une grille carrée */
-    int grid_size = (w < h) ? w : h;  // Prendre la plus petite dimension
+    int grid_size = (w < h) ? w - 100 : h - 100;  // Prendre la plus petite dimension
     int margin_x = (w - grid_size) / 2;  // Marge horizontale pour centrer
     int margin_y = (h - grid_size) / 2;  // Marge verticale pour centrer
 
@@ -147,7 +170,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     int grid_cols = game_nb_cols(env->g);    // Nombre de colonnes
     int cell_size = grid_size / grid_rows;  // Taille d'une cellule
 
-    /* Dessiner une grille remplie avec des images de Mario */
+    /* Dessiner la grille */
     for (int i = 0; i < grid_rows; i++) {
         for (int j = 0; j < grid_cols; j++) {
             SDL_Rect cell = {
@@ -157,47 +180,61 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
                 .h = cell_size                  // Hauteur de la cellule
             };
 
-            /* Dessiner le fond blanc de la cellule */
-            SDL_SetRenderDrawColor(ren, 255, 255, 255, 255);  // Blanc
-            SDL_RenderFillRect(ren, &cell);
-
-            /* Dessiner le contour noir de la cellule */
-            SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);  // Noir
-            SDL_RenderDrawRect(ren, &cell);
 
             /* Appliquer la rotation spécifique à la cellule */
-            
-            int orientation = game_get_piece_orientation(env -> g,i,j);
-            int shape = game_get_piece_shape(env->g,i,j);
-            switch (shape)
-            {   
-                case 1:
-                SDL_RenderCopyEx(ren, env->end, NULL, &cell, orientation * 90, NULL, SDL_FLIP_NONE);
-                break;
-                case 2:
-                SDL_RenderCopyEx(ren, env->seg, NULL, &cell, orientation * 90, NULL, SDL_FLIP_NONE);
-                break;
-                case 4:
-                SDL_RenderCopyEx(ren, env->t, NULL, &cell, orientation * 90, NULL, SDL_FLIP_NONE);
-                break;
-                case 5:
-                SDL_RenderCopyEx(ren, env->cross, NULL, &cell, orientation * 90, NULL, SDL_FLIP_NONE);
-                break;
-                case 3:
-                SDL_RenderCopyEx(ren, env->corner, NULL, &cell, orientation * 90, NULL, SDL_FLIP_NONE);
-                break;
-            default:
-            SDL_RenderCopyEx(ren, env->endp, NULL, &cell, orientation * 90, NULL, SDL_FLIP_NONE);
-                break;
+            int orientation = game_get_piece_orientation(env->g, i, j);
+            int shape = game_get_piece_shape(env->g, i, j);
+            update_connections(env);
+            // Choisir la texture en fonction de l'état de connexion
+            SDL_Texture *texture = NULL;
+            if (env->connected[i][j]) {
+                switch (shape) {
+                    case 1: texture = env->end; break;  // END connecté
+                    case 2: texture = env->segc; break;  // SEG connecté
+                    case 4: texture = env->tc; break;    // T connecté
+                    case 5: texture = env->crossc; break; // CROSS connecté
+                    case 3: texture = env->cornerc; break; // CORNER connecté
+                    
+                }
+            } else {
+                switch (shape) {
+                    case 1: texture = env->end; break;   // END non connecté
+                    case 2: texture = env->seg; break;   // SEG non connecté
+                    case 4: texture = env->t; break;     // T non connecté
+                    case 5: texture = env->cross; break; // CROSS non connecté
+                    case 3: texture = env->corner; break; // CORNER non connecté
+                    
+                }
             }
-           
+
+            // Dessiner la texture avec la rotation appropriée
+            SDL_RenderCopyEx(ren, texture, NULL, &cell, orientation * 90, NULL, SDL_FLIP_NONE);
         }
     }
 
     /* Réinitialiser la couleur du renderer */
     SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
-}
 
+    /* Si le jeu est gagné, afficher le message de félicitations */
+    if (env->won) {
+        SDL_Color text_color = {255, 255, 255, 255};  // Blanc
+        TTF_Font *font = TTF_OpenFont(FONT, FONTSIZE);
+        if (font) {
+            SDL_Surface *text_surface = TTF_RenderText_Solid(font, "Felicitations ! Vous avez gagne!", text_color);
+            SDL_Texture *text_texture = SDL_CreateTextureFromSurface(ren, text_surface);
+            SDL_Rect text_rect = {
+                .x = w / 2 - text_surface->w / 2,
+                .y = h / 2 - text_surface->h / 2,
+                .w = text_surface->w,
+                .h = text_surface->h
+            };
+            SDL_RenderCopy(ren, text_texture, NULL, &text_rect);
+            SDL_FreeSurface(text_surface);
+            SDL_DestroyTexture(text_texture);
+            TTF_CloseFont(font);
+        }
+    }
+}
 /* **************************************************************** */
 
 // Fonction de traitement des événements
@@ -211,7 +248,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         /* Récupérer les dimensions de la fenêtre et de la grille */
         int w, h;
         SDL_GetWindowSize(win, &w, &h);
-        int grid_size = (w < h) ? w : h;  // Prendre la plus petite dimension
+        int grid_size = (w < h) ? w - 100 : h - 100;  // Prendre la plus petite dimension
         int margin_x = (w - grid_size) / 2;  // Marge horizontale pour centrer
         int margin_y = (h - grid_size) / 2;  // Marge verticale pour centrer
 
@@ -226,6 +263,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         /* Vérifier si le clic est dans les limites de la grille */
         if (col >= 0 && col < grid_cols && row >= 0 && row < grid_rows) {
             game_play_move(env->g,row,col,1);
+            env->won = false;
             game_print(env->g);
 
       
@@ -243,9 +281,11 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
             game_redo(env->g);
             break;  
             case SDLK_s:
-            char filename[256];
-            if (scanf("%255s", filename) != 1) {  // Ensure a string is read
-            printf("Erreur lors de la saisie du nom de fichier.\n");
+            game_save(env->g, "saved.txt");
+            
+            break;
+            case SDLK_f:
+            game_solve(env->g);
             
             break;
             case SDLK_ESCAPE:
@@ -255,9 +295,13 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         }
 
     }
+    if (!env->won && game_won(env->g)) {
+        env->won = true;
+        printf("Félicitations ! Vous avez gagné !\n");
+    }
 
     
-}
+
 return false;
 }
 
@@ -276,6 +320,19 @@ void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     if (env->corner) SDL_DestroyTexture(env->corner);
     if (env->cross) SDL_DestroyTexture(env->cross);
 
+    // Libérer les nouvelles textures
+    if (env->segc) SDL_DestroyTexture(env->segc);
+   
+    if (env->tc) SDL_DestroyTexture(env->tc);
+    if (env->cornerc) SDL_DestroyTexture(env->cornerc);
+    if (env->crossc) SDL_DestroyTexture(env->crossc);
+
+    /* Libérer le tableau connected */
+    uint nb_rows = game_nb_rows(env->g);
+    for (uint i = 0; i < nb_rows; i++) {
+        free(env->connected[i]);
+    }
+    free(env->connected);
 
     /* Libérer l'état du jeu */
     if (env->g) game_delete(env->g);
