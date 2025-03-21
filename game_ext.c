@@ -178,32 +178,32 @@ void game_undo(game g) {
  */
 void game_redo(game g) {
   if (g == NULL || queue_is_empty(g->toredo)) {
-      fprintf(stderr, "Aucun coup à rejouer\n");
-      return;
+    fprintf(stderr, "Aucun coup à rejouer\n");
+    return;
   }
 
   // Récupération du dernier coup annulé.
   move *last_undone_move = queue_pop_head(g->toredo);
   if (last_undone_move == NULL) {
-      fprintf(stderr, "Erreur : aucun coup disponible\n");
-      return;
+    fprintf(stderr, "Erreur : aucun coup disponible\n");
+    return;
   }
 
   // Vérification de la validité des indices du mouvement.
   if (last_undone_move->i >= game_nb_rows(g) ||
-      last_undone_move->j >= game_nb_cols(g) ||
-      last_undone_move->i < 0 || last_undone_move->j < 0) {
-      fprintf(stderr, "Erreur : indices de mouvement invalides\n");
-      free(last_undone_move);  // Libération en cas d'indices invalides
-      return;
+      last_undone_move->j >= game_nb_cols(g) || last_undone_move->i < 0 ||
+      last_undone_move->j < 0) {
+    fprintf(stderr, "Erreur : indices de mouvement invalides\n");
+    free(last_undone_move);  // Libération en cas d'indices invalides
+    return;
   }
 
   // Création d'un mouvement pour sauvegarder l'état actuel.
   move *undo_move = malloc(sizeof(move));
   if (undo_move == NULL) {
-      fprintf(stderr, "Erreur d'allocation mémoire\n");
-      free(last_undone_move);  // Libération en cas d'échec d'allocation
-      exit(EXIT_FAILURE);
+    fprintf(stderr, "Erreur d'allocation mémoire\n");
+    free(last_undone_move);  // Libération en cas d'échec d'allocation
+    exit(EXIT_FAILURE);
   }
 
   // Enregistrement de l'état actuel dans `undo_move`.

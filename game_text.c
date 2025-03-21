@@ -47,7 +47,7 @@ int main(int argc, char* argv[]) {
     } else if (c == 'y') {
       game_redo(g);
     } else if (c == 'r') {
-        // Free the current game before resetting
+      // Free the current game before resetting
       game_shuffle_orientation(g);
     } else if (c == 'q') {
       game_delete(g);
@@ -64,15 +64,14 @@ int main(int argc, char* argv[]) {
       } else if (c == 'a') {
         game_play_move(g, i, j, -1);
       }
-    }  else if (c == 's') {
+    } else if (c == 's') {
       char filename[256];
       if (scanf("%255s", filename) == 1) {  // Ensure a string is read
-          printf("Erreur lors de la saisie du nom de fichier.\n");
-          game_save(g,filename); 
-          continue;
+        printf("Erreur lors de la saisie du nom de fichier.\n");
+        game_save(g, filename);
+        continue;
       }
       printf("Partie sauvegardée dans '%s'.\n", filename);
-  
 
     } else {
       printf("Commande inconnue. Veuillez réessayer.\n");
