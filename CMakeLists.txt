@@ -29,10 +29,8 @@ add_executable(game_test_saarous game_test_saarous.c)
 add_executable(game_test_mamontet game_test_mamontet.c)
 add_executable(game_test_keslimani game_test_keslimani.c)
 
-add_executable(demo main.c demo.c )
-target_link_libraries(demo ${SDL2_ALL_LIBS} m game)
-add_executable(model main.c model.c)
-target_link_libraries(model ${SDL2_ALL_LIBS} m game)
+add_executable(game_sdl main.c game_sdl.c)
+target_link_libraries(game_sdl ${SDL2_ALL_LIBS} m game)
 
 add_test(test_mamontet_dummy ./game_test_mamontet dummy)
 add_test(test_mamontet_get_piece_orientation ./game_test_mamontet test_game_get_piece_orientation)
