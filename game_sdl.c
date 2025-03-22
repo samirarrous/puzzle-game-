@@ -32,7 +32,7 @@
 // Définition de la structure Env
 struct Env_t {
   game g;                   // État du jeu
-  bool won;                 // Indique si le jeu est gagné
+                            // Indique si le jeu est gagné
   SDL_Texture *background;  // Texture d'arrière-plan
   SDL_Texture *endp;
   SDL_Texture *end;
@@ -65,7 +65,6 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
     free(env);
     return NULL;
   }
-  env->won = false;
 
   /* Charger les textures */
   env->background = IMG_LoadTexture(ren, BACKGROUND);
@@ -264,7 +263,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
 
   /* Si le jeu est gagné, afficher le message de félicitations */
-  if (env->won) {
+  if (game_won(env->g)) {
     SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(ren, 0, 0, 0, 200);
     SDL_Rect help_bg = {w / 6, h / 6, 2 * w / 3, 2 * h / 3};
@@ -428,8 +427,8 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
       /* Vérifier si les indices sont valides */
       if (col >= 0 && col < grid_cols && row >= 0 && row < grid_rows) {
         game_play_move(env->g, row, col, 1);
-        env->won =
-            game_won(env->g);  // Mettre à jour l'état de victoire immédiatement
+
+        // Mettre à jour l'état de victoire immédiatement
         game_print(env->g);
       }
     }
@@ -437,15 +436,15 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
     switch (e->key.keysym.sym) {
       case SDLK_z:
         game_undo(env->g);
-        env->won = game_won(env->g);  // Mettre à jour l'état de victoire
+        // Mettre à jour l'état de victoire
         break;
       case SDLK_r:
         game_shuffle_orientation(env->g);
-        env->won = false;  // Réinitialiser l'état de victoire
+        // Réinitialiser l'état de victoire
         break;
       case SDLK_y:
         game_redo(env->g);
-        env->won = game_won(env->g);  // Mettre à jour l'état de victoire
+        // Mettre à jour l'état de victoire
         break;
       case SDLK_s:
         game_save(env->g, "saved.txt");
@@ -453,7 +452,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         break;
       case SDLK_f:
         game_solve(env->g);
-        env->won = game_won(env->g);  // Mettre à jour l'état de victoire
+        // Mettre à jour l'état de victoire
         break;
       case SDLK_ESCAPE:
         return true;

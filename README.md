@@ -1,16 +1,13 @@
-#Description project
-
-
-#Authors
-    -Montet Matthys
-    -Arous Samir
-    -Sidali Imane
-    -SLIMANI Kenza
-
-# Projet Jeu de Connexions
+# Jeu de Connexions
 
 ## Description
 Ce projet implémente un jeu de puzzle basé sur une grille où les joueurs doivent connecter différentes pièces pour créer un réseau complet. Le jeu est composé de différentes pièces (segments, coins, jonctions en T, etc.) qui peuvent être tournées pour former des connexions continues.
+
+## Authors
+- Montet Matthys
+- Arous Samir
+- Sidali Imane
+- SLIMANI Kenza
 
 ## Fonctionnalités
 - Différents types de pièces :
@@ -115,10 +112,8 @@ Le jeu implémente une gestion appropriée de la mémoire avec :
 - Libération de toutes les ressources
 - Prévention des fuites mémoire
 - Nettoyage correct de l'historique des coups
-Voici une version mise à jour de la description du projet incluant les détails sur l'interface graphique et le concept des tuyaux (pipes) :
 
-
-**## Interface Graphique**
+## Interface Graphique
 L'interface graphique utilise SDL2 pour afficher :
 - Une fenêtre principale contenant la grille de jeu
 - Des textures pour chaque type de pièce (vides, terminaux, segments, coins, T, croix)
@@ -132,104 +127,88 @@ Les fonctionnalités incluent :
 - Affichage visuel du flux d'eau passant par les tuyaux connectés
 - Centrage automatique de la grille selon la taille de la fenêtre
 
-**## Concept de Jeu**
+## Concept de Jeu
 Le jeu consiste à connecter des tuyaux (pipes) pour permettre à l'eau de circuler entre les points d'extrémités :
 - Les extrémités (end points) sont les sources/puits d'eau
 - L'eau ne passe que par les tuyaux correctement connectés
 - Les tuyaux doivent former un réseau continu sans fuites
 - L'objectif est de connecter toutes les extrémités ensemble
 
-**## Nouvelles Fonctionnalités**
+## Nouvelles Fonctionnalités
 - Visualisation du passage de l'eau avec coloration des tuyaux connectés
 - Animation du flux d'eau dans les tuyaux
 - Icônes spécifiques pour les extrémités et tuyaux actifs
 - Fenêtre d'instructions accessibles via bouton "help"
 
-**## Modifications Structure Projet**
+## Modifications Structure Projet
 Ajout des fichiers:
 - `graphics.c` : Gestion de l'interface graphique SDL2
 - `textures.c` : Chargement et gestion des textures
 - `events.c` : Gestion des événements utilisateurs
 - `render.c` : Fonctions de rendu
 
-**## Règles du Jeu Mises à Jour**
+## Règles du Jeu Mises à Jour
 1. Connecter tous les points d'extrémités via des tuyaux
 2. Former un réseau continu sans fuites
 3. Permettre à l'eau de circuler librement entre toutes les extrémités
 4. Utiliser toutes les pièces nécessaires
-Éléments Visuels  
 
-    Grille de jeu  : La grille est affichée au centre de la fenêtre, avec chaque cellule représentant une pièce (vide, terminale, segment, coin, T, croix, etc.).
-    Textures des pièces  : Chaque type de pièce a une texture unique qui change en fonction de son orientation.
-    Fond d'écran personnalisé  : Un arrière-plan décoratif est utilisé pour améliorer l'esthétique.
-    Icône d'aide  : Une icône "help" en haut à gauche permet d'accéder aux instructions du jeu.
-    Messages de victoire  : Lorsque le joueur réussit à connecter toutes les extrémités, un message de félicitations s'affiche.
-     
+## Éléments Visuels
+- Grille de jeu : La grille est affichée au centre de la fenêtre, avec chaque cellule représentant une pièce (vide, terminale, segment, coin, T, croix, etc.).
+- Textures des pièces : Chaque type de pièce a une texture unique qui change en fonction de son orientation.
+- Fond d'écran personnalisé : Un arrière-plan décoratif est utilisé pour améliorer l'esthétique.
+- Icône d'aide : Une icône "help" en haut à gauche permet d'accéder aux instructions du jeu.
+- Messages de victoire : Lorsque le joueur réussit à connecter toutes les extrémités, un message de félicitations s'affiche.
 
-Interactions Utilisateur  
+## Interactions Utilisateur
+Voici comment interagir avec l'interface graphique pour jouer au jeu :
 
-Voici comment interagir avec l'interface graphique pour jouer au jeu : 
+- Rotation des pièces : 
+  - Cliquez sur une pièce pour la faire pivoter dans le sens horaire.
+  - Les pièces se réorientent automatiquement pour tenter de former des connexions valides.
 
-    Rotation des pièces  : 
-        Cliquez sur une pièce pour la faire pivoter dans le sens horaire.
-        Les pièces se réorientent automatiquement pour tenter de former des connexions valides.
-         
+- Affichage des connexions : 
+  - Les tuyaux correctement connectés sont mis en évidence par une coloration spécifique (par exemple, en bleu pour représenter l'eau).
+  - Les pièces non connectées ou mal orientées restent neutres.
 
-    Affichage des connexions  : 
-        Les tuyaux correctement connectés sont mis en évidence par une coloration spécifique (par exemple, en bleu pour représenter l'eau).
-        Les pièces non connectées ou mal orientées restent neutres.
-         
+- Animation du flux d'eau : 
+  - Lorsque des tuyaux sont correctement connectés, une animation montre le passage de l'eau à travers ces tuyaux.
+  - Cette visualisation aide les joueurs à comprendre l'état actuel du réseau.
 
-    Animation du flux d'eau  : 
-        Lorsque des tuyaux sont correctement connectés, une animation montre le passage de l'eau à travers ces tuyaux.
-        Cette visualisation aide les joueurs à comprendre l'état actuel du réseau.
-         
+- Bouton "Help" : 
+  - Cliquez sur l'icône "help" en haut à gauche pour ouvrir une fenêtre d'instructions.
+  - La fenêtre d'aide contient des explications claires sur les règles du jeu et les commandes disponibles.
 
-    Bouton "Help"  : 
-        Cliquez sur l'icône "help" en haut à gauche pour ouvrir une fenêtre d'instructions.
-        La fenêtre d'aide contient des explications claires sur les règles du jeu et les commandes disponibles.
-         
+- Détection des clics : 
+  - Les clics sur les pièces sont détectés avec précision grâce à des calculs dynamiques basés sur la taille de la grille et des cellules.
+  - Les marges autour de la grille garantissent que les interactions restent fluides et intuitives.
 
-    Détection des clics  : 
-        Les clics sur les pièces sont détectés avec précision grâce à des calculs dynamiques basés sur la taille de la grille et des cellules.
-        Les marges autour de la grille garantissent que les interactions restent fluides et intuitives.
-         
+- Commandes clavier : 
+  - Z : Annuler le dernier coup.
+  - Y : Refaire le dernier coup annulé.
+  - R : Mélanger aléatoirement l'orientation des pièces.
+  - S : Sauvegarder la partie actuelle.
+  - F : Résoudre automatiquement la grille.
+  - Échap : Quitter le jeu.
 
-    Commandes clavier  : 
-        Z  : Annuler le dernier coup.
-        Y  : Refaire le dernier coup annulé.
-        R  : Mélanger aléatoirement l'orientation des pièces.
-        S  : Sauvegarder la partie actuelle.
-        F  : Résoudre automatiquement la grille.
-        Échap  : Quitter le jeu.
-         
+- Centrage automatique : 
+  - La grille est toujours centrée dans la fenêtre, même si elle n'est pas carrée.
+  - Les dimensions des cellules et les marges sont recalculées dynamiquement en fonction de la taille de la fenêtre.
 
-    Centrage automatique  : 
-        La grille est toujours centrée dans la fenêtre, même si elle n'est pas carrée.
-        Les dimensions des cellules et les marges sont recalculées dynamiquement en fonction de la taille de la fenêtre.
-         
+- Vérification des conditions de victoire : 
+  - Lorsque toutes les extrémités sont connectées via des tuyaux valides, un message de félicitations apparaît à l'écran.
+  - Le jeu vérifie automatiquement si toutes les connexions sont correctes après chaque mouvement.
 
-    Vérification des conditions de victoire  : 
-        Lorsque toutes les extrémités sont connectées via des tuyaux valides, un message de félicitations apparaît à l'écran.
-        Le jeu vérifie automatiquement si toutes les connexions sont correctes après chaque mouvement.
-         
-     
+## Exemple d'Interaction
+- Démarrage du jeu : 
+  - Lorsque vous lancez le jeu, une grille est affichée avec des pièces disposées aléatoirement.
+  - Les extrémités (sources/puits d'eau) sont mises en évidence.
 
-Exemple d'Interaction  
+- Jouer une partie : 
+  - Cliquez sur une pièce pour la faire pivoter.
+  - Observez les connexions se former ou se rompre en temps réel.
+  - Utilisez les commandes clavier pour annuler, refaire, ou résoudre la grille.
 
-    Démarrage du jeu  : 
-        Lorsque vous lancez le jeu, une grille est affichée avec des pièces disposées aléatoirement.
-        Les extrémités (sources/puits d'eau) sont mises en évidence.
-         
-
-    Jouer une partie  : 
-        Cliquez sur une pièce pour la faire pivoter.
-        Observez les connexions se former ou se rompre en temps réel.
-        Utilisez les commandes clavier pour annuler, refaire, ou résoudre la grille.
-         
-
-    Victoire  : 
-        Lorsque toutes les extrémités sont connectées, une animation montre le flux d'eau parcourant le réseau.
-        Un message "Félicitations !" apparaît à l'écran.
-         
-     
+- Victoire : 
+  - Lorsque toutes les extrémités sont connectées, une animation montre le flux d'eau parcourant le réseau.
+  - Un message "Félicitations !" apparaît à l'écran.
