@@ -12,7 +12,7 @@
 
 
 /**
- * Programme principal de SDL2.
+ * Programme principal de SDL2:
  * 
  * - Initialise SDL2 et ses extensions (SDL_image pour le support PNG, SDL_ttf pour les polices).
  * - Crée une fenêtre et un rendu graphique.
