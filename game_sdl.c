@@ -19,7 +19,7 @@
 #define ENDP "res/endp.png"
 #define BOMB "res/bomb.png"
 #define SEG "res/seg.png"
-#define END "res/end.png"
+#define END "res/endp.png"
 #define T "res/t.png"
 #define CORNER "res/corner.png"
 #define CROSS "res/cross.png"
@@ -274,8 +274,6 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
   /* Réinitialiser la couleur du renderer */
   SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
-
-  /* Si le jeu est gagné, afficher le message de félicitations */
   if (game_won(env->g)) {
       SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
       SDL_SetRenderDrawColor(ren, 0, 0, 0, 200);

@@ -10,6 +10,24 @@
 
 /* **************************************************************** */
 
+
+/**
+ * Programme principal de SDL2:
+ * 
+ * - Initialise SDL2 et ses extensions (SDL_image pour le support PNG, SDL_ttf pour les polices).
+ * - Crée une fenêtre et un rendu graphique.
+ * - Initialise l'environnement spécifique à l'application.
+ * - Boucle principale :
+ *   - Gère les événements utilisateur (fermeture de la fenêtre, interactions...).
+ *   - Efface l'écran et le remplit avec un fond gris.
+ *   - Dessine les éléments du jeu ou de l'application.
+ *   - Met à jour l'affichage avec SDL_RenderPresent().
+ *   - Ajoute un délai pour contrôler la vitesse de rafraîchissement.
+ * - Nettoie les ressources utilisées avant de quitter (fenêtre, rendu, SDL).
+ * - Retourne EXIT_SUCCESS une fois le programme terminé proprement.
+ */
+
+
 int main(int argc, char* argv[]) {
   /* initialize SDL2 and some extensions */
   if (SDL_Init(SDL_INIT_VIDEO) != 0)
