@@ -7,12 +7,10 @@
 #include "game_tools.h"
 #include "queue.h"
 
-
-
 /**
  * Programme principal du jeu :
- * 
- * - Charge une partie à partir d'un fichier si un argument est fourni, 
+ *
+ * - Charge une partie à partir d'un fichier si un argument est fourni,
  *   sinon initialise une partie par défaut.
  * - Boucle principale du jeu :
  *   - Affiche l'état actuel de la grille.
@@ -20,13 +18,14 @@
  *     - 'h' : Affiche l'aide des commandes disponibles.
  *     - 'r' : Réinitialise la grille en mélangeant les pièces.
  *     - 'q' : Quitte le jeu et libère la mémoire.
- *     - 'c' / 'a' : Tourne une pièce aux coordonnées fournies (sens horaire / antihoraire).
+ *     - 'c' / 'a' : Tourne une pièce aux coordonnées fournies (sens horaire /
+ * antihoraire).
  *     - 'z' / 'y' : Annule / refait le dernier coup.
  *     - 's' : Sauvegarde la partie dans un fichier.
- * - Termine lorsque le joueur gagne en connectant correctement toutes les pièces.
+ * - Termine lorsque le joueur gagne en connectant correctement toutes les
+ * pièces.
  * - Affiche un message de victoire et libère la mémoire avant de quitter.
  */
-
 
 int main(int argc, char* argv[]) {
   game g;

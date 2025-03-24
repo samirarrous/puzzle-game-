@@ -7,7 +7,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-typedef struct Env_t Env; // Structure contenant l'état de l'application
+typedef struct Env_t Env;  // Structure contenant l'état de l'application
 
 /* **************************************************************** */
 
@@ -37,16 +37,16 @@ typedef struct Env_t Env; // Structure contenant l'état de l'application
 /* **************************************************************** */
 
 // Définition des constantes pour l'application
-#define APP_NAME "SDL2 Demo"   // Nom de l'application
-#define SCREEN_WIDTH 600       // Largeur de la fenêtre
-#define SCREEN_HEIGHT 600      // Hauteur de la fenêtre
-#define DELAY 100              // Délai entre les rafraîchissements en ms
+#define APP_NAME "SDL2 Demo"  // Nom de l'application
+#define SCREEN_WIDTH 600      // Largeur de la fenêtre
+#define SCREEN_HEIGHT 600     // Hauteur de la fenêtre
+#define DELAY 100             // Délai entre les rafraîchissements en ms
 
 /* **************************************************************** */
 
 /**
  * @brief Initialise l'environnement de l'application.
- * 
+ *
  * @param win Pointeur sur la fenêtre SDL
  * @param ren Pointeur sur le renderer SDL
  * @param argc Nombre d'arguments de la ligne de commande
@@ -57,7 +57,7 @@ Env* init(SDL_Window* win, SDL_Renderer* ren, int argc, char* argv[]);
 
 /**
  * @brief Effectue le rendu de la scène.
- * 
+ *
  * @param win Pointeur sur la fenêtre SDL
  * @param ren Pointeur sur le renderer SDL
  * @param env Pointeur vers la structure contenant l'état de l'application
@@ -66,7 +66,7 @@ void render(SDL_Window* win, SDL_Renderer* ren, Env* env);
 
 /**
  * @brief Nettoie et libère les ressources allouées.
- * 
+ *
  * @param win Pointeur sur la fenêtre SDL
  * @param ren Pointeur sur le renderer SDL
  * @param env Pointeur vers la structure contenant l'état de l'application
@@ -75,7 +75,7 @@ void clean(SDL_Window* win, SDL_Renderer* ren, Env* env);
 
 /**
  * @brief Traite les événements utilisateur et met à jour l'état du programme.
- * 
+ *
  * @param win Pointeur sur la fenêtre SDL
  * @param ren Pointeur sur le renderer SDL
  * @param env Pointeur vers la structure contenant l'état de l'application

@@ -10,7 +10,6 @@
 #include "game_ext.h"
 #include "game_struct.h"
 
-
 /**
  * Crée une nouvelle instance de jeu, alloue la mémoire nécessaire pour les
  * structures, initialise les formes et orientations des pièces, et gère les cas
@@ -100,9 +99,6 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
   return g;
 }
 
-
-
-
 /**
  * Crée une instance de jeu vide en utilisant des valeurs par défaut pour les
  * formes et orientations.
@@ -110,9 +106,6 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
 game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   return game_new_ext(nb_rows, nb_cols, NULL, NULL, wrapping);
 }
-
-
-
 
 /**
  * Retourne si le jeu utilise le mode wrapping ou non.
@@ -124,8 +117,6 @@ bool game_is_wrapping(cgame g) {
   return g->wrapping;
 }
 
-
-
 /**
  * Retourne le nombre de colonnes du jeu.
  */
@@ -136,8 +127,6 @@ uint game_nb_cols(cgame g) {
   return g->nb_cols;
 }
 
-
-
 /**
  * Retourne le nombre de lignes du jeu.
  */
@@ -147,9 +136,6 @@ uint game_nb_rows(cgame g) {
   }
   return g->nb_rows;
 }
-
-
-
 
 /**
  * Annule le dernier coup effectué, restaure l'état précédent et enregistre ce
@@ -185,10 +171,6 @@ void game_undo(game g) {
   // Libération du mouvement précédent.
   free(last_move);  // Libération de `last_move` après avoir effectué l'undo.
 }
-
-
-
-
 
 /**
  * Rejoue le dernier coup annulé, restaure l'état précédent et enregistre ce
