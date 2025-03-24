@@ -1,3 +1,4 @@
+
 #include "game_sdl.h"
 
 #include <SDL.h>
@@ -6,7 +7,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-
+#include <time.h>
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
@@ -70,14 +71,6 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->background = IMG_LoadTexture(ren, BACKGROUND);
   if (!env->background) {
     fprintf(stderr, "IMG_LoadTexture: %s\n", BACKGROUND);
-    free(env);
-    return NULL;
-  }
-
-  env->endp = IMG_LoadTexture(ren, ENDP);
-  if (!env->endp) {
-    fprintf(stderr, "IMG_LoadTexture: %s\n", ENDP);
-    SDL_DestroyTexture(env->background);
     free(env);
     return NULL;
   }
@@ -175,9 +168,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
   /* Définir la taille maximale de la grille (80% de la fenêtre) */
   float margin_ratio = 0.1;  // 10 % de marge de chaque côté
-  int grid_size =
-      (int)((w < h ? w : h) *
-            (1.0 - 2 * margin_ratio));  // Taille maximale de la grille
+  int grid_size = (int)((w < h ? w : h) * (1.0 - 2 * margin_ratio));  // Taille maximale de la grille
 
   /* Définir les dimensions de la grille */
   int grid_rows = game_nb_rows(env->g);  // Nombre de lignes
@@ -193,177 +184,224 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   // Calculer les marges pour centrer la grille
   int margin_x = (w - grid_width) / 2;   // Marge horizontale
   int margin_y = (h - grid_height) / 2;  // Marge verticale
-  SDL_Rect help_rect = {
-      cell_size / 100, cell_size / 100, cell_size,
-      cell_size / 1.5};  // Position et taille fixes pour l'icône d'aide
+
+  SDL_Rect help_rect = {0, 0, w / 6, w / 8};  // Position et taille fixes pour l'icône d'aide
   SDL_RenderCopy(ren, env->help, NULL, &help_rect);
 
   /* Dessiner la grille */
   for (int i = 0; i < grid_rows; i++) {
-    for (int j = 0; j < grid_cols; j++) {
-      SDL_Rect cell = {
-          .x = margin_x + j * cell_size,  // Position x de la cellule
-          .y = margin_y + i * cell_size,  // Position y de la cellule
-          .w = cell_size,                 // Largeur de la cellule
-          .h = cell_size                  // Hauteur de la cellule
-      };
+      for (int j = 0; j < grid_cols; j++) {
+          SDL_Rect cell = {
+              .x = margin_x + j * cell_size,  // Position x de la cellule
+              .y = margin_y + i * cell_size,  // Position y de la cellule
+              .w = cell_size,                 // Largeur de la cellule
+              .h = cell_size                  // Hauteur de la cellule
+          };
 
-      /* Appliquer la rotation spécifique à la cellule */
-      int orientation = game_get_piece_orientation(env->g, i, j);
-      int shape = game_get_piece_shape(env->g, i, j);
-      update_connections(env);
+          /* Appliquer la rotation spécifique à la cellule */
+          int orientation = game_get_piece_orientation(env->g, i, j);
+          int shape = game_get_piece_shape(env->g, i, j);
+          update_connections(env);
 
-      // Choisir la texture en fonction de l'état de connexion
-      SDL_Texture *texture = NULL;
-      if (env->connected[i][j]) {
-        switch (shape) {
-          case 1:
-            texture = env->end;
-            break;  // END connecté
-          case 2:
-            texture = env->segc;
-            break;  // SEG connecté
-          case 4:
-            texture = env->tc;
-            break;  // T connecté
-          case 5:
-            texture = env->crossc;
-            break;  // CROSS connecté
-          case 3:
-            texture = env->cornerc;
-            break;  // CORNER connecté
-        }
-      } else {
-        switch (shape) {
-          case 1:
-            texture = env->end;
-            break;  // END non connecté
-          case 2:
-            texture = env->seg;
-            break;  // SEG non connecté
-          case 4:
-            texture = env->t;
-            break;  // T non connecté
-          case 5:
-            texture = env->cross;
-            break;  // CROSS non connecté
-          case 3:
-            texture = env->corner;
-            break;  // CORNER non connecté
-        }
+          // Choisir la texture en fonction de l'état de connexion
+          SDL_Texture *texture = NULL;
+          if (env->connected[i][j]) {
+              switch (shape) {
+                  case 1: texture = env->end; break;  // END connecté
+                  case 2: texture = env->segc; break;  // SEG connecté
+                  case 4: texture = env->tc; break;  // T connecté
+                  case 5: texture = env->crossc; break;  // CROSS connecté
+                  case 3: texture = env->cornerc; break;  // CORNER connecté
+              }
+          } else {
+              switch (shape) {
+                  case 1: texture = env->end; break;  // END non connecté
+                  case 2: texture = env->seg; break;  // SEG non connecté
+                  case 4: texture = env->t; break;  // T non connecté
+                  case 5: texture = env->cross; break;  // CROSS non connecté
+                  case 3: texture = env->corner; break;  // CORNER non connecté
+              }
+          }
+
+          // Dessiner la texture avec la rotation appropriée
+          SDL_RenderCopyEx(ren, texture, NULL, &cell, orientation * 90, NULL, SDL_FLIP_NONE);
       }
-
-      // Dessiner la texture avec la rotation appropriée
-      SDL_RenderCopyEx(ren, texture, NULL, &cell, orientation * 90, NULL,
-                       SDL_FLIP_NONE);
-    }
   }
+
+  // Charger la police pour le texte "Wrapping" ou "No Wrapping"
+  TTF_Font *font_wrapping = TTF_OpenFont(FONT, h / 20);  // Taille ajustable
+  if (!font_wrapping) {
+      fprintf(stderr, "Erreur lors du chargement de la police : %s\n", TTF_GetError());
+      return;
+  }
+
+  // Définir la couleur du texte (blanc)
+  SDL_Color text_color = {255, 255, 255, 255};
+
+  // Créer une surface pour le texte en fonction de l'état de wrapping
+  const char *text_to_display = game_is_wrapping(env->g) ? "Wrapping" : "No Wrapping";
+  SDL_Surface *wrapping_surface = TTF_RenderText_Blended(font_wrapping, text_to_display, text_color);
+  if (!wrapping_surface) {
+      fprintf(stderr, "Erreur lors de la création de la surface : %s\n", TTF_GetError());
+      TTF_CloseFont(font_wrapping);
+      return;
+  }
+
+  // Créer une texture à partir de la surface
+  SDL_Texture *wrapping_texture = SDL_CreateTextureFromSurface(ren, wrapping_surface);
+  if (!wrapping_texture) {
+      fprintf(stderr, "Erreur lors de la création de la texture : %s\n", SDL_GetError());
+      SDL_FreeSurface(wrapping_surface);
+      TTF_CloseFont(font_wrapping);
+      return;
+  }
+
+  // Calculer la position pour centrer le texte en haut de l'écran
+  SDL_Rect wrapping_rect = {
+      .x = w / 2 - wrapping_surface->w / 2,  // Centré horizontalement
+      .y = 10,                               // Position en haut (avec un petit décalage)
+      .w = wrapping_surface->w,
+      .h = wrapping_surface->h
+  };
+
+  // Afficher le texte ("Wrapping" ou "No Wrapping")
+  SDL_RenderCopy(ren, wrapping_texture, NULL, &wrapping_rect);
+
+  // Libérer les ressources
+  SDL_DestroyTexture(wrapping_texture);
+  SDL_FreeSurface(wrapping_surface);
+  TTF_CloseFont(font_wrapping);
 
   /* Réinitialiser la couleur du renderer */
   SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
 
   /* Si le jeu est gagné, afficher le message de félicitations */
   if (game_won(env->g)) {
-    SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
-    SDL_SetRenderDrawColor(ren, 0, 0, 0, 200);
-    SDL_Rect help_bg = {w / 6, h / 6, 2 * w / 3, 2 * h / 3};
-    SDL_RenderFillRect(ren, &help_bg);
-    SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
-    SDL_Color text_color = {255, 255, 255, 255};  // Blanc
-    TTF_Font *font = TTF_OpenFont(FONT, cell_size / 3);
-    if (font) {
-      SDL_Surface *text_surface =
-          TTF_RenderText_Solid(font, " Vous avez gagne!", text_color);
-      SDL_Texture *text_texture =
-          SDL_CreateTextureFromSurface(ren, text_surface);
-      SDL_Rect text_rect = {.x = w / 2 - text_surface->w / 2,
-                            .y = h / 2 - text_surface->h / 2,
-                            .w = text_surface->w,
-                            .h = text_surface->h};
-      SDL_RenderCopy(ren, text_texture, NULL, &text_rect);
-      SDL_FreeSurface(text_surface);
-      SDL_DestroyTexture(text_texture);
-      TTF_CloseFont(font);
-    }
+      SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
+      SDL_SetRenderDrawColor(ren, 0, 0, 0, 200);
+      SDL_Rect help_bg = {w / 6, h / 6, 2 * w / 3, 2 * w / 3};
+      SDL_RenderFillRect(ren, &help_bg);
+      SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
+
+      // Afficher le titre et les instructions
+      TTF_Font *font_title = TTF_OpenFont(FONT, h / 20);
+      TTF_Font *font_text = TTF_OpenFont(FONT, h / 30);
+      if (font_title && font_text) {
+          SDL_Color text_color = {255, 255, 255, 255};  // Blanc
+
+          // Titre
+          SDL_Surface *title_surface = TTF_RenderText_Solid(font_title, "vous avez gagne !!", text_color);
+          if (title_surface) {
+              SDL_Texture *title_texture = SDL_CreateTextureFromSurface(ren, title_surface);
+              if (title_texture) {
+                  SDL_Rect title_rect = {.x = w / 2 - title_surface->w / 2,
+                                         .y = h / 4.5,
+                                         .w = title_surface->w,
+                                         .h = title_surface->h};
+                  SDL_RenderCopy(ren, title_texture, NULL, &title_rect);
+                  SDL_DestroyTexture(title_texture);
+              }
+              SDL_FreeSurface(title_surface);
+          }
+
+          // Instructions
+          const char *instructions[] = {
+              "  R: rejouer la partie",
+              "  S: Sauvegarder la partie",
+              "  F: Resoudre automatiquement",
+              "  N: nouvelle partie aleatoire",
+              "  ESC: Quitter le jeu"};
+          int y_offset = h / 6 + cell_size;  // Position de départ après le titre
+          for (int i = 0; i < sizeof(instructions) / sizeof(instructions[0]); i++) {
+              SDL_Surface *text_surface = TTF_RenderText_Solid(font_text, instructions[i], text_color);
+              if (text_surface) {
+                  SDL_Texture *text_texture = SDL_CreateTextureFromSurface(ren, text_surface);
+                  if (text_texture) {
+                      SDL_Rect text_rect = {.x = w / 6 + cell_size / 5,
+                                            .y = y_offset,
+                                            .w = text_surface->w,
+                                            .h = text_surface->h};
+                      SDL_RenderCopy(ren, text_texture, NULL, &text_rect);
+                      SDL_DestroyTexture(text_texture);
+                  }
+                  y_offset += text_surface->h + 10;
+                  SDL_FreeSurface(text_surface);
+              }
+          }
+          TTF_CloseFont(font_title);
+          TTF_CloseFont(font_text);
+      }
   }
 
   /* Afficher la fenêtre d'aide si nécessaire */
   if (env->show_help_instructions) {
-    // Créer un fond semi-transparent
-    SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
-    SDL_SetRenderDrawColor(ren, 0, 0, 0, 200);
-    SDL_Rect help_bg = {w / 6, h / 6, 2 * w / 3, 2 * h / 3};
-    SDL_RenderFillRect(ren, &help_bg);
-    SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
+      // Créer un fond semi-transparent
+      SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
+      SDL_SetRenderDrawColor(ren, 0, 0, 0, 200);
+      SDL_Rect help_bg = {w / 6, h / 6, 2 * w / 3, 2 * w / 3};
+      SDL_RenderFillRect(ren, &help_bg);
+      SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
 
-    // Afficher le titre et les instructions
-    TTF_Font *font_title = TTF_OpenFont(FONT, cell_size / 4);
-    TTF_Font *font_text = TTF_OpenFont(FONT, cell_size / 6);
+      // Afficher le titre et les instructions
+      TTF_Font *font_title = TTF_OpenFont(FONT, h / 20);
+      TTF_Font *font_text = TTF_OpenFont(FONT, h / 40);
+      if (font_title && font_text) {
+          SDL_Color text_color = {255, 255, 255, 255};  // Blanc
 
-    if (font_title && font_text) {
-      SDL_Color text_color = {255, 255, 255, 255};  // Blanc
-
-      // Titre
-      SDL_Surface *title_surface =
-          TTF_RenderText_Solid(font_title, "Comment jouer", text_color);
-      if (title_surface) {
-        SDL_Texture *title_texture =
-            SDL_CreateTextureFromSurface(ren, title_surface);
-        if (title_texture) {
-          SDL_Rect title_rect = {.x = w / 2 - title_surface->w / 2,
-                                 .y = h / 6 + 20,
-                                 .w = title_surface->w,
-                                 .h = title_surface->h};
-          SDL_RenderCopy(ren, title_texture, NULL, &title_rect);
-          SDL_DestroyTexture(title_texture);
-        }
-        SDL_FreeSurface(title_surface);
-      }
-
-      // Instructions
-      const char *instructions[] = {
-          "- Cliquez sur une piece pour la faire pivoter",
-          "- Connectez toutes les extremites du reseau",
-          "- Touches clavier:",
-          "  Z: Annuler le dernier mouvement",
-          "  Y: Refaire le mouvement annule",
-          "  R: Melanger l'orientation des pieces",
-          "  S: Sauvegarder la partie",
-          "  F: Resoudre automatiquement",
-          "  ESC: Quitter le jeu",
-          "",
-          "Cliquez n'importe ou pour fermer cette fenetre"};
-
-      int y_offset = h / 6 + cell_size;  // Position de départ après le titre
-
-      for (int i = 0; i < sizeof(instructions) / sizeof(instructions[0]); i++) {
-        SDL_Surface *text_surface =
-            TTF_RenderText_Solid(font_text, instructions[i], text_color);
-        if (text_surface) {
-          SDL_Texture *text_texture =
-              SDL_CreateTextureFromSurface(ren, text_surface);
-          if (text_texture) {
-            SDL_Rect text_rect = {.x = w / 6 + cell_size / 5,
-                                  .y = y_offset,
-                                  .w = text_surface->w,
-                                  .h = text_surface->h};
-            SDL_RenderCopy(ren, text_texture, NULL, &text_rect);
-            SDL_DestroyTexture(text_texture);
+          // Titre
+          SDL_Surface *title_surface = TTF_RenderText_Solid(font_title, "Comment jouer", text_color);
+          if (title_surface) {
+              SDL_Texture *title_texture = SDL_CreateTextureFromSurface(ren, title_surface);
+              if (title_texture) {
+                  SDL_Rect title_rect = {.x = w / 2 - title_surface->w / 2,
+                                         .y = h / 4.5,
+                                         .w = title_surface->w,
+                                         .h = title_surface->h};
+                  SDL_RenderCopy(ren, title_texture, NULL, &title_rect);
+                  SDL_DestroyTexture(title_texture);
+              }
+              SDL_FreeSurface(title_surface);
           }
-          y_offset += text_surface->h + 10;
-          SDL_FreeSurface(text_surface);
-        }
-      }
 
-      TTF_CloseFont(font_title);
-      TTF_CloseFont(font_text);
-    }
+          // Instructions
+          const char *instructions[] = {
+              "- Cliquez sur une piece pour la faire pivoter",
+              "- Connectez toutes les extremites du reseau",
+              "- Touches clavier:",
+              "  Z: Annuler le dernier mouvement",
+              "  Y: Refaire le mouvement annule",
+              "  R: Melanger l'orientation des pieces",
+              "  S: Sauvegarder la partie",
+              "  F: Resoudre automatiquement",
+              "  N: generer un jeu aleatoire",
+              "  ESC: Quitter le jeu",
+              "",
+              "Cliquez n'importe ou pour fermer cette fenetre"};
+          int y_offset = h / 6 + cell_size;  // Position de départ après le titre
+          for (int i = 0; i < sizeof(instructions) / sizeof(instructions[0]); i++) {
+              SDL_Surface *text_surface = TTF_RenderText_Solid(font_text, instructions[i], text_color);
+              if (text_surface) {
+                  SDL_Texture *text_texture = SDL_CreateTextureFromSurface(ren, text_surface);
+                  if (text_texture) {
+                      SDL_Rect text_rect = {.x = w / 6 + cell_size / 5,
+                                            .y = y_offset,
+                                            .w = text_surface->w,
+                                            .h = text_surface->h};
+                      SDL_RenderCopy(ren, text_texture, NULL, &text_rect);
+                      SDL_DestroyTexture(text_texture);
+                  }
+                  y_offset += text_surface->h + 10;
+                  SDL_FreeSurface(text_surface);
+              }
+          }
+          TTF_CloseFont(font_title);
+          TTF_CloseFont(font_text);
+      }
   }
 
   /* Réinitialiser la couleur du renderer */
   SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
 }
-
 /* **************************************************************** */
 
 // Fonction de traitement des événements
@@ -401,8 +439,8 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
     int margin_x = (w - grid_width) / 2;   // Marge horizontale
     int margin_y = (h - grid_height) / 2;  // Marge verticale
     SDL_Rect help_rect = {
-        cell_size / 100, cell_size / 100, cell_size,
-        cell_size / 1.5};  // Position et taille fixes pour l'icône d'aide
+      0, 0, w/6,
+      w / 8};  // Position et taille fixes pour l'icône d'aide
 
     /* Vérifier si l'utilisateur a cliqué sur l'icône d'aide */
     if (mouse.x >= help_rect.x && mouse.x < help_rect.x + help_rect.w &&
@@ -454,6 +492,47 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         game_solve(env->g);
         // Mettre à jour l'état de victoire
         break;
+        case SDLK_n:
+        // Libération des ressources existantes
+        if (env->connected) {
+            uint nb_rows = game_nb_rows(env->g);
+            for (uint i = 0; i < nb_rows; i++) {
+                if (env->connected[i]) {
+                    free(env->connected[i]);
+                }
+            }
+            free(env->connected);
+        }
+    
+        // Suppression de l'ancien jeu
+        if (env->g) {
+            game_delete(env->g);
+        }
+    
+        // Création d'un nouveau jeu
+        env->g = game_random((rand() % 4) + 6, (rand() % 4) + 6, rand() % 2,rand() % 3 , rand() % 3);
+    
+        // Réinitialisation du tableau connected
+        uint nb_rows = game_nb_rows(env->g);
+        uint nb_cols = game_nb_cols(env->g);
+        env->connected = malloc(nb_rows * sizeof(bool *));
+        if (!env->connected) {
+            fprintf(stderr, "Erreur lors de l'allocation de connected.\n");
+            clean(win, ren, env);
+            return true;
+        }
+        for (uint i = 0; i < nb_rows; i++) {
+            env->connected[i] = calloc(nb_cols, sizeof(bool));
+            if (!env->connected[i]) {
+                fprintf(stderr, "Erreur lors de l'allocation de connected[%d].\n", i);
+                clean(win, ren, env);
+                return true;
+            }
+        }
+        // Mélange des orientations 
+        game_shuffle_orientation(env->g);
+    
+        break;
       case SDLK_ESCAPE:
         return true;
         break;
@@ -473,7 +552,6 @@ void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
   /* Libérer les textures */
   if (env->background) SDL_DestroyTexture(env->background);
-  if (env->endp) SDL_DestroyTexture(env->endp);
   if (env->seg) SDL_DestroyTexture(env->seg);
   if (env->end) SDL_DestroyTexture(env->end);
   if (env->t) SDL_DestroyTexture(env->t);
@@ -502,3 +580,5 @@ void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   /* Libérer la structure Env elle-même */
   free(env);
 }
+
+/* **************************************************************** */

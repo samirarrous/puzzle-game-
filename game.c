@@ -244,12 +244,15 @@ void game_reset_orientation(game g) {
 // Mélange les orientations.
 void game_shuffle_orientation(game g) {
   if (g == NULL) {
-    exit(EXIT_FAILURE);
+      fprintf(stderr, "Erreur : pointeur NULL passé à game_shuffle_orientation.\n");
+      exit(EXIT_FAILURE);
   }
-  for (uint i = 0; i < game_nb_cols(g); i++) {
-    for (uint j = 0; j < game_nb_rows(g); j++) {
-      g->direction[i][j] = rand() % NB_DIRS;
-    }
+
+  // Parcourir chaque cellule du jeu
+  for (uint i = 0; i < game_nb_rows(g); i++) {  // Boucle sur les lignes
+      for (uint j = 0; j < game_nb_cols(g); j++) {  // Boucle sur les colonnes
+          g->direction[i][j] = rand() % NB_DIRS;  // Assigner une direction aléatoire
+      }
   }
 }
 
