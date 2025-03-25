@@ -190,7 +190,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   int margin_y = (h - grid_height) / 2;  // Marge verticale
 
   SDL_Rect help_rect = {0, 0, w / 6,
-                        w / 8};  // Position et taille fixes pour l'icône d'aide
+                        w / 15};  // Position et taille fixes pour l'icône d'aide
   SDL_RenderCopy(ren, env->help, NULL, &help_rect);
 
   /* Dessiner la grille */
@@ -477,7 +477,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
     int margin_x = (w - grid_width) / 2;   // Marge horizontale
     int margin_y = (h - grid_height) / 2;  // Marge verticale
     SDL_Rect help_rect = {
-        0, 0, w / 6, w / 8};  // Position et taille fixes pour l'icône d'aide
+        0, 0, w / 6, w / 15};  // Position et taille fixes pour l'icône d'aide
 
     /* Vérifier si l'utilisateur a cliqué sur l'icône d'aide */
     if (mouse.x >= help_rect.x && mouse.x < help_rect.x + help_rect.w &&
