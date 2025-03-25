@@ -78,6 +78,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
 
   env->seg = IMG_LoadTexture(ren, SEG);
   env->end = IMG_LoadTexture(ren, END);
+  env->endp = IMG_LoadTexture(ren, ENDP);
   env->t = IMG_LoadTexture(ren, T);
   env->corner = IMG_LoadTexture(ren, CORNER);
   env->cross = IMG_LoadTexture(ren, CROSS);
@@ -250,6 +251,9 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
       // Dessiner la texture avec la rotation appropriée
       SDL_RenderCopyEx(ren, texture, NULL, &cell, orientation * 90, NULL,
                        SDL_FLIP_NONE);
+      if (shape == 1) {
+        SDL_RenderCopy(ren, env->endp, NULL, &cell);
+      }
     }
   }
 
@@ -339,7 +343,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
           "  R: rejouer la partie", "  S: Sauvegarder la partie",
           "  F: Resoudre automatiquement", "  N: nouvelle partie aleatoire",
           "  ESC: Quitter le jeu"};
-      int y_offset = h / 6 + cell_size;  // Position de départ après le titre
+      int y_offset = h / 3 + cell_size;  // Position de départ après le titre
       for (int i = 0; i < sizeof(instructions) / sizeof(instructions[0]); i++) {
         SDL_Surface *text_surface =
             TTF_RenderText_Solid(font_text, instructions[i], text_color);
@@ -409,7 +413,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
           "  ESC: Quitter le jeu",
           "",
           "Cliquez n'importe ou pour fermer cette fenetre"};
-      int y_offset = h / 6 + cell_size;  // Position de départ après le titre
+      int y_offset2 = h / 6 + cell_size;  // Position de départ après le titre
       for (int i = 0; i < sizeof(instructions) / sizeof(instructions[0]); i++) {
         SDL_Surface *text_surface =
             TTF_RenderText_Solid(font_text, instructions[i], text_color);
@@ -418,13 +422,13 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
               SDL_CreateTextureFromSurface(ren, text_surface);
           if (text_texture) {
             SDL_Rect text_rect = {.x = w / 6 + cell_size / 5,
-                                  .y = y_offset,
+                                  .y = y_offset2,
                                   .w = text_surface->w,
                                   .h = text_surface->h};
             SDL_RenderCopy(ren, text_texture, NULL, &text_rect);
             SDL_DestroyTexture(text_texture);
           }
-          y_offset += text_surface->h + 10;
+          y_offset2 += text_surface->h + 10;
           SDL_FreeSurface(text_surface);
         }
       }
@@ -543,7 +547,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         }
 
         // Création d'un nouveau jeu
-        env->g = game_random((rand() % 4) + 6, (rand() % 4) + 6, rand() % 2,
+        env->g = game_random((rand() % 6) + 3, (rand() % 6) + 3, rand() % 2,
                              rand() % 3, rand() % 3);
 
         // Réinitialisation du tableau connected
@@ -589,6 +593,7 @@ void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   if (env->background) SDL_DestroyTexture(env->background);
   if (env->seg) SDL_DestroyTexture(env->seg);
   if (env->end) SDL_DestroyTexture(env->end);
+  if (env->endp) SDL_DestroyTexture(env->endp);
   if (env->t) SDL_DestroyTexture(env->t);
   if (env->corner) SDL_DestroyTexture(env->corner);
   if (env->cross) SDL_DestroyTexture(env->cross);
