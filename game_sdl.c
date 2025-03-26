@@ -16,11 +16,13 @@
 
 #define FONT "res/arial.ttf"
 #define FONTSIZE 36
-#define BACKGROUND "res/background.png"
+#define BACKGROUND "res/background.jpg"
 #define ENDP "res/endp.png"
+#define ENDPC "res/endpc.png"
 #define BOMB "res/bomb.png"
 #define SEG "res/seg.png"
 #define END "res/end.png"
+#define ENDC "res/endc.png"
 #define T "res/t.png"
 #define CORNER "res/corner.png"
 #define CROSS "res/cross.png"
@@ -29,6 +31,7 @@
 #define CORNERC "res/cornerc.png"
 #define CROSSC "res/crossc.png"
 #define HELP "res/help.png"
+#define SOURCE "res/source.png"
 /* **************************************************************** */
 
 // Définition de la structure Env
@@ -36,8 +39,11 @@ struct Env_t {
   game g;                   // État du jeu
                             // Indique si le jeu est gagné
   SDL_Texture *background;  // Texture d'arrière-plan
+  SDL_Texture *source;
   SDL_Texture *endp;
+  SDL_Texture *endpc;
   SDL_Texture *end;
+  SDL_Texture *endc;
   SDL_Texture *t;
   SDL_Texture *seg;
   SDL_Texture *corner;
@@ -77,8 +83,11 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   }
 
   env->seg = IMG_LoadTexture(ren, SEG);
+  env->source = IMG_LoadTexture(ren, SOURCE);
   env->end = IMG_LoadTexture(ren, END);
   env->endp = IMG_LoadTexture(ren, ENDP);
+  env->endc = IMG_LoadTexture(ren, ENDC);
+  env->endpc = IMG_LoadTexture(ren, ENDPC);
   env->t = IMG_LoadTexture(ren, T);
   env->corner = IMG_LoadTexture(ren, CORNER);
   env->cross = IMG_LoadTexture(ren, CROSS);
@@ -124,12 +133,22 @@ void update_connections(Env *env) {
   uint nb_cols = game_nb_cols(env->g);
 
   // Réinitialiser le tableau connected
+  bool first_endpoint_found = false;  // Indicateur pour le premier endpoint
+
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
-      if (game_get_piece_shape(env->g, i, j) != ENDPOINT) {
-        env->connected[i][j] = false;
+      if (game_get_piece_shape(env->g, i, j) == ENDPOINT) {
+        if (!first_endpoint_found) {
+          // Marquer le premier endpoint comme connecté
+          env->connected[i][j] = true;
+          first_endpoint_found = true;  // Mettre à jour l'indicateur
+        } else {
+          // Tous les autres endpoints sont non connectés
+          env->connected[i][j] = false;
+        }
       } else {
-        env->connected[i][j] = true;  // Les endpoints sont toujours connectés
+        // Les cases qui ne sont pas des endpoints sont non connectées
+        env->connected[i][j] = false;
       }
     }
   }
@@ -159,7 +178,6 @@ void update_connections(Env *env) {
     }
   } while (updated);  // Continuer jusqu'à ce qu'il n'y ait plus de mises à jour
 }
-
 // Fonction de rendu
 void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   int w, h;
@@ -189,11 +207,12 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   int margin_x = (w - grid_width) / 2;   // Marge horizontale
   int margin_y = (h - grid_height) / 2;  // Marge verticale
 
-  SDL_Rect help_rect = {0, 0, w / 6,
-                        w / 15};  // Position et taille fixes pour l'icône d'aide
+  SDL_Rect help_rect = {
+      0, 0, w / 6, w / 15};  // Position et taille fixes pour l'icône d'aide
   SDL_RenderCopy(ren, env->help, NULL, &help_rect);
 
   /* Dessiner la grille */
+  bool first_endpoint_drawn = false;  // Indicateur pour le premier endpoint
   for (int i = 0; i < grid_rows; i++) {
     for (int j = 0; j < grid_cols; j++) {
       SDL_Rect cell = {
@@ -208,51 +227,66 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
       int shape = game_get_piece_shape(env->g, i, j);
       update_connections(env);
 
-      // Choisir la texture en fonction de l'état de connexion
-      SDL_Texture *texture = NULL;
-      if (env->connected[i][j]) {
-        switch (shape) {
-          case 1:
-            texture = env->end;
-            break;  // END connecté
-          case 2:
-            texture = env->segc;
-            break;  // SEG connecté
-          case 4:
-            texture = env->tc;
-            break;  // T connecté
-          case 5:
-            texture = env->crossc;
-            break;  // CROSS connecté
-          case 3:
-            texture = env->cornerc;
-            break;  // CORNER connecté
+      // Vérifier si c'est un endpoint
+      if (shape == 1) {
+        if (env->connected[i][j]) {
+          if (!first_endpoint_drawn) {
+            SDL_RenderCopyEx(ren, env->endc, NULL, &cell, orientation * 90,
+                             NULL, SDL_FLIP_NONE);
+            // Premier endpoint connecté : utiliser l'image "SOURCE"
+            SDL_RenderCopy(ren, env->source, NULL, &cell);
+            first_endpoint_drawn = true;  // Marquer comme dessiné
+          } else {
+            // Autres endpoints connectés : utiliser l'image "ENDPC"
+            SDL_RenderCopyEx(ren, env->endc, NULL, &cell, orientation * 90,
+                             NULL, SDL_FLIP_NONE);
+            SDL_RenderCopy(ren, env->endpc, NULL, &cell);
+          }
+        } else {
+          // Endpoints non connectés : utiliser l'image "ENDP"
+          SDL_RenderCopyEx(ren, env->end, NULL, &cell, orientation * 90, NULL,
+                           SDL_FLIP_NONE);
+          SDL_RenderCopy(ren, env->endp, NULL, &cell);
         }
       } else {
-        switch (shape) {
-          case 1:
-            texture = env->end;
-            break;  // END non connecté
-          case 2:
-            texture = env->seg;
-            break;  // SEG non connecté
-          case 4:
-            texture = env->t;
-            break;  // T non connecté
-          case 5:
-            texture = env->cross;
-            break;  // CROSS non connecté
-          case 3:
-            texture = env->corner;
-            break;  // CORNER non connecté
+        // Choisir la texture en fonction de l'état de connexion pour les autres
+        // pièces
+        SDL_Texture *texture = NULL;
+        if (env->connected[i][j]) {
+          switch (shape) {
+            case 2:
+              texture = env->segc;
+              break;  // SEG connecté
+            case 4:
+              texture = env->tc;
+              break;  // T connecté
+            case 5:
+              texture = env->crossc;
+              break;  // CROSS connecté
+            case 3:
+              texture = env->cornerc;
+              break;  // CORNER connecté
+          }
+        } else {
+          switch (shape) {
+            case 2:
+              texture = env->seg;
+              break;  // SEG non connecté
+            case 4:
+              texture = env->t;
+              break;  // T non connecté
+            case 5:
+              texture = env->cross;
+              break;  // CROSS non connecté
+            case 3:
+              texture = env->corner;
+              break;  // CORNER non connecté
+          }
         }
-      }
 
-      // Dessiner la texture avec la rotation appropriée
-      SDL_RenderCopyEx(ren, texture, NULL, &cell, orientation * 90, NULL,
-                       SDL_FLIP_NONE);
-      if (shape == 1) {
-        SDL_RenderCopy(ren, env->endp, NULL, &cell);
+        // Dessiner la texture avec la rotation appropriée
+        SDL_RenderCopyEx(ren, texture, NULL, &cell, orientation * 90, NULL,
+                         SDL_FLIP_NONE);
       }
     }
   }
@@ -592,8 +626,11 @@ void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   /* Libérer les textures */
   if (env->background) SDL_DestroyTexture(env->background);
   if (env->seg) SDL_DestroyTexture(env->seg);
+  if (env->seg) SDL_DestroyTexture(env->source);
   if (env->end) SDL_DestroyTexture(env->end);
   if (env->endp) SDL_DestroyTexture(env->endp);
+  if (env->endc) SDL_DestroyTexture(env->endc);
+  if (env->endpc) SDL_DestroyTexture(env->endpc);
   if (env->t) SDL_DestroyTexture(env->t);
   if (env->corner) SDL_DestroyTexture(env->corner);
   if (env->cross) SDL_DestroyTexture(env->cross);
