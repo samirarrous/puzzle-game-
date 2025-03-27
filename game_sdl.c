@@ -13,13 +13,11 @@
 #include "game_aux.h"
 #include "game_ext.h"
 #include "game_tools.h"
-
 #define FONT "res/arial.ttf"
 #define FONTSIZE 36
 #define BACKGROUND "res/background.jpg"
 #define ENDP "res/endp.png"
 #define ENDPC "res/endpc.png"
-#define BOMB "res/bomb.png"
 #define SEG "res/seg.png"
 #define END "res/end.png"
 #define ENDC "res/endc.png"
@@ -36,24 +34,33 @@
 
 // Définition de la structure Env
 struct Env_t {
-  game g;                   // État du jeu
-                            // Indique si le jeu est gagné
-  SDL_Texture *background;  // Texture d'arrière-plan
-  SDL_Texture *source;
-  SDL_Texture *endp;
-  SDL_Texture *endpc;
-  SDL_Texture *end;
-  SDL_Texture *endc;
-  SDL_Texture *t;
-  SDL_Texture *seg;
-  SDL_Texture *corner;
-  SDL_Texture *cross;
-  SDL_Texture *segc;     // Nouvelle texture pour SEG connecté
-  SDL_Texture *tc;       // Nouvelle texture pour T connecté
-  SDL_Texture *cornerc;  // Nouvelle texture pour CORNER connecté
-  SDL_Texture *crossc;   // Nouvelle texture pour CROSS connecté
+  // État principal du jeu
+  game g;
+  SDL_Texture *background;  // Texture de l'arrière-plan
+  SDL_Texture *source;      // Endpoint source d'énergie
+  SDL_Texture *endp;        // Lampe Endpoint standard (pour effet 3D)
+  SDL_Texture *endpc;       // Lampe Endpoint allumé   (pour effet 3D)
+  SDL_Texture *end;         // Cable Endpoint standard
+  SDL_Texture *endc;        // cABLE Endpoint allumée
+
+  SDL_Texture *seg;     // Segment droit standard
+  SDL_Texture *corner;  // Coin (angle) standard
+  SDL_Texture *t;       // Forme en "T" standard
+  SDL_Texture *cross;   // Croix  standard
+
+  // Versions "allumées" des textures précédentes
+  SDL_Texture *segc;     // Segment droit allumé
+  SDL_Texture *cornerc;  // Coin  allumé
+  SDL_Texture *tc;       // Forme en "T" allumée
+  SDL_Texture *crossc;   // Croix allumée
+
+  // Texture pour l'aide ou les instructions
   SDL_Texture *help;
-  bool **connected;  // Tableau pour indiquer si une case est connectée
+
+  // Tableau booléen indiquant si une case est allumée
+  bool **lighted_up;
+
+  // Indicateur pour afficher ou non les instructions d'aide
   bool show_help_instructions;
 };
 
@@ -66,22 +73,16 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   Env *env = malloc(sizeof(struct Env_t));
   if (!env) return NULL;
 
-  /* Initialiser l'état du jeu */
+  // Initialiser l'état du jeu
+
   env->g = (argc > 1) ? game_load(argv[1]) : game_default();
   if (!env->g) {
-    fprintf(stderr, "Failed to load game.\n");
+    fprintf(stderr, "Erreur : Impossible de charger l'état du jeu.\n");
     free(env);
     return NULL;
   }
-
-  /* Charger les textures */
+  // Chargement des textures
   env->background = IMG_LoadTexture(ren, BACKGROUND);
-  if (!env->background) {
-    fprintf(stderr, "IMG_LoadTexture: %s\n", BACKGROUND);
-    free(env);
-    return NULL;
-  }
-
   env->seg = IMG_LoadTexture(ren, SEG);
   env->source = IMG_LoadTexture(ren, SOURCE);
   env->end = IMG_LoadTexture(ren, END);
@@ -91,39 +92,55 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->t = IMG_LoadTexture(ren, T);
   env->corner = IMG_LoadTexture(ren, CORNER);
   env->cross = IMG_LoadTexture(ren, CROSS);
-
-  // Charger les nouvelles textures pour les pièces connectées
   env->segc = IMG_LoadTexture(ren, SEGC);
   env->tc = IMG_LoadTexture(ren, TC);
   env->cornerc = IMG_LoadTexture(ren, CORNERC);
   env->crossc = IMG_LoadTexture(ren, CROSSC);
   env->help = IMG_LoadTexture(ren, HELP);
 
-  // Vérifier si les nouvelles textures ont été chargées correctement
-  if (!env->segc || !env->tc || !env->cornerc || !env->crossc || !env->help) {
-    fprintf(stderr, "Erreur lors du chargement des textures connectées.\n");
-    clean(win, ren, env);  // Nettoyer les ressources déjà allouées
+  //  Initialisation de l'indicateur d'aide
+  env->show_help_instructions = false;
+
+  // Vérification que toutes les textures ont été chargées correctement
+  if (!env->background || !env->seg || !env->source || !env->end ||
+      !env->endp || !env->endc || !env->endpc || !env->t || !env->corner ||
+      !env->cross || !env->segc || !env->tc || !env->cornerc || !env->crossc ||
+      !env->help) {
+    fprintf(stderr,
+            "Erreur : Une ou plusieurs textures n'ont pas pu être chargées.\n");
+    clean(win, ren, env);  // Nettoyage des ressources déjà allouées
     return NULL;
   }
 
-  // Initialiser le tableau connected
+  //  Initialisation du tableau lighted_up
   uint nb_rows = game_nb_rows(env->g);
   uint nb_cols = game_nb_cols(env->g);
-  env->connected = malloc(nb_rows * sizeof(bool *));
-  if (!env->connected) {
-    clean(win, ren, env);
+  env->lighted_up = malloc(nb_rows * sizeof(bool *));
+  if (!env->lighted_up) {
+    fprintf(stderr,
+            "Erreur : Échec de l'allocation mémoire pour lighted_up.\n");
+    clean(win, ren, env);  // Nettoyage des ressources déjà allouées
     return NULL;
   }
-
   for (uint i = 0; i < nb_rows; i++) {
-    env->connected[i] = calloc(nb_cols, sizeof(bool));
-    if (!env->connected[i]) {
-      clean(win, ren, env);
+    env->lighted_up[i] = calloc(nb_cols, sizeof(bool));
+    if (!env->lighted_up[i]) {
+      fprintf(stderr,
+              "Erreur : Échec de l'allocation mémoire pour la ligne %u de "
+              "lighted_up.\n",
+              i);
+
+      // Libération des lignes déjà allouées
+      for (uint j = 0; j < i; j++) {
+        free(env->lighted_up[j]);
+      }
+      free(env->lighted_up);
+      clean(win, ren, env);  // Nettoyage des ressources déjà allouées
       return NULL;
     }
   }
 
-  env->show_help_instructions = false;
+  // Retourner la structure Env initialisée
   return env;
 }
 
@@ -132,7 +149,7 @@ void update_connections(Env *env) {
   uint nb_rows = game_nb_rows(env->g);
   uint nb_cols = game_nb_cols(env->g);
 
-  // Réinitialiser le tableau connected
+  // Réinitialiser le tableau lighted_up
   bool first_endpoint_found = false;  // Indicateur pour le premier endpoint
 
   for (uint i = 0; i < nb_rows; i++) {
@@ -140,15 +157,15 @@ void update_connections(Env *env) {
       if (game_get_piece_shape(env->g, i, j) == ENDPOINT) {
         if (!first_endpoint_found) {
           // Marquer le premier endpoint comme connecté
-          env->connected[i][j] = true;
+          env->lighted_up[i][j] = true;
           first_endpoint_found = true;  // Mettre à jour l'indicateur
         } else {
           // Tous les autres endpoints sont non connectés
-          env->connected[i][j] = false;
+          env->lighted_up[i][j] = false;
         }
       } else {
         // Les cases qui ne sont pas des endpoints sont non connectées
-        env->connected[i][j] = false;
+        env->lighted_up[i][j] = false;
       }
     }
   }
@@ -162,12 +179,12 @@ void update_connections(Env *env) {
     // Vérifier les connexions entre les cases
     for (uint i = 0; i < nb_rows; i++) {
       for (uint j = 0; j < nb_cols; j++) {
-        if (!env->connected[i][j]) {  // Ignorer les cases déjà connectées
+        if (!env->lighted_up[i][j]) {  // Ignorer les cases déjà connectées
           for (int d = 0; d < 4; d++) {
             if (game_get_ajacent_square(env->g, i, j, d, &ni, &nj)) {
-              if (env->connected[ni][nj] &&
+              if (env->lighted_up[ni][nj] &&
                   game_check_edge(env->g, i, j, d) == MATCH) {
-                env->connected[i][j] = true;
+                env->lighted_up[i][j] = true;
                 updated = true;
                 break;  // Sortir de la boucle des directions
               }
@@ -229,7 +246,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
       // Vérifier si c'est un endpoint
       if (shape == 1) {
-        if (env->connected[i][j]) {
+        if (env->lighted_up[i][j]) {
           if (!first_endpoint_drawn) {
             SDL_RenderCopyEx(ren, env->endc, NULL, &cell, orientation * 90,
                              NULL, SDL_FLIP_NONE);
@@ -252,7 +269,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
         // Choisir la texture en fonction de l'état de connexion pour les autres
         // pièces
         SDL_Texture *texture = NULL;
-        if (env->connected[i][j]) {
+        if (env->lighted_up[i][j]) {
           switch (shape) {
             case 2:
               texture = env->segc;
@@ -447,7 +464,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
           "  ESC: Quitter le jeu",
           "",
           "Cliquez n'importe ou pour fermer cette fenetre"};
-      int y_offset2 = h / 6 + cell_size;  // Position de départ après le titre
+      int y_offset2 = h / 6 + h / 7;  // Position de départ après le titre
       for (int i = 0; i < sizeof(instructions) / sizeof(instructions[0]); i++) {
         SDL_Surface *text_surface =
             TTF_RenderText_Solid(font_text, instructions[i], text_color);
@@ -455,7 +472,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
           SDL_Texture *text_texture =
               SDL_CreateTextureFromSurface(ren, text_surface);
           if (text_texture) {
-            SDL_Rect text_rect = {.x = w / 6 + cell_size / 5,
+            SDL_Rect text_rect = {.x = w / 6 + w / 15,
                                   .y = y_offset2,
                                   .w = text_surface->w,
                                   .h = text_surface->h};
@@ -565,14 +582,14 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         break;
       case SDLK_n:
         // Libération des ressources existantes
-        if (env->connected) {
+        if (env->lighted_up) {
           uint nb_rows = game_nb_rows(env->g);
           for (uint i = 0; i < nb_rows; i++) {
-            if (env->connected[i]) {
-              free(env->connected[i]);
+            if (env->lighted_up[i]) {
+              free(env->lighted_up[i]);
             }
           }
-          free(env->connected);
+          free(env->lighted_up);
         }
 
         // Suppression de l'ancien jeu
@@ -584,19 +601,19 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         env->g = game_random((rand() % 6) + 3, (rand() % 6) + 3, rand() % 2,
                              rand() % 3, rand() % 3);
 
-        // Réinitialisation du tableau connected
+        // Réinitialisation du tableau lighted_up
         uint nb_rows = game_nb_rows(env->g);
         uint nb_cols = game_nb_cols(env->g);
-        env->connected = malloc(nb_rows * sizeof(bool *));
-        if (!env->connected) {
-          fprintf(stderr, "Erreur lors de l'allocation de connected.\n");
+        env->lighted_up = malloc(nb_rows * sizeof(bool *));
+        if (!env->lighted_up) {
+          fprintf(stderr, "Erreur lors de l'allocation de lighted_up.\n");
           clean(win, ren, env);
           return true;
         }
         for (uint i = 0; i < nb_rows; i++) {
-          env->connected[i] = calloc(nb_cols, sizeof(bool));
-          if (!env->connected[i]) {
-            fprintf(stderr, "Erreur lors de l'allocation de connected[%d].\n",
+          env->lighted_up[i] = calloc(nb_cols, sizeof(bool));
+          if (!env->lighted_up[i]) {
+            fprintf(stderr, "Erreur lors de l'allocation de lighted_up[%d].\n",
                     i);
             clean(win, ren, env);
             return true;
@@ -640,15 +657,15 @@ void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   if (env->crossc) SDL_DestroyTexture(env->crossc);
   if (env->help) SDL_DestroyTexture(env->help);
 
-  /* Libérer le tableau connected */
-  if (env->connected) {
+  /* Libérer le tableau lighted_up */
+  if (env->lighted_up) {
     uint nb_rows = game_nb_rows(env->g);
     for (uint i = 0; i < nb_rows; i++) {
-      if (env->connected[i]) {
-        free(env->connected[i]);
+      if (env->lighted_up[i]) {
+        free(env->lighted_up[i]);
       }
     }
-    free(env->connected);
+    free(env->lighted_up);
   }
 
   /* Libérer l'état du jeu */

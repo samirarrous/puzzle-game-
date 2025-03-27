@@ -128,16 +128,18 @@ Les fonctionnalités incluent :
 - Centrage automatique de la grille selon la taille de la fenêtre
 
 ## Concept de Jeu
-Le jeu consiste à connecter des tuyaux (pipes) pour permettre à l'eau de circuler entre les points d'extrémités :
-- Les extrémités (end points) sont les sources/puits d'eau
-- L'eau ne passe que par les tuyaux correctement connectés
+Le jeu consiste à connecter des tuyaux (pipes) pour permettre à l'énergie de circuler entre les points d'extrémités :
+- Le premier point d'extrémité rencontré est désigné comme la source d'énergie
+- Les autres extrémités sont des lampes
+- Une case connectée à la source est automatiquement allumée
+- L'énergie ne passe que par les tuyaux correctement connectés
 - Les tuyaux doivent former un réseau continu sans fuites
-- L'objectif est de connecter toutes les extrémités ensemble
+- L'objectif est de connecter toutes les extrémités (lampes) à la source
 
 ## Nouvelles Fonctionnalités
-- Visualisation du passage de l'eau avec coloration des tuyaux connectés
-- Animation du flux d'eau dans les tuyaux
-- Icônes spécifiques pour les extrémités et tuyaux actifs
+- Visualisation du passage de l'énergie avec coloration des tuyaux connectés
+- Animation du flux énergétique dans les tuyaux
+- Icônes spécifiques pour la source et les lampes actives
 - Fenêtre d'instructions accessibles via bouton "help"
 
 ## Modifications Structure Projet
@@ -148,32 +150,27 @@ Ajout des fichiers:
 - `render.c` : Fonctions de rendu
 
 ## Règles du Jeu Mises à Jour
-1. Connecter tous les points d'extrémités via des tuyaux
+1. Connecter toutes les lampes à la source d'énergie
 2. Former un réseau continu sans fuites
-3. Permettre à l'eau de circuler librement entre toutes les extrémités
+3. Permettre à l'énergie de circuler librement
 4. Utiliser toutes les pièces nécessaires
 
 ## Éléments Visuels
-- Grille de jeu : La grille est affichée au centre de la fenêtre, avec chaque cellule représentant une pièce (vide, terminale, segment, coin, T, croix, etc.).
+- Grille de jeu : La grille est affichée au centre de la fenêtre, avec chaque cellule représentant une pièce (vide, terminale, segment, coin, T, croix.).
 - Textures des pièces : Chaque type de pièce a une texture unique qui change en fonction de son orientation.
-- Fond d'écran personnalisé : Un arrière-plan décoratif est utilisé pour améliorer l'esthétique.
 - Icône d'aide : Une icône "help" en haut à gauche permet d'accéder aux instructions du jeu.
-- Messages de victoire : Lorsque le joueur réussit à connecter toutes les extrémités, un message de félicitations s'affiche.
+- Messages de victoire : Lorsque le joueur réussit à connecter toutes les lampes à la source, un message de félicitations s'affiche.
 
 ## Interactions Utilisateur
 Voici comment interagir avec l'interface graphique pour jouer au jeu :
 
 - Rotation des pièces : 
   - Cliquez sur une pièce pour la faire pivoter dans le sens horaire.
-  - Les pièces se réorientent automatiquement pour tenter de former des connexions valides.
+  - Les pièces se réorientent pour tenter de former des connexions valides.
 
 - Affichage des connexions : 
-  - Les tuyaux correctement connectés sont mis en évidence par une coloration spécifique (par exemple, en bleu pour représenter l'eau).
+  - Les cables correctement connectés à la source sont mis en évidence par une coloration spécifique.
   - Les pièces non connectées ou mal orientées restent neutres.
-
-- Animation du flux d'eau : 
-  - Lorsque des tuyaux sont correctement connectés, une animation montre le passage de l'eau à travers ces tuyaux.
-  - Cette visualisation aide les joueurs à comprendre l'état actuel du réseau.
 
 - Bouton "Help" : 
   - Cliquez sur l'icône "help" en haut à gauche pour ouvrir une fenêtre d'instructions.
@@ -189,6 +186,7 @@ Voici comment interagir avec l'interface graphique pour jouer au jeu :
   - R : Mélanger aléatoirement l'orientation des pièces.
   - S : Sauvegarder la partie actuelle.
   - F : Résoudre automatiquement la grille.
+  - N : génerer un jeu aleatoire.
   - Échap : Quitter le jeu.
 
 - Centrage automatique : 
@@ -196,19 +194,18 @@ Voici comment interagir avec l'interface graphique pour jouer au jeu :
   - Les dimensions des cellules et les marges sont recalculées dynamiquement en fonction de la taille de la fenêtre.
 
 - Vérification des conditions de victoire : 
-  - Lorsque toutes les extrémités sont connectées via des tuyaux valides, un message de félicitations apparaît à l'écran.
+  - Lorsque toutes les lampes sont connectées à la source via des tuyaux valides, un message de félicitations apparaît à l'écran.
   - Le jeu vérifie automatiquement si toutes les connexions sont correctes après chaque mouvement.
 
 ## Exemple d'Interaction
 - Démarrage du jeu : 
   - Lorsque vous lancez le jeu, une grille est affichée avec des pièces disposées aléatoirement.
-  - Les extrémités (sources/puits d'eau) sont mises en évidence.
+  - La source d'énergie et les lampes sont mises en évidence.
 
 - Jouer une partie : 
   - Cliquez sur une pièce pour la faire pivoter.
   - Observez les connexions se former ou se rompre en temps réel.
-  - Utilisez les commandes clavier pour annuler, refaire, ou résoudre la grille.
+  - Suivez le flux énergétique depuis la source.
 
 - Victoire : 
-  - Lorsque toutes les extrémités sont connectées, une animation montre le flux d'eau parcourant le réseau.
-  - Un message "Félicitations !" apparaît à l'écran.
+  - Un message "Vous avez gagné !" apparaît à l'écran, avec une option de rejouer la partie ou génerer une partie aléatoire.
