@@ -62,6 +62,8 @@ struct Env_t {
 
   // Indicateur pour afficher ou non les instructions d'aide
   bool show_help_instructions;
+  uint nb_connexions;
+  uint nb_total;
 };
 
 typedef struct Env_t Env;
@@ -97,7 +99,6 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->cornerc = IMG_LoadTexture(ren, CORNERC);
   env->crossc = IMG_LoadTexture(ren, CROSSC);
   env->help = IMG_LoadTexture(ren, HELP);
-
   //  Initialisation de l'indicateur d'aide
   env->show_help_instructions = false;
 
@@ -392,8 +393,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
       // Instructions
       const char *instructions[] = {
           "  R: rejouer la partie", "  S: Sauvegarder la partie",
-          "  F: Resoudre automatiquement", "  N: nouvelle partie aleatoire",
-          "  ESC: Quitter le jeu"};
+          "  N: nouvelle partie aleatoire", "  ESC: Quitter le jeu"};
       int y_offset = h / 3 + cell_size;  // Position de départ après le titre
       for (int i = 0; i < sizeof(instructions) / sizeof(instructions[0]); i++) {
         SDL_Surface *text_surface =
