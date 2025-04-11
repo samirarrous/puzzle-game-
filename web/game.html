@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <div id="Title">
+        <h1>Welcome to the Home Page</h1>
+    </div>
+    <div id="HomePresent">
+        <strong>
+            <p>Bienvenues sur le site de l'application web du groupe A28 !</p>
+        </strong>
+    </div>
+   
+    <div id="Game">
+        <div id="GameCanvas">
+            <canvas id='GameCanva' width="400px" height="400px"></canvas>
+        </div>
+        <div id="buttonsForGame">
+            <button onclick="test(`bonjour`)">Restart</button>
+            <button onclick="test(`bonjour`)">Undo</button>
+            <button onclick="test(`bonjour`)">Redo</button>
+            <button onclick="test(`bonjour`)">Solve</button>
+            <button onclick="test(`bonjour`)">Random</button>
+            <select id="Difficulty" name="jeu">
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+            </select>
+        </div>
+    </div>
+    
+    <script src="/game.js"></script>
+    <script src="/main.js"></script>
+</body>
+
+</html>

@@ -53,7 +53,8 @@ void undo(game g) { game_undo(g); }
 EMSCRIPTEN_KEEPALIVE
 void redo(game g) { game_redo(g); }
 
-/* Add more function wrappers here, if needed... */
+EMSCRIPTEN_KEEPALIVE
+void game_random(game g){game_random(g)}
 
 // EMSCRIPTEN_KEEPALIVE
 // bool solve(game g) { /* TODO */ }

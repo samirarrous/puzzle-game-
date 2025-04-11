@@ -1,0 +1,124 @@
+/* Smooth Pastel Style */
+
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #f8f5f1; /* Light pastel beige */
+    color: #4a4a4a; /* Soft gray */
+    margin: 0;
+    padding: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: #6d6875; /* Muted purple */
+}
+
+a {
+    color: #ffb4a2; /* Pastel coral */
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+a:hover {
+    color: #e5989b; /* Slightly darker coral */
+}
+
+button {
+    background-color: #bde0fe; /* Soft pastel blue */
+    color: #4a4a4a;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #a2d2ff; /* Slightly darker blue */
+}
+
+input, textarea {
+    border: 1px solid #d3d3d3;
+    border-radius: 5px;
+    padding: 10px;
+    background-color: #f1faee; /* Light pastel green */
+    color: #4a4a4a;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.card {
+    background-color: #ffffff; /* White */
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.card:hover {
+    box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+}
+
+footer {
+    background-color: #f8f5f1;
+    color: #6d6875;
+    text-align: center;
+    padding: 10px 0;
+    border-top: 1px solid #e0e0e0;
+}
+#HomePresent p {
+    background-color: lightblue;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 18px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+#HomePresent {
+    
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 18px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+#Title{
+    text-align: center;
+}
+.sousTexte p{
+    color: #e5989b;
+    font-size: 10px;
+    text-align: center;
+}
+#Game {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+
+#GameCanvas canvas {
+    background-color: #f1faee;
+    border-radius: 10px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    max-width: 100%;
+    height: auto;
+}
+
+#buttonsForGame {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+#buttonsForGame button,
+#buttonsForGame select {
+    padding: 10px 20px;
+    border-radius: 5px;
+}
