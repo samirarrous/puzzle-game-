@@ -43,7 +43,6 @@ function drawGame(g) {
 // Fonction qui joue un coup en fonction de la position cliquée sur le canvas
 function handleClick(event) {
   if (!game) return;  // Si l'état du jeu n'est pas encore initialisé, on quitte
-
   const canvas = document.getElementById('GameCanva');
   const rect = canvas.getBoundingClientRect();
   const cellSize = canvas.width / Module._nb_cols(game);  // Taille des cellules
@@ -67,7 +66,12 @@ function handleClick(event) {
     // Appel de la fonction déjà existante pour jouer le coup vers la droite
     Module._play_move(game, row, col,1);  // Vérifie que cette fonction fait ce que tu attends
 
-    drawGame(game);                     // Met à jour l'affichage
+    drawGame(game);     
+
+    if(Module._won(game)){
+      Game_Win();
+      return;
+    }
   } else {
     console.log(`Clicked on an empty cell at (${row}, ${col})`);
   }
@@ -95,4 +99,13 @@ Module.onRuntimeInitialized = () => {
 // Fonction de mise à jour (si nécessaire pour l'animation)
 function Update() {
   requestAnimationFrame(Update);
+}
+function shuffle(){
+  Module._restart(game)
+  drawGame(game);
+  console.log("game shuffled");
+}
+function Game_Win(){
+  console.log("Jeu gagné !");
+  //inclure une popup de victoire 
 }
