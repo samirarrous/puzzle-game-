@@ -54,7 +54,7 @@ EMSCRIPTEN_KEEPALIVE
 void redo(game g) { game_redo(g); }
 
 EMSCRIPTEN_KEEPALIVE
-void game_random(game g){game_random(g)}
+void game_random(game g){game_random(g);}
 
 // EMSCRIPTEN_KEEPALIVE
 // bool solve(game g) { /* TODO */ }
