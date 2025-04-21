@@ -92,7 +92,9 @@ Module.onRuntimeInitialized = () => {
   } else {
     console.error("Failed to initialize game");
   }
-  window.shuffle= function() {
+
+
+  document.getElementById("shuffle").onclick = function() {
     Module._restart(game)
     drawGame(game);
     console.log("game shuffled");
@@ -102,22 +104,22 @@ Module.onRuntimeInitialized = () => {
     //inclure une popup de victoire 
   }
   
-  window.undo = function (){
+  document.getElementById("undo").onclick = function () {
     Module._undo(game);
     drawGame(game);
-  }
+  };
   
-  function redo(){
+  document.getElementById("redo").onclick = function (){
   Module._redo(game);
   drawGame(game);
   }
   
-  function solve(){
+  document.getElementById("solve").onclick = function () {
   Module._solve(game);
   drawGame(game);
   }
   
-  function random() {
+  document.getElementByI("random").onclick = function() {
   game = Module._new_random(5, 5, true, 3, 2);
   drawGame(game);
   }
