@@ -119,7 +119,7 @@ Module.onRuntimeInitialized = () => {
   drawGame(game);
   }
   
-  document.getElementByI("random").onclick = function() {
+  document.getElementById("random").onclick = function() {
   game = Module._new_random(5, 5, true, 3, 2);
   drawGame(game);
   }
