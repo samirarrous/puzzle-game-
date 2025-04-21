@@ -92,6 +92,36 @@ Module.onRuntimeInitialized = () => {
   } else {
     console.error("Failed to initialize game");
   }
+  window.shuffle= function() {
+    Module._restart(game)
+    drawGame(game);
+    console.log("game shuffled");
+  }
+  function Game_Win(){
+    console.log("Jeu gagné !");
+    //inclure une popup de victoire 
+  }
+  
+  window.undo = function (){
+    Module._undo(game);
+    drawGame(game);
+  }
+  
+  function redo(){
+  Module._redo(game);
+  drawGame(game);
+  }
+  
+  function solve(){
+  Module._solve(game);
+  drawGame(game);
+  }
+  
+  function random() {
+  game = Module._new_random(5, 5, true, 3, 2);
+  drawGame(game);
+  }
+  
   
   Update();                     // Boucle de mise à jour si nécessaire
 };
@@ -100,12 +130,5 @@ Module.onRuntimeInitialized = () => {
 function Update() {
   requestAnimationFrame(Update);
 }
-function shuffle(){
-  Module._restart(game)
-  drawGame(game);
-  console.log("game shuffled");
-}
-function Game_Win(){
-  console.log("Jeu gagné !");
-  //inclure une popup de victoire 
-}
+
+
