@@ -9,11 +9,9 @@ const pieceImages = {
   5: ['cross.png', 'cross.png', 'cross.png', 'cross.png'],
 };
 
-
 // Dictionnaire pour stocker les objets Image chargés
 const loadedImages = {};
 
-// Chargement asynchrone des images
 function preloadImages(callback) {
   let toLoad = 0;
 
@@ -22,7 +20,7 @@ function preloadImages(callback) {
       if (!loadedImages[filename]) {
         toLoad++;
         const img = new Image();
-        img.src = `images/${filename}`; // <-- Assure-toi que les fichiers sont là
+        img.src = `images/${filename}`;
         img.onload = () => {
           toLoad--;
           if (toLoad === 0) callback();
@@ -50,26 +48,18 @@ function drawGame(g) {
       const orientation = Module._get_piece_orientation(g, row, col);
 
       if (shape !== 0) {
-        const imageName = pieceImages[shape][0]; // On prend l’unique image pour le type
+        const imageName = pieceImages[shape][0];
         const img = loadedImages[imageName];
 
         if (img) {
           const x = col * cellSize;
           const y = row * cellSize;
 
-          // Enregistrer l’état du canvas
           ctx.save();
-
-          // Déplacer le point de rotation au centre de la cellule
           ctx.translate(x + cellSize / 2, y + cellSize / 2);
-
-          // Appliquer la rotation selon l’orientation (0 = 0°, 1 = 90°, ...)
-          ctx.rotate((orientation * Math.PI) / 2);
-
-          // Dessiner l’image centrée et tournée
+          const angle = shape === 1 ? 0 : (orientation * Math.PI) / 2;
+          ctx.rotate(angle);
           ctx.drawImage(img, -cellSize / 2, -cellSize / 2, cellSize, cellSize);
-
-          // Restaurer l’état initial du canvas
           ctx.restore();
         }
       }
@@ -77,7 +67,7 @@ function drawGame(g) {
   }
 }
 
-// Clic sur une pièce = jouer un coup
+// Gestion du clic pour tourner une pièce
 function handleClick(event) {
   if (!game) return;
 
@@ -92,54 +82,30 @@ function handleClick(event) {
   const row = Math.floor(y / cellSize);
 
   const shape = Module._get_piece_shape(game, row, col);
-  const orientation = Module._get_piece_orientation(game, row, col);
+  const orientationBefore = Module._get_piece_orientation(game, row, col);
 
   console.log(`🧩 Clicked on piece at row ${row}, col ${col}`);
-  console.log(`   → Shape: ${shape}, Orientation: ${orientation}`);
+  console.log(`   → Shape: ${shape}, Orientation: ${orientationBefore}`);
 
-  if (shape !== 0) {
-    Module._play_move(game, row, col); // appel logique
-    drawGame(game);                    // mise à jour visuelle
-  }
-}
-
-// Fonction de résolution automatique NE MARCHE PAS POUR L'INSTANT A LAIDE SAMIR
-function solve() {
-  if (game) {
-    const solved = Module._solve(game);
-    if (solved) {
-      console.log("Game solved!");
-      drawGame(game);
-    } else {
-      console.log("No solution found.");
-    }
-  }
-}
-
-// Mélanger le jeu
-function shuffle() {
-  if (game) {
-    Module._restart(game);  // Appelle la fonction C
+  // Les endpoints ne tournent pas
+  if (shape !== 0 && shape !== 1) {
+    Module._play_move(game, row, col, 1); // 1 = 90° clockwise
+    const orientationAfter = Module._get_piece_orientation(game, row, col);
+    console.log(`   → New Orientation: ${orientationAfter}`);
     drawGame(game);
   }
 }
 
-// Boucle de mise à jour (inutile si pas d’animation)
-function Update() {
-  requestAnimationFrame(Update);
-}
-
-// Chargement du module Wasm et initialisation
+// Initialisation automatique une fois Wasm prêt
 Module.onRuntimeInitialized = () => {
   preloadImages(() => {
-    console.log("Images loaded, initializing game...");
+    console.log("Images chargées, initialisation du jeu...");
     game = Module._new_default();
     drawGame(game);
-    Update();
   });
 };
 
-// Ajouter l'écouteur de clic
+// Attacher l’écouteur de clic une fois le DOM prêt
 document.addEventListener("DOMContentLoaded", () => {
   const canvas = document.getElementById('GameCanva');
   canvas.addEventListener('click', handleClick);
