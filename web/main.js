@@ -1,3 +1,5 @@
+
+
 let game = null;
 
 // Mapping des formes + orientations → noms de fichiers image
@@ -109,4 +111,20 @@ Module.onRuntimeInitialized = () => {
 document.addEventListener("DOMContentLoaded", () => {
   const canvas = document.getElementById('GameCanva');
   canvas.addEventListener('click', handleClick);
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Numpad0') {
+      console.log("Touche Numpad 0 pressée → victoire simulée !");
+      onGameWon();
+    }
+  });
 });
+
+function onGameWon(){
+  alert("🎉 Bravo ! Vous avez gagné !");
+  
+  // Libération de la mémoire
+  if (game !== null) {
+    Module._delete(game);
+    game = null;
+  }
+}
