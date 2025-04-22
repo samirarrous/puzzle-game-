@@ -59,7 +59,7 @@ struct Env_t {
 
   // Tableau booléen indiquant si une case est allumée
   bool **lighted_up;
-
+  
   // Indicateur pour afficher ou non les instructions d'aide
   bool show_help_instructions;
 };

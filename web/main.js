@@ -1,6 +1,7 @@
 // Variable globale pour l'état du jeu
 let game = null;
 
+
 // Mapping des pièces (shape + orientation → caractère)
 const _square2str = [
   [" ", " ", " ", " "],      // empty
