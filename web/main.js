@@ -1,21 +1,39 @@
-// Variable globale pour l'état du jeu
 let game = null;
 
-// Mapping des pièces (shape + orientation → caractère)
-const _square2str = [
-  [" ", " ", " ", " "],      // empty
-  ["^", ">", "v", "<"],      // endpoint
-  ["|", "-", "|", "-"],      // segment
-  ["└", "┌", "┐", "┘"],      // corner
-  ["┴", "├", "┬", "┤"],      // tee
-  ["+", "+", "+", "+"],      // cross
-];
+// Mapping des formes + orientations → noms de fichiers image
+const pieceImages = {
+  1: ['endp.png', 'endp.png', 'endp.png', 'endp.png'],
+  2: ['seg.png', 'seg.png', 'seg.png', 'seg.png'],
+  3: ['corner.png', 'corner.png', 'corner.png', 'corner.png'],
+  4: ['t.png', 't.png', 't.png', 't.png'],
+  5: ['cross.png', 'cross.png', 'cross.png', 'cross.png'],
+};
 
-function square2str(s, o) {
-  return _square2str[s][o];
+
+// Dictionnaire pour stocker les objets Image chargés
+const loadedImages = {};
+
+// Chargement asynchrone des images
+function preloadImages(callback) {
+  let toLoad = 0;
+
+  for (const variants of Object.values(pieceImages)) {
+    for (const filename of variants) {
+      if (!loadedImages[filename]) {
+        toLoad++;
+        const img = new Image();
+        img.src = `images/${filename}`; // <-- Assure-toi que les fichiers sont là
+        img.onload = () => {
+          toLoad--;
+          if (toLoad === 0) callback();
+        };
+        loadedImages[filename] = img;
+      }
+    }
+  }
 }
 
-// Fonction d'affichage du jeu dans le canvas
+// Fonction de dessin du jeu dans le canvas
 function drawGame(g) {
   const canvas = document.getElementById('GameCanva');
   const ctx = canvas.getContext('2d');
@@ -25,27 +43,47 @@ function drawGame(g) {
   const cellSize = canvas.width / cols;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.font = `${cellSize * 0.8}px monospace`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
 
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      const s = Module._get_piece_shape(g, row, col);
-      const o = Module._get_piece_orientation(g, row, col);
-      const char = square2str(s, o);
+      const shape = Module._get_piece_shape(g, row, col);
+      const orientation = Module._get_piece_orientation(g, row, col);
 
-      ctx.fillText(char, col * cellSize + cellSize / 2, row * cellSize + cellSize / 2);
+      if (shape !== 0) {
+        const imageName = pieceImages[shape][0]; // On prend l’unique image pour le type
+        const img = loadedImages[imageName];
+
+        if (img) {
+          const x = col * cellSize;
+          const y = row * cellSize;
+
+          // Enregistrer l’état du canvas
+          ctx.save();
+
+          // Déplacer le point de rotation au centre de la cellule
+          ctx.translate(x + cellSize / 2, y + cellSize / 2);
+
+          // Appliquer la rotation selon l’orientation (0 = 0°, 1 = 90°, ...)
+          ctx.rotate((orientation * Math.PI) / 2);
+
+          // Dessiner l’image centrée et tournée
+          ctx.drawImage(img, -cellSize / 2, -cellSize / 2, cellSize, cellSize);
+
+          // Restaurer l’état initial du canvas
+          ctx.restore();
+        }
+      }
     }
   }
 }
 
-// Fonction qui joue un coup en fonction de la position cliquée sur le canvas
+// Clic sur une pièce = jouer un coup
 function handleClick(event) {
-  if (!game) return;  // Si l'état du jeu n'est pas encore initialisé, on quitte
+  if (!game) return;
+
   const canvas = document.getElementById('GameCanva');
   const rect = canvas.getBoundingClientRect();
-  const cellSize = canvas.width / Module._nb_cols(game);  // Taille des cellules
+  const cellSize = canvas.width / Module._nb_cols(game);
 
   const x = event.clientX - rect.left;
   const y = event.clientY - rect.top;
@@ -53,84 +91,56 @@ function handleClick(event) {
   const col = Math.floor(x / cellSize);
   const row = Math.floor(y / cellSize);
 
-  // Récupérer la forme et l'orientation de la pièce à la position cliquée
-  const pieceShape = Module._get_piece_shape(game, row, col);
-  const pieceOrientation = Module._get_piece_orientation(game, row, col);
+  const shape = Module._get_piece_shape(game, row, col);
+  const orientation = Module._get_piece_orientation(game, row, col);
 
-  // Log de la pièce cliquée
-  console.log(`Clicked on piece at (${row}, ${col}) - Shape: ${pieceShape}, Orientation: ${pieceOrientation}`);
+  console.log(`🧩 Clicked on piece at row ${row}, col ${col}`);
+  console.log(`   → Shape: ${shape}, Orientation: ${orientation}`);
 
-  if (pieceShape !== 0) {  // Si la case n'est pas vide
-    console.log(`Playing move at (${row}, ${col}) to the right`);
-   
-    // Appel de la fonction déjà existante pour jouer le coup vers la droite
-    Module._play_move(game, row, col,1);  // Vérifie que cette fonction fait ce que tu attends
-
-    drawGame(game);     
-
-    if(Module._won(game)){
-      Game_Win();
-      return;
-    }
-  } else {
-    console.log(`Clicked on an empty cell at (${row}, ${col})`);
+  if (shape !== 0) {
+    Module._play_move(game, row, col); // appel logique
+    drawGame(game);                    // mise à jour visuelle
   }
 }
 
-// Ajoute l'écouteur d'événement de clic sur le canvas
-const canvas = document.getElementById('GameCanva');
-canvas.addEventListener('click', handleClick);
-
-// Initialisation du jeu une fois le module WebAssembly chargé
-Module.onRuntimeInitialized = () => {
-  console.log("WebAssembly runtime initialized");
-  game = Module._new_default();  // Crée un état de jeu par défaut
-  
+// Fonction de résolution automatique NE MARCHE PAS POUR L'INSTANT A LAIDE SAMIR
+function solve() {
   if (game) {
-    console.log("Game initialized successfully");
-    drawGame(game);               // Affiche le jeu dans le canvas
-  } else {
-    console.error("Failed to initialize game");
+    const solved = Module._solve(game);
+    if (solved) {
+      console.log("Game solved!");
+      drawGame(game);
+    } else {
+      console.log("No solution found.");
+    }
   }
+}
 
-
-  document.getElementById("shuffle").onclick = function() {
-    Module._restart(game)
+// Mélanger le jeu
+function shuffle() {
+  if (game) {
+    Module._restart(game);  // Appelle la fonction C
     drawGame(game);
-    console.log("game shuffled");
   }
-  function Game_Win(){
-    console.log("Jeu gagné !");
-    //inclure une popup de victoire 
-  }
-  
-  document.getElementById("undo").onclick = function () {
-    Module._undo(game);
-    drawGame(game);
-  };
-  
-  document.getElementById("redo").onclick = function (){
-  Module._redo(game);
-  drawGame(game);
-  }
-  
-  document.getElementById("solve").onclick = function () {
-  Module._solve(game);
-  drawGame(game);
-  }
-  
-  document.getElementById("random").onclick = function() {
-  game = Module._new_random(5, 5, true, 3, 2);
-  drawGame(game);
-  }
-  
-  
-  Update();                     // Boucle de mise à jour si nécessaire
-};
+}
 
-// Fonction de mise à jour (si nécessaire pour l'animation)
+// Boucle de mise à jour (inutile si pas d’animation)
 function Update() {
   requestAnimationFrame(Update);
 }
 
+// Chargement du module Wasm et initialisation
+Module.onRuntimeInitialized = () => {
+  preloadImages(() => {
+    console.log("Images loaded, initializing game...");
+    game = Module._new_default();
+    drawGame(game);
+    Update();
+  });
+};
 
+// Ajouter l'écouteur de clic
+document.addEventListener("DOMContentLoaded", () => {
+  const canvas = document.getElementById('GameCanva');
+  canvas.addEventListener('click', handleClick);
+});
