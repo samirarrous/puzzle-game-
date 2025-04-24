@@ -1,8 +1,4 @@
-
-
 let game = null;
-
-
 
 // Mapping des formes + orientations → noms de fichiers image
 const pieceImages = {
@@ -42,18 +38,15 @@ function drawGame(g) {
   const rows = Module._nb_rows(g);
   const cols = Module._nb_cols(g);
 
-  // Calculer la taille des cellules en fonction du nombre de colonnes/lignes
   const cellSize = Math.min(canvas.width / cols, canvas.height / rows);
-
-  // Calculer les décalages pour centrer la grille
   const gridWidth = cols * cellSize;
   const gridHeight = rows * cellSize;
   const offsetX = (canvas.width - gridWidth) / 2;
   const offsetY = (canvas.height - gridHeight) / 2;
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height); // Effacer le canevas
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  let sourceDrawn = false; // Pour afficher endpc.png uniquement sur le premier endpoint
+  let sourceDrawn = false;
 
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
@@ -63,9 +56,8 @@ function drawGame(g) {
       if (shape !== 0) {
         let baseName = pieceImages[shape][0].replace('.png', '');
 
-        // Le premier endpoint devient la source affichée
         if (shape === 1 && !sourceDrawn) {
-          baseName = "endpc"; // variante alimentée
+          baseName = "endpc";
           sourceDrawn = true;
         }
 
@@ -73,7 +65,6 @@ function drawGame(g) {
         const img = loadedImages[imageName];
 
         if (img) {
-          // Calculer la position avec le décalage
           const x = col * cellSize + offsetX;
           const y = row * cellSize + offsetY;
 
@@ -89,7 +80,6 @@ function drawGame(g) {
   }
 }
 
-
 function handleClick(event) {
   if (!game) return;
 
@@ -97,31 +87,22 @@ function handleClick(event) {
   const rect = canvas.getBoundingClientRect();
   const rows = Module._nb_rows(game);
   const cols = Module._nb_cols(game);
-
-  // Calculer la taille des cellules en fonction du nombre de colonnes/lignes
   const cellSize = Math.min(canvas.width / cols, canvas.height / rows);
-
-  // Calculer les décalages pour centrer la grille
   const gridWidth = cols * cellSize;
   const gridHeight = rows * cellSize;
   const offsetX = (canvas.width - gridWidth) / 2;
   const offsetY = (canvas.height - gridHeight) / 2;
 
-  // Calculer les coordonnées du clic par rapport au canevas
   const x = event.clientX - rect.left;
   const y = event.clientY - rect.top;
-
-  // Soustraire les décalages pour obtenir les coordonnées relatives à la grille
   const gridX = x - offsetX;
   const gridY = y - offsetY;
 
-  // Vérifier si le clic est dans les limites de la grille
   if (gridX < 0 || gridY < 0 || gridX >= gridWidth || gridY >= gridHeight) {
     console.log("Clic en dehors de la grille");
     return;
   }
 
-  // Calculer la ligne et la colonne cliquées
   const col = Math.floor(gridX / cellSize);
   const row = Math.floor(gridY / cellSize);
 
@@ -131,15 +112,14 @@ function handleClick(event) {
   console.log(`🧩 Clicked on piece at row ${row}, col ${col}`);
   console.log(`   → Shape: ${shape}, Orientation: ${orientationBefore}`);
 
-  // Les endpoints ne tournent pas
   if (shape !== 0 && shape !== 1) {
-    Module._play_move(game, row, col, 1); // 1 = 90° clockwise
+    Module._play_move(game, row, col, 1);
     const orientationAfter = Module._get_piece_orientation(game, row, col);
     console.log(`   → New Orientation: ${orientationAfter}`);
     drawGame(game);
   }
 }
-// Initialisation automatique une fois Wasm prêt
+
 Module.onRuntimeInitialized = () => {
   preloadImages(() => {
     console.log("Images chargées, initialisation du jeu...");
@@ -148,22 +128,26 @@ Module.onRuntimeInitialized = () => {
   });
 };
 
-// Attacher l’écouteur de clic une fois le DOM prêt
 document.addEventListener("DOMContentLoaded", () => {
   const canvas = document.getElementById('GameCanva');
   canvas.addEventListener('click', handleClick);
+
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Numpad0') {
       console.log("Touche Numpad 0 pressée → victoire simulée !");
       onGameWon();
     }
   });
+
+  const difficultySelect = document.getElementById("Difficulty");
+  difficultySelect.addEventListener("change", () => {
+    console.log("value changed");
+    randombutton();
+  });
 });
 
-function onGameWon(){
+function onGameWon() {
   alert(" Bravo ! Vous avez gagné !");
- 
-  // Libération de la mémoire
   if (game !== null) {
     Module._delete(game);
     game = null;
@@ -171,25 +155,22 @@ function onGameWon(){
   window.location.href = window.location.pathname + '?forceRefresh=' + new Date().getTime();
 }
 
-
-
-function restartbutton(){
+function restartbutton() {
   Module._restart(game);
   drawGame(game);
-
 }
 
-function undobutton(){
+function undobutton() {
   Module._undo(game);
   drawGame(game);
 }
 
-function redobutton(){
+function redobutton() {
   Module._redo(game);
   drawGame(game);
 }
 
-function solvebutton(){
+function solvebutton() {
   Module._solve(game);
   drawGame(game);
   onGameWon();
@@ -202,13 +183,12 @@ function randInt(min, max) {
 function randombutton() {
   const difficultyText = document.getElementById("dif");
   const difficultySelect = document.getElementById("Difficulty");
-  const difficulty = difficultySelect.value.toLowerCase(); // récupérer easy/medium/hard
+  const difficulty = difficultySelect.value.toLowerCase();
   difficultyText.innerHTML = `Jeu Actuel : <b>${difficulty}</b>`;
   console.log(difficultyText);
 
   let nb_rows, nb_cols, wrapping, nb_empty, nb_extra;
 
-  // Définir les paramètres en fonction de la difficulté
   switch (difficulty) {
     case "easy":
       nb_rows = randInt(3, 5);
@@ -217,7 +197,6 @@ function randombutton() {
       nb_empty = randInt(0, 1);
       nb_extra = 0;
       break;
-
     case "medium":
       nb_rows = randInt(6, 8);
       nb_cols = randInt(6, 8);
@@ -225,7 +204,6 @@ function randombutton() {
       nb_empty = randInt(2, 4);
       nb_extra = randInt(1, 2);
       break;
-
     case "hard":
       nb_rows = randInt(9, 12);
       nb_cols = randInt(9, 12);
@@ -233,7 +211,6 @@ function randombutton() {
       nb_empty = randInt(4, 6);
       nb_extra = randInt(3, 5);
       break;
-
     default:
       console.error("Difficulté non reconnue. Utilisation du niveau 'easy'.");
       nb_rows = randInt(3, 5);
@@ -244,15 +221,12 @@ function randombutton() {
       break;
   }
 
-  // Supprimer l'ancien jeu s'il existe
   if (game !== null) {
     Module._delete(game);
     game = null;
   }
 
-  // Créer un nouveau jeu avec les bons paramètres
   game = Module._new_random(nb_rows, nb_cols, wrapping, nb_empty, nb_extra);
   Module._restart(game);
   drawGame(game);
 }
-
