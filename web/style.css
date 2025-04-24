@@ -13,7 +13,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 a {
-    color: #ffb4a2; /* Pastel coral */
+    color: #4a55b9; /* Pastel coral */
     text-decoration: none;
     transition: color 0.3s ease;
 }
@@ -121,4 +121,26 @@ footer {
 #buttonsForGame select {
     padding: 10px 20px;
     border-radius: 5px;
+}
+ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+  }
+  .navbar {
+    background-color: #a2d2ff;
+    overflow: hidden;
+    display: flex;
+    padding: 10px 20px;
+}
+.navbar a {
+    color: #575757;
+    text-decoration: none;
+    padding: 14px 20px;
+}
+.navbar a:hover {
+    background-color: #e6e1e1;
+}
+.present{
+    text-align: center;
 }

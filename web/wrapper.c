@@ -54,13 +54,13 @@ void undo(game g) { game_undo(g); }
 EMSCRIPTEN_KEEPALIVE
 void redo(game g) { game_redo(g); }
 
+EMSCRIPTEN_KEEPALIVE
+void isConnected() {return game_is_connected(g)}
+
+
 
 EMSCRIPTEN_KEEPALIVE
 void solve(game g){game_solve(g);}
-
-
-// EMSCRIPTEN_KEEPALIVE
-// bool solve(game g) { /* TODO */ }
 
 EMSCRIPTEN_KEEPALIVE
 game new_random(uint nb_rows, uint nb_cols, bool wrapping,  uint nb_empty, uint nb_extra) { 
