@@ -4,11 +4,11 @@ let game = null;
 
 // Mapping des formes + orientations → noms de fichiers image
 const pieceImages = {
-  1: ['endp.png', 'endp.png', 'endp.png', 'endp.png'],
-  2: ['seg.png', 'seg.png', 'seg.png', 'seg.png'],
-  3: ['corner.png', 'corner.png', 'corner.png', 'corner.png'],
-  4: ['t.png', 't.png', 't.png', 't.png'],
-  5: ['cross.png', 'cross.png', 'cross.png', 'cross.png'],
+  1: ['endp.png', 'endpc.png'],
+  2: ['seg.png', 'segc.png'],
+  3: ['corner.png', 'cornerc.png'],
+  4: ['t.png', 'tc.png'],
+  5: ['cross.png', 'crossc.png'],
 };
 
 // Dictionnaire pour stocker les objets Image chargés
@@ -33,7 +33,6 @@ function preloadImages(callback) {
   }
 }
 
-// Fonction de dessin du jeu dans le canvas
 function drawGame(g) {
   const canvas = document.getElementById('GameCanva');
   const ctx = canvas.getContext('2d');
@@ -44,13 +43,23 @@ function drawGame(g) {
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+  let sourceDrawn = false; // Pour afficher endpc.png uniquement sur le premier endpoint
+
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const shape = Module._get_piece_shape(g, row, col);
       const orientation = Module._get_piece_orientation(g, row, col);
 
       if (shape !== 0) {
-        const imageName = pieceImages[shape][0];
+        let baseName = pieceImages[shape][0].replace('.png', '');
+
+        // Le premier endpoint devient la source affichée
+        if (shape === 1 && !sourceDrawn) {
+          baseName = "endpc"; // variante alimentée
+          sourceDrawn = true;
+        }
+
+        const imageName = `${baseName}.png`;
         const img = loadedImages[imageName];
 
         if (img) {
@@ -68,6 +77,7 @@ function drawGame(g) {
     }
   }
 }
+
 
 // Gestion du clic pour tourner une pièce
 function handleClick(event) {
