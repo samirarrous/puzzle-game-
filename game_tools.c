@@ -13,6 +13,8 @@
 #include "game_ext.h"
 #include "game_struct.h"
 #include "queue.h"
+
+
 static uint _code[NB_SHAPES][NB_DIRS] = {
     {0b0000, 0b0000, 0b0000, 0b0000},  // EMPTY {" ", " ", " ", " "}
     {0b1000, 0b0100, 0b0010, 0b0001},  // ENDPOINT {"^", ">", "v", "<"},

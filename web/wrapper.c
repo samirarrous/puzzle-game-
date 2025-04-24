@@ -55,9 +55,9 @@ EMSCRIPTEN_KEEPALIVE
 void redo(game g) { game_redo(g); }
 
 
-
 EMSCRIPTEN_KEEPALIVE
 void solve(game g){game_solve(g);}
+
 
 // EMSCRIPTEN_KEEPALIVE
 // bool solve(game g) { /* TODO */ }
