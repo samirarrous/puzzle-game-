@@ -2,7 +2,7 @@ let game = null;
 
 // Mapping des formes + orientations → noms de fichiers image
 const pieceImages = {
-  1: ['endp.png', 'endpc.png'],
+  1: ['end.png', 'endc.png', 'endp.png', 'endpc.png'], // Added endp.png for shape 1
   2: ['seg.png', 'segc.png'],
   3: ['corner.png', 'cornerc.png'],
   4: ['t.png', 'tc.png'],
@@ -45,8 +45,10 @@ function drawGame(g) {
   const offsetY = (canvas.height - gridHeight) / 2;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
 
   let sourceDrawn = false;
+  const isGameWon = Module._won(g); // Check if the game is won
 
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
@@ -54,26 +56,32 @@ function drawGame(g) {
       const orientation = Module._get_piece_orientation(g, row, col);
 
       if (shape !== 0) {
+        // Determine base image name
         let baseName = pieceImages[shape][0].replace('.png', '');
-
-        if (shape === 1 && !sourceDrawn) {
-          baseName = "endpc";
-          sourceDrawn = true;
-        }
-
-        const imageName = `${baseName}.png`;
+        // Use "c" variant if game is won, otherwise use standard
+        const imageName = isGameWon ? `${baseName}c.png` : `${baseName}.png`;
         const img = loadedImages[imageName];
 
         if (img) {
           const x = col * cellSize + offsetX;
           const y = row * cellSize + offsetY;
 
+          // Draw the base piece image (rotated)
           ctx.save();
           ctx.translate(x + cellSize / 2, y + cellSize / 2);
-          const angle = shape === 1 ? 0 : (orientation * Math.PI) / 2;
+          const angle = (orientation * Math.PI) / 2;
           ctx.rotate(angle);
           ctx.drawImage(img, -cellSize / 2, -cellSize / 2, cellSize, cellSize);
           ctx.restore();
+
+          // Draw endp.png or endpc.png on top for shape 1 (fixed, no rotation)
+          if (shape === 1) {
+            const endpImageName = isGameWon ? 'endpc.png' : 'endp.png';
+            const endpImg = loadedImages[endpImageName];
+            if (endpImg) {
+              ctx.drawImage(endpImg, x, y, cellSize, cellSize);
+            }
+          }
         }
       }
     }
@@ -112,11 +120,16 @@ function handleClick(event) {
   console.log(`🧩 Clicked on piece at row ${row}, col ${col}`);
   console.log(`   → Shape: ${shape}, Orientation: ${orientationBefore}`);
 
-  if (shape !== 0 && shape !== 1) {
+  if (shape !== 0) {
     Module._play_move(game, row, col, 1);
     const orientationAfter = Module._get_piece_orientation(game, row, col);
     console.log(`   → New Orientation: ${orientationAfter}`);
     drawGame(game);
+    // Check if the game is won after the move
+    if (Module._won(game)) {
+      drawGame(game);
+      onGameWon(); // Trigger the win alert and reset
+    }
   }
 }
 
@@ -147,12 +160,8 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function onGameWon() {
+  drawGame(game)
   alert(" Bravo ! Vous avez gagné !");
-  if (game !== null) {
-    Module._delete(game);
-    game = null;
-  }
-  window.location.href = window.location.pathname + '?forceRefresh=' + new Date().getTime();
 }
 
 function restartbutton() {
@@ -173,7 +182,10 @@ function redobutton() {
 function solvebutton() {
   Module._solve(game);
   drawGame(game);
-  onGameWon();
+  if (Module._won(game)) {
+    onGameWon(); // Trigger the win alert and reset
+  }
+
 }
 
 function randInt(min, max) {
@@ -190,7 +202,7 @@ function randombutton() {
   let nb_rows, nb_cols, wrapping, nb_empty, nb_extra;
 
   switch (difficulty) {
-    case "easy":
+    case "easy ":
       nb_rows = randInt(3, 5);
       nb_cols = randInt(3, 5);
       wrapping = 0;
